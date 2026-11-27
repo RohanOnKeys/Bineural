@@ -1,3 +1,4 @@
+import { BgPlates } from "@/components/bg-plates";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site-chrome";
 import { Stage } from "@/components/stage";
@@ -8,6 +9,7 @@ export const metadata: Metadata = { title: "Contact · Bineural" };
 export default function ContactPage() {
   return (
     <div className="root">
+      <BgPlates scene="contact" />
       <SiteHeader current="contact" />
       <main>
         <Stage
