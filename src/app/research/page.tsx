@@ -1,4 +1,4 @@
-import { BgPlates } from "@/components/bg-plates";
+import { HeatmapBg } from "@/components/heatmap-bg";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site-chrome";
 import { Stage } from "@/components/stage";
@@ -9,11 +9,10 @@ export const metadata: Metadata = { title: "Research · Bineural" };
 export default function ResearchPage() {
   return (
     <div className="root">
-      <BgPlates scene="research" />
+      <HeatmapBg seed={1} />
       <SiteHeader current="research" />
       <main>
         <Stage
-          plate={{ src: "/plates/purkinje.png", alt: "A Purkinje neuron from the cerebellum, drawn in coloured dots.", cell: 2 }}
           title="An implantable brain–computer interface."
         >
           <p>Electrodes that record from the cortex, software that decodes what they record, and a way to send information back.</p>

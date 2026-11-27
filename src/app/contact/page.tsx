@@ -1,4 +1,4 @@
-import { BgPlates } from "@/components/bg-plates";
+import { SpiralBg } from "@/components/spiral-bg";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site-chrome";
 import { Stage } from "@/components/stage";
@@ -9,11 +9,10 @@ export const metadata: Metadata = { title: "Contact · Bineural" };
 export default function ContactPage() {
   return (
     <div className="root">
-      <BgPlates scene="contact" />
+      <SpiralBg />
       <SiteHeader current="contact" />
       <main>
         <Stage
-          plate={{ src: "/plates/cor.png", alt: "A human heart, front view, drawn in coloured dots.", cell: 2 }}
           title="Write to us."
         >
           <p>We want to hear from clinicians, neuroscientists and engineers, and from anyone living with paralysis.</p>

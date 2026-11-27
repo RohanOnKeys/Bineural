@@ -1,4 +1,4 @@
-import { BgPlates } from "@/components/bg-plates";
+import { NeuralBg } from "@/components/neural-bg";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site-chrome";
 import { Stage } from "@/components/stage";
@@ -8,11 +8,10 @@ export const metadata: Metadata = { title: "About · Bineural" };
 export default function AboutPage() {
   return (
     <div className="root">
-      <BgPlates scene="about" />
+      <NeuralBg seed={3} warm={0.82} />
       <SiteHeader current="about" />
       <main>
         <Stage
-          plate={{ src: "/plates/cranium.png", alt: "A human skull, side view, drawn in coloured dots.", cell: 2 }}
           title="Bineural builds brain–computer interfaces."
         >
           <p>
