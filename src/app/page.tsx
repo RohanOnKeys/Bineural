@@ -1,5 +1,5 @@
 import { LogoStrip } from "@/components/logo-strip";
-import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { SiteHeader } from "@/components/site-chrome";
 import { Stage } from "@/components/stage";
 
 export default function Home() {
@@ -11,7 +11,6 @@ export default function Home() {
         <Stage plate={{ src: "/plates/cerebrum.png", alt: "A human brain, side view, drawn in coloured dots." }} />
         <LogoStrip label="Researchers from" />
       </main>
-      <SiteFooter />
     </div>
   );
 }

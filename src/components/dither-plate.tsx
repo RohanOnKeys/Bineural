@@ -135,7 +135,7 @@ const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2
 
 export function DitherPlate({
   src,
-  mode = "paper",
+  mode,
   cell = 2,
   duration = 2.4,
   delay = 0,
@@ -288,7 +288,9 @@ export function DitherPlate({
     };
     gl.uniform3fv(U("u_c"), new Float32Array(STOPS.flatMap(([, h]) => hex(h))));
     gl.uniform1fv(U("u_s"), new Float32Array(STOPS.map(([s]) => s)));
-    gl.uniform1f(u.dark, mode === "dark" ? 1 : 0);
+    // Without an explicit mode, follow the page theme (html[data-theme]).
+    const isDark = () => (mode ? mode === "dark" : document.documentElement.dataset.theme === "dark");
+    gl.uniform1f(u.dark, isDark() ? 1 : 0);
     gl.uniform1i(U("u_tex"), 0);
 
     const tex = gl.createTexture();
@@ -396,11 +398,19 @@ export function DitherPlate({
     window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerleave", onLeave);
 
+    const themeObserver = new MutationObserver(() => {
+      gl.useProgram(prog);
+      gl.uniform1f(u.dark, isDark() ? 1 : 0);
+      kick();
+    });
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
     return () => {
       disposed = true;
       cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();
+      themeObserver.disconnect();
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", onLeave);
       gl.deleteTexture(tex);

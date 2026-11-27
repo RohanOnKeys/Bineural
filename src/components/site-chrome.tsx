@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LogoMark } from "@/components/logo-mark";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const NAV = [
   { href: "/research", label: "Research" },
@@ -28,16 +29,10 @@ export function SiteHeader({ current }: { current?: Section }) {
         <LogoMark className="brand-mark" />
         <span>Bineural</span>
       </Link>
-      <Nav current={current} />
+      <div className="bar-end">
+        <Nav current={current} />
+        <ThemeToggle />
+      </div>
     </header>
-  );
-}
-
-export function SiteFooter() {
-  return (
-    <footer className="foot">
-      <span className="caps">Bineural, 2026</span>
-      <Nav />
-    </footer>
   );
 }

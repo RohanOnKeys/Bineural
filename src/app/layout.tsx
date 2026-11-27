@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, EB_Garamond } from "next/font/google";
+import { THEME_SCRIPT } from "@/components/theme-toggle";
 import "./globals.css";
 
 const serif = EB_Garamond({
@@ -19,12 +20,18 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f2f1ed",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f2f1ed" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1012" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>{children}</body>
     </html>
   );

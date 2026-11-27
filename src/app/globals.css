@@ -23,6 +23,24 @@
   --col: 640px;
 }
 
+/* dark: set by the theme script; the media query covers visitors without JS */
+:root[data-theme="dark"] {
+  --paper: #0f1012;
+  --ink: #e8e7e2;
+  --ink-muted: #8e8e94;
+  --hair: #e8e7e226;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --paper: #0f1012;
+    --ink: #e8e7e2;
+    --ink-muted: #8e8e94;
+    --hair: #e8e7e226;
+    color-scheme: dark;
+  }
+}
+
 @theme inline {
   --color-paper: var(--paper);
   --color-ink: var(--ink);
@@ -66,8 +84,7 @@ a {
 }
 
 /* -------------------------------------------------------------------- bar */
-.bar,
-.foot {
+.bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -95,6 +112,37 @@ a {
   height: auto;
 }
 
+.bar-end {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.4vw, 32px);
+}
+
+.theme-toggle {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--hair);
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+.theme-toggle:hover,
+.theme-toggle:focus-visible {
+  outline: none;
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.theme-to-light,
+:root[data-theme="dark"] .theme-to-dark {
+  display: none;
+}
+:root[data-theme="dark"] .theme-to-light {
+  display: inline;
+}
+
 .nav {
   display: flex;
   gap: clamp(16px, 2.4vw, 32px);
@@ -117,7 +165,8 @@ a {
 .stage {
   position: relative;
   width: var(--W);
-  height: calc(var(--W) / 1.41421356);
+  /* A-proportioned, but never taller than the window below the header bar */
+  height: max(480px, min(calc(var(--W) / 1.41421356), calc(100svh - 72px)));
   margin-inline: auto;
 }
 
@@ -244,6 +293,9 @@ a {
   opacity: 0.55;
   transition: opacity 0.25s ease;
 }
+:root[data-theme="dark"] .strip-track img {
+  filter: grayscale(1) brightness(0) invert(1);
+}
 .strip-word {
   font-size: 18px;
   line-height: 1;
@@ -259,16 +311,6 @@ a {
   to {
     transform: translateX(-50%);
   }
-}
-
-/* ----------------------------------------------------------------- foot */
-.foot {
-  min-height: 72px;
-  border-top: 1px solid var(--hair);
-  color: var(--ink-muted);
-}
-.foot .nav {
-  color: var(--ink);
 }
 
 /* ------------------------------------------------------------ responsive */

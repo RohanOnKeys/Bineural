@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { SiteHeader } from "@/components/site-chrome";
 import { Stage } from "@/components/stage";
 import { PROGRAMMES } from "@/content/company";
 
@@ -28,7 +28,6 @@ export default function ResearchPage() {
           </dl>
         </section>
       </main>
-      <SiteFooter />
     </div>
   );
 }
