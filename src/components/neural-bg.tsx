@@ -67,9 +67,14 @@ export function NeuralBg({ seed = 1, warm = 0 }: { seed?: number; warm?: number 
     let cols: number[][] = [];
     let densDirty = true;
 
+    // W/H are the network's own frame. On a portrait screen the frame is turned
+    // a quarter so the network grows top to bottom; `swap` maps it back.
     let W = 0;
     let H = 0;
+    let swap = false;
     let dpr = 1;
+    const frameT = (c: CanvasRenderingContext2D, k: number) =>
+      swap ? c.setTransform(0, k, k, 0, 0, 0) : c.setTransform(k, 0, 0, k, 0, 0);
     let dark = document.documentElement.dataset.theme === "dark";
     let nodes: Node[] = [];
     let edges: Edge[] = [];
@@ -87,12 +92,15 @@ export function NeuralBg({ seed = 1, warm = 0 }: { seed?: number; warm?: number 
 
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = window.innerWidth;
-      H = window.innerHeight;
-      canvas.width = baked.width = Math.round(W * dpr);
-      canvas.height = baked.height = Math.round(H * dpr);
-      dens.width = dout.width = Math.ceil(W / CELL);
-      dens.height = dout.height = Math.ceil(H / CELL);
+      const SW = window.innerWidth;
+      const SH = window.innerHeight;
+      swap = SH > SW;
+      W = swap ? SH : SW;
+      H = swap ? SW : SH;
+      canvas.width = baked.width = Math.round(SW * dpr);
+      canvas.height = baked.height = Math.round(SH * dpr);
+      dens.width = dout.width = Math.ceil(SW / CELL);
+      dens.height = dout.height = Math.ceil(SH / CELL);
       dimg = doctx.createImageData(dout.width, dout.height);
       cols = [];
       reset(performance.now() / 1000, true);
@@ -189,7 +197,7 @@ export function NeuralBg({ seed = 1, warm = 0 }: { seed?: number; warm?: number 
     };
 
     const bake = (e: Edge) => {
-      bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      frameT(bctx, dpr);
       bctx.lineWidth = 0.6;
       drawEdge(bctx, e, 1);
       drawDot(bctx, nodes[e.b]);
@@ -198,7 +206,7 @@ export function NeuralBg({ seed = 1, warm = 0 }: { seed?: number; warm?: number 
       // add to the density field: a soft glow per node, a faint trace per edge
       const A = nodes[e.a];
       const B = nodes[e.b];
-      dctx.setTransform(1 / CELL, 0, 0, 1 / CELL, 0, 0);
+      frameT(dctx, 1 / CELL);
       dctx.globalCompositeOperation = "lighter";
       dctx.strokeStyle = "rgba(255,0,0,0.014)";
       dctx.lineWidth = CELL * 2;
@@ -229,7 +237,8 @@ export function NeuralBg({ seed = 1, warm = 0 }: { seed?: number; warm?: number 
 
     const ditherPass = () => {
       if (!cols.length)
-        cols = Array.from({ length: dens.width }, (_, x) => {
+        // colours run along the growth axis: across on wide screens, down on tall ones
+        cols = Array.from({ length: swap ? dens.height : dens.width }, (_, x) => {
           const m = grad(tone(x * CELL)).match(/\d+/g)!.map(Number);
           return [m[0], m[1], m[2]];
         });
@@ -243,7 +252,7 @@ export function NeuralBg({ seed = 1, warm = 0 }: { seed?: number; warm?: number 
           const o = (y * DW + x) * 4;
           const d = ((src[o] * src[o + 3]) / 255) * gain;
           if (d > BAYER[by + (x & 7)]) {
-            const c = cols[x];
+            const c = cols[swap ? y : x];
             dst[o] = c[0];
             dst[o + 1] = c[1];
             dst[o + 2] = c[2];
@@ -288,7 +297,7 @@ export function NeuralBg({ seed = 1, warm = 0 }: { seed?: number; warm?: number 
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(dout, 0, 0, dout.width * CELL * dpr, dout.height * CELL * dpr);
       ctx.drawImage(baked, 0, 0);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      frameT(ctx, dpr);
       ctx.lineWidth = 0.6;
 
       for (const e of edges) {
@@ -333,7 +342,8 @@ export function NeuralBg({ seed = 1, warm = 0 }: { seed?: number; warm?: number 
 
     let lastW = window.innerWidth;
     const onResize = () => {
-      if (Math.abs(window.innerWidth - lastW) < 60 && Math.abs(window.innerHeight - H) < 160) return;
+      const turned = window.innerHeight > window.innerWidth !== swap;
+      if (!turned && Math.abs(window.innerWidth - lastW) < 60) return;
       lastW = window.innerWidth;
       resize();
       if (reduce) frame(performance.now());
