@@ -1,4 +1,4 @@
-import { HeatmapBg } from "@/components/heatmap-bg";
+import { ContourBg } from "@/components/contour-bg";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site-chrome";
 import { Stage } from "@/components/stage";
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Research · Bineural" };
 export default function ResearchPage() {
   return (
     <div className="root">
-      <HeatmapBg seed={1} />
+      <ContourBg seed={1} />
       <SiteHeader current="research" />
       <main>
         <Stage

@@ -56,16 +56,6 @@ export function NeuralBg({ seed = 1, warm = 0 }: { seed?: number; warm?: number 
     const baked = document.createElement("canvas");
     const bctx = baked.getContext("2d")!;
 
-    // dither layer: network density accumulates in a low-res buffer (one pixel
-    // per cell) and is shown through an 8×8 Bayer dither under the clean lines
-    const CELL = 3;
-    const dens = document.createElement("canvas");
-    const dctx = dens.getContext("2d", { willReadFrequently: true })!;
-    const dout = document.createElement("canvas");
-    const doctx = dout.getContext("2d")!;
-    let dimg = doctx.createImageData(1, 1);
-    let cols: number[][] = [];
-    let densDirty = true;
 
     // W/H are the network's own frame. On a portrait screen the frame is turned
     // a quarter so the network grows top to bottom; `swap` maps it back.
@@ -99,10 +89,6 @@ export function NeuralBg({ seed = 1, warm = 0 }: { seed?: number; warm?: number 
       H = swap ? SW : SH;
       canvas.width = baked.width = Math.round(SW * dpr);
       canvas.height = baked.height = Math.round(SH * dpr);
-      dens.width = dout.width = Math.ceil(SW / CELL);
-      dens.height = dout.height = Math.ceil(SH / CELL);
-      dimg = doctx.createImageData(dout.width, dout.height);
-      cols = [];
       reset(performance.now() / 1000, true);
     };
 
@@ -113,9 +99,6 @@ export function NeuralBg({ seed = 1, warm = 0 }: { seed?: number; warm?: number 
       edges = [];
       bctx.setTransform(1, 0, 0, 1, 0, 0);
       bctx.clearRect(0, 0, baked.width, baked.height);
-      dctx.setTransform(1, 0, 0, 1, 0, 0);
-      dctx.clearRect(0, 0, dens.width, dens.height);
-      densDirty = true;
       x0 = W * (0.015 + r() * 0.025);
       cy = H * (0.46 + r() * 0.08);
       // a small cluster at the seed
@@ -203,65 +186,6 @@ export function NeuralBg({ seed = 1, warm = 0 }: { seed?: number; warm?: number 
       drawDot(bctx, nodes[e.b]);
       if (e.a < 6) drawDot(bctx, nodes[e.a]);
       e.baked = true;
-      // add to the density field: a soft glow per node, a faint trace per edge
-      const A = nodes[e.a];
-      const B = nodes[e.b];
-      frameT(dctx, 1 / CELL);
-      dctx.globalCompositeOperation = "lighter";
-      dctx.strokeStyle = "rgba(255,0,0,0.014)";
-      dctx.lineWidth = CELL * 2;
-      dctx.beginPath();
-      dctx.moveTo(A.x, A.y);
-      dctx.quadraticCurveTo(e.cx, e.cy, B.x, B.y);
-      dctx.stroke();
-      const g = dctx.createRadialGradient(B.x, B.y, 0, B.x, B.y, 22);
-      g.addColorStop(0, "rgba(255,0,0,0.035)");
-      g.addColorStop(1, "rgba(255,0,0,0)");
-      dctx.fillStyle = g;
-      dctx.fillRect(B.x - 22, B.y - 22, 44, 44);
-      densDirty = true;
-    };
-
-    // 8×8 Bayer thresholds (0..255)
-    const BAYER = new Uint8Array(64);
-    for (let y = 0; y < 8; y++)
-      for (let x = 0; x < 8; x++) {
-        let v = 0;
-        for (let bit = 0, w = 16; bit < 3; bit++, w >>= 2) {
-          const xb = (x >> bit) & 1;
-          const yb = (y >> bit) & 1;
-          v += w * ((xb ^ yb) * 2 + yb);
-        }
-        BAYER[y * 8 + x] = Math.round((v / 64 + 1 / 128) * 255);
-      }
-
-    const ditherPass = () => {
-      if (!cols.length)
-        // colours run along the growth axis: across on wide screens, down on tall ones
-        cols = Array.from({ length: swap ? dens.height : dens.width }, (_, x) => {
-          const m = grad(tone(x * CELL)).match(/\d+/g)!.map(Number);
-          return [m[0], m[1], m[2]];
-        });
-      const src = dctx.getImageData(0, 0, dens.width, dens.height).data;
-      const dst = dimg.data;
-      const DW = dens.width;
-      const gain = dark ? 1 : 0.85;
-      for (let y = 0; y < dens.height; y++) {
-        const by = (y & 7) * 8;
-        for (let x = 0; x < DW; x++) {
-          const o = (y * DW + x) * 4;
-          const d = ((src[o] * src[o + 3]) / 255) * gain;
-          if (d > BAYER[by + (x & 7)]) {
-            const c = cols[swap ? y : x];
-            dst[o] = c[0];
-            dst[o + 1] = c[1];
-            dst[o + 2] = c[2];
-            dst[o + 3] = 130;
-          } else dst[o + 3] = 0;
-        }
-      }
-      doctx.putImageData(dimg, 0, 0);
-      densDirty = false;
     };
 
     const frame = (ms: number) => {
@@ -292,10 +216,6 @@ export function NeuralBg({ seed = 1, warm = 0 }: { seed?: number; warm?: number 
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.globalAlpha = fade;
-      // the dither cloud first, then the clean lines on top
-      if (densDirty) ditherPass();
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(dout, 0, 0, dout.width * CELL * dpr, dout.height * CELL * dpr);
       ctx.drawImage(baked, 0, 0);
       frameT(ctx, dpr);
       ctx.lineWidth = 0.6;
@@ -333,8 +253,6 @@ export function NeuralBg({ seed = 1, warm = 0 }: { seed?: number; warm?: number 
       // re-bake settled edges in the new colours
       bctx.setTransform(1, 0, 0, 1, 0, 0);
       bctx.clearRect(0, 0, baked.width, baked.height);
-      dctx.setTransform(1, 0, 0, 1, 0, 0);
-      dctx.clearRect(0, 0, dens.width, dens.height);
       edges.forEach((e) => e.baked && bake(e));
       if (reduce) frame(performance.now());
     });
