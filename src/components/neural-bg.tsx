@@ -6,8 +6,9 @@ import { useEffect, useRef } from "react";
  * Full-page background: a network that grows from a seed on the left and fans
  * out to the right, like a search spreading through possibilities. Each node
  * connects to a parent (plus the odd long cross-link); edges draw themselves
- * in, a few nodes are marked as "discoveries". When the network has crossed
- * the screen it holds, fades, and grows again from a new seed.
+ * in, a few nodes are marked as "discoveries". Once it has crossed the screen
+ * it stays alive: tips keep retracting into their parents while new branches
+ * sprout from anywhere in every direction, so it reshapes itself forever.
  *
  * Settled edges are drawn once into an offscreen layer; only new edges and the
  * pulsing discovery rings are redrawn each frame.
@@ -32,8 +33,19 @@ const grad = (t: number, a = 1) => {
   return `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 };
 
-type Node = { x: number; y: number; born: number; hi: boolean };
-type Edge = { a: number; b: number; cx: number; cy: number; born: number; dur: number; baked: boolean };
+type Node = { x: number; y: number; born: number; hi: boolean; dead?: boolean; fresh?: boolean };
+type Edge = {
+  a: number;
+  b: number;
+  cx: number;
+  cy: number;
+  born: number;
+  dur: number;
+  baked: boolean;
+  dying?: number; // when it started retracting
+  fresh?: boolean; // grown in the live phase: drawn blue
+  gone?: boolean;
+};
 
 const rng = (seed: number) => () => {
   seed = (seed * 1664525 + 1013904223) % 4294967296;
@@ -71,9 +83,11 @@ export function NeuralBg({ seed = 1, warm = 0 }: { seed?: number; warm?: number 
     let r = rng(seed * 7919);
     let x0 = 0;
     let cy = 0;
-    let state: "grow" | "hold" | "fade" = "grow";
+    // grow: forms left to right to full width; live: keeps pruning tips and regrowing in every direction
+    let state: "grow" | "live" = "grow";
     let stateAt = 0;
-    let fade = 1;
+    const fade = 1;
+    let lastBatch = 0;
     let raf = 0;
     let lastSpawn = 0;
     let generation = 0;
@@ -105,7 +119,6 @@ export function NeuralBg({ seed = 1, warm = 0 }: { seed?: number; warm?: number 
       for (let i = 0; i < 6; i++) nodes.push({ x: x0 + r() * 30, y: cy + (r() - 0.5) * 24, born: now, hi: i < 3 });
       state = "grow";
       stateAt = now;
-      fade = 1;
       if (instant && reduce) {
         while (nodes.length < MAX()) spawn(now - 10);
         edges.forEach((e) => bake(e));
@@ -155,7 +168,8 @@ export function NeuralBg({ seed = 1, warm = 0 }: { seed?: number; warm?: number 
     const drawEdge = (c: CanvasRenderingContext2D, e: Edge, t: number) => {
       const A = nodes[e.a];
       const B = nodes[e.b];
-      c.strokeStyle = lineColor((A.x + B.x) / 2);
+      // new growth is blue, the cool end of the logo gradient
+      c.strokeStyle = e.fresh ? grad(0.04, dark ? 0.42 : 0.5) : lineColor((A.x + B.x) / 2);
       c.beginPath();
       if (t >= 1) {
         c.moveTo(A.x, A.y);
@@ -175,7 +189,7 @@ export function NeuralBg({ seed = 1, warm = 0 }: { seed?: number; warm?: number 
     };
 
     const drawDot = (c: CanvasRenderingContext2D, n: Node) => {
-      c.fillStyle = grad(tone(n.x), dark ? 0.9 : 0.85);
+      c.fillStyle = n.fresh ? grad(0.04, 0.95) : grad(tone(n.x), dark ? 0.9 : 0.85);
       c.fillRect(n.x - 1.1, n.y - 1.1, 2.2, 2.2);
     };
 
@@ -186,6 +200,116 @@ export function NeuralBg({ seed = 1, warm = 0 }: { seed?: number; warm?: number 
       drawDot(bctx, nodes[e.b]);
       if (e.a < 6) drawDot(bctx, nodes[e.a]);
       e.baked = true;
+    };
+
+    // ---- live phase: prune leaves, regrow anywhere
+    const rebake = () => {
+      bctx.setTransform(1, 0, 0, 1, 0, 0);
+      bctx.clearRect(0, 0, baked.width, baked.height);
+      for (const e of edges) if (e.baked && !e.dying && !e.gone) bake(e);
+    };
+
+    const pickAlive = () => {
+      for (let k = 0; k < 20; k++) {
+        const i = Math.floor(r() * nodes.length);
+        if (!nodes[i].dead) return i;
+      }
+      return 0;
+    };
+
+    // grow a new branch from a random node, in any direction, staying on screen
+    const sprout = (now: number) => {
+      for (let tries = 0; tries < 8; tries++) {
+        const pi = pickAlive();
+        const p = nodes[pi];
+        const ang = r() * Math.PI * 2;
+        const step = 18 + r() * 60;
+        const x = p.x + Math.cos(ang) * step;
+        const y = p.y + Math.sin(ang) * step;
+        if (x < 8 || x > W - 8 || y < 8 || y > H - 8) continue;
+        nodes.push({ x, y, born: now + 0.25, hi: r() < 0.02, fresh: true });
+        const ci = nodes.length - 1;
+        const link = (a: number) => {
+          const A = nodes[a];
+          const bend = (r() - 0.5) * 0.5;
+          edges.push({
+            a,
+            b: ci,
+            cx: (A.x + x) / 2 - (y - A.y) * bend,
+            cy: (A.y + y) / 2 + (x - A.x) * bend,
+            born: now,
+            dur: 0.3 + r() * 0.35,
+            baked: false,
+            fresh: true,
+          });
+        };
+        link(pi);
+        // sometimes a second link to a nearby node, so it stays a network
+        if (r() < 0.4)
+          for (let k = 0; k < 12; k++) {
+            const j = pickAlive();
+            const q = nodes[j];
+            if (j !== pi && j !== ci && Math.hypot(q.x - x, q.y - y) < 150) {
+              link(j);
+              break;
+            }
+          }
+        return;
+      }
+    };
+
+    // drop dead nodes and finished edges so the arrays do not grow forever
+    const compact = () => {
+      const remap = new Int32Array(nodes.length).fill(-1);
+      const kept: Node[] = [];
+      nodes.forEach((n, i) => {
+        if (!n.dead) {
+          remap[i] = kept.length;
+          kept.push(n);
+        }
+      });
+      edges = edges
+        .filter((e) => !e.gone && remap[e.a] >= 0 && remap[e.b] >= 0)
+        .map((e) => ({ ...e, a: remap[e.a], b: remap[e.b] }));
+      nodes = kept;
+    };
+
+    const liveBatch = (now: number) => {
+      const alive = nodes.reduce((c, n) => c + (n.dead ? 0 : 1), 0);
+      const K = Math.max(6, Math.round(alive * 0.006));
+      // degree over edges that are still standing
+      const deg = new Int32Array(nodes.length);
+      const lastEdge = new Int32Array(nodes.length).fill(-1);
+      edges.forEach((e, i) => {
+        if (e.gone || e.dying) return;
+        deg[e.a]++;
+        deg[e.b]++;
+        lastEdge[e.a] = i;
+        lastEdge[e.b] = i;
+      });
+      // prune: leaves retract back into their parent
+      let pruned = 0;
+      for (let tries = 0; tries < K * 12 && pruned < K; tries++) {
+        const i = Math.floor(r() * nodes.length);
+        const n = nodes[i];
+        if (i < 6 || n.dead || deg[i] !== 1 || now - n.born < 2) continue;
+        const e = edges[lastEdge[i]];
+        if (!e || e.dying) continue;
+        if (e.a === i) {
+          // make the leaf the far end so it retracts toward the parent
+          e.a = e.b;
+          e.b = i;
+        }
+        e.dying = now;
+        e.baked = false;
+        deg[i] = 0;
+        deg[e.a]--;
+        pruned++;
+      }
+      if (pruned) rebake();
+      // regrow about as many as were pruned
+      for (let k = 0; k < Math.max(pruned, K - 2); k++) sprout(now);
+      if (nodes.length - alive > 1500) compact();
     };
 
     const frame = (ms: number) => {
@@ -199,18 +323,15 @@ export function NeuralBg({ seed = 1, warm = 0 }: { seed?: number; warm?: number 
           lastSpawn = now;
           for (let i = 0; i < Math.min(due, 36); i++) {
             if (nodes.length >= MAX() || !spawn(now)) {
-              state = "hold";
+              state = "live";
               stateAt = now;
               break;
             }
           }
         }
-      } else if (state === "hold" && now - stateAt > 9) {
-        state = "fade";
-        stateAt = now;
-      } else if (state === "fade") {
-        fade = 1 - Math.min(1, (now - stateAt) / 2.2);
-        if (fade <= 0) reset(now);
+      } else if (now - stateAt > 1.5 && now - lastBatch > 0.3) {
+        lastBatch = now;
+        liveBatch(now);
       }
 
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -221,7 +342,15 @@ export function NeuralBg({ seed = 1, warm = 0 }: { seed?: number; warm?: number 
       ctx.lineWidth = 0.6;
 
       for (const e of edges) {
-        if (e.baked) continue;
+        if (e.baked || e.gone) continue;
+        if (e.dying !== undefined) {
+          const t = 1 - (now - e.dying) / 0.6;
+          if (t <= 0) {
+            e.gone = true;
+            nodes[e.b].dead = true;
+          } else drawEdge(ctx, e, t * t * (3 - 2 * t));
+          continue;
+        }
         const t = (now - e.born) / e.dur;
         if (t >= 1 && now > nodes[e.b].born) bake(e);
         else drawEdge(ctx, e, Math.max(0, Math.min(1, t)));
@@ -229,7 +358,7 @@ export function NeuralBg({ seed = 1, warm = 0 }: { seed?: number; warm?: number 
 
       // discovery nodes: white core and a ring that breathes
       for (const n of nodes) {
-        if (!n.hi || now < n.born) continue;
+        if (!n.hi || n.dead || now < n.born) continue;
         const age = now - n.born;
         const pop = Math.min(1, age / 0.5);
         const ring = 5 + Math.sin(age * 1.6 + n.x) * 0.8;
@@ -253,7 +382,7 @@ export function NeuralBg({ seed = 1, warm = 0 }: { seed?: number; warm?: number 
       // re-bake settled edges in the new colours
       bctx.setTransform(1, 0, 0, 1, 0, 0);
       bctx.clearRect(0, 0, baked.width, baked.height);
-      edges.forEach((e) => e.baked && bake(e));
+      edges.forEach((e) => e.baked && !e.dying && !e.gone && bake(e));
       if (reduce) frame(performance.now());
     });
     themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
