@@ -27,7 +27,7 @@ export function SiteHeader({ current }: { current?: Section }) {
                 {n.label}
               </Link>
             ))}
-            <Link href="/contact" aria-current={current === "contact" ? "page" : undefined}>
+            <Link href="/contact" className="nav-pill" aria-current={current === "contact" ? "page" : undefined}>
               Contact
             </Link>
           </nav>
@@ -75,11 +75,16 @@ export function SiteFooter() {
               <li>Terms of Use</li>
             </ul>
           </div>
-          <a className="footer-cta" href={`mailto:${CONTACT_EMAIL}`}>
-            Request access <span aria-hidden>↗</span>
-          </a>
         </div>
-        <LogoMark className="footer-mark" title="Bineural" />
+        <a className="footer-cta" href={`mailto:${CONTACT_EMAIL}`}>
+          Request access <span aria-hidden>↗</span>
+        </a>
+        <div className="footer-bottom">
+          <Link href="/" aria-label="Bineural, home" className="footer-logo">
+            <LogoMark className="footer-mark" />
+          </Link>
+          <p className="footer-copy">© Bineural 2026</p>
+        </div>
       </div>
     </footer>
   );

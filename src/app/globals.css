@@ -86,7 +86,7 @@ a {
 }
 
 /* ----------------------------------------------------------- fixed header */
-/* light text over the opening video, a frosted bar with dark text once scrolled */
+/* light text over the opening video; a frosted bar with dark text once scrolled */
 .site-header {
   position: fixed;
   inset: 0 0 auto;
@@ -110,7 +110,7 @@ a {
   max-width: var(--max);
   min-height: 72px;
   margin-inline: auto;
-  /* room on the right for the droid in the corner */
+  /* room on the right for the theme icon in the corner */
   padding: 0 calc(var(--pad) + 64px) 0 var(--pad);
 }
 
@@ -153,15 +153,30 @@ a {
   outline: none;
   opacity: 1;
 }
-/* the theme toggle: just the droid and the icon, free in the top-right corner */
+/* the last nav item is a pill, like neuralink.com's "Clinical trials" */
+.nav .nav-pill {
+  padding: 0.25rem 0.75rem;
+  min-height: 0;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  line-height: 1.5;
+  letter-spacing: -0.03em;
+  opacity: 1;
+  transition: background-color 0.2s ease;
+}
+.nav .nav-pill:hover,
+.nav .nav-pill:focus-visible {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+/* the theme toggle: one icon, free in the top-right corner. A crescent moon in
+   light mode; clicked, its shadow slides away, the disc shrinks and rays turn in
+   to make a sun. */
 .theme-toggle {
-  --ball: 20px;
-  --travel: 30px;
   position: fixed;
-  top: 18px;
-  right: 14px;
-  width: 58px;
-  height: 36px;
+  top: 24px;
+  right: 22px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 0;
   background: none;
@@ -170,92 +185,46 @@ a {
 }
 .theme-toggle:focus-visible {
   outline: 1px solid currentColor;
-  outline-offset: 4px;
+  outline-offset: 6px;
 }
-.toggle-sun,
-.toggle-moon {
-  position: absolute;
-  top: 50%;
-  width: 14px;
-  height: 14px;
-  margin-top: -5px;
-  transition: opacity 0.4s ease;
+.theme-icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  overflow: visible;
 }
-.toggle-sun {
-  right: 2px;
-  color: #fc7345;
+.theme-icon .core,
+.theme-icon .shade,
+.theme-icon .rays {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.4s ease;
 }
-.toggle-moon {
-  left: 2px;
-  color: currentColor;
+/* light: crescent moon */
+.theme-icon .shade {
+  transform: translate(0, 0);
+}
+.theme-icon .rays {
   opacity: 0;
+  transform: rotate(-45deg) scale(0.5);
 }
-:root[data-theme="dark"] .toggle-sun {
-  opacity: 0;
+/* dark: sun */
+:root[data-theme="dark"] .theme-icon .core {
+  transform: scale(0.55);
 }
-:root[data-theme="dark"] .toggle-moon {
-  opacity: 0.9;
+:root[data-theme="dark"] .theme-icon .shade {
+  transform: translate(9px, -9px);
 }
-
-.droid {
-  position: absolute;
-  left: 2px;
-  bottom: 2px;
-  width: var(--ball);
-  height: 29px;
-  transition: transform 0.75s cubic-bezier(0.55, 0, 0.3, 1);
-}
-.droid-body {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: var(--ball);
-  height: var(--ball);
-  filter: drop-shadow(0 0 0.6px rgba(17, 18, 20, 0.55));
-  /* rolls exactly as far as it travels: 30px over a 20px ball is about 172 degrees */
-  transition: transform 0.75s cubic-bezier(0.55, 0, 0.3, 1);
-}
-.droid-head {
-  position: absolute;
-  left: 3px;
-  bottom: 17px;
-  width: 14px;
-  height: 9px;
-  transform-origin: 50% 100%;
-  filter: drop-shadow(0 0 0.6px rgba(17, 18, 20, 0.55));
-}
-/* light: droid on the left, sun on the right. dark: it rolls over the sun's place */
-:root[data-theme="dark"] .droid {
-  transform: translateX(var(--travel));
-}
-:root[data-theme="dark"] .droid-body {
-  transform: rotate(172deg);
-}
-:root[data-rolling][data-theme="dark"] .droid-head {
-  animation: droid-lean-right 0.8s ease-out;
-}
-:root[data-rolling][data-theme="light"] .droid-head {
-  animation: droid-lean-left 0.8s ease-out;
-}
-@keyframes droid-lean-right {
-  0% { transform: rotate(0); }
-  25% { transform: rotate(18deg); }
-  70% { transform: rotate(-8deg); }
-  100% { transform: rotate(0); }
-}
-@keyframes droid-lean-left {
-  0% { transform: rotate(0); }
-  25% { transform: rotate(-18deg); }
-  70% { transform: rotate(8deg); }
-  100% { transform: rotate(0); }
+:root[data-theme="dark"] .theme-icon .rays {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+  transition-delay: 0.1s;
 }
 @media (prefers-reduced-motion: reduce) {
-  .droid,
-  .droid-body {
+  .theme-icon .core,
+  .theme-icon .shade,
+  .theme-icon .rays {
     transition: none;
-  }
-  .droid-head {
-    animation: none !important;
   }
 }
 
@@ -265,7 +234,6 @@ a {
   color: var(--night-ink);
   min-height: max(560px, 100svh);
   display: flex;
-  border-bottom: 1px solid var(--hair); /* keeps the opening distinct in dark mode */
 }
 /* background footage, darkened toward the headline so the type always reads. */
 .stage--media {
@@ -421,15 +389,18 @@ a {
   display: flex;
   gap: 8px;
 }
+/* circular arrow buttons, as neuralink.com's carousel */
 .round-btn {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   border: 1px solid var(--ink);
+  border-radius: 999px;
   background: transparent;
   color: var(--ink);
   cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 .round-btn svg {
   width: 16px;
@@ -438,8 +409,7 @@ a {
 .round-btn:hover,
 .round-btn:focus-visible {
   outline: none;
-  background: var(--ink);
-  color: var(--paper);
+  background: color-mix(in srgb, currentColor 6%, transparent);
 }
 
 /* cards: large image, title, arrow link */
@@ -473,61 +443,132 @@ a {
   transform: translateX(4px);
 }
 
-/* footer, after neuralink.com: grey band, three columns, a button right, the mark below */
+/* footer: neuralink.com's footer spec */
 .site-footer {
+  --f-gutter: clamp(20px, 3.7px + 4.19vw, 64px);
+  --f-gap: clamp(16px, 13px + 0.76vw, 24px);
+  --f-section: clamp(3rem, 2.25625rem + 3.05vw, 5rem);
+  --f-text: #000;
+  --f-muted: #555;
   margin-top: clamp(48px, 5vw, 80px);
-  background: #f4f4f4;
-  color: var(--ink);
+  padding-block: var(--f-section) 2rem;
+  background: #f5f5f5;
+  color: var(--f-text);
 }
 :root[data-theme="dark"] .site-footer {
+  --f-text: var(--ink);
+  --f-muted: var(--ink-muted);
   background: #16171a;
 }
 .footer-in {
-  max-width: var(--max);
+  max-width: 1440px;
   margin-inline: auto;
-  padding: 88px var(--pad) 40px;
+  padding-inline: var(--f-gutter);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--f-gap);
+  row-gap: 0;
+  align-items: start;
 }
 .footer-cols {
+  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 222px 222px 222px 1fr;
-  align-items: start;
-  font-size: 15px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem var(--f-gap);
+  font-size: 0.9375rem;
+  line-height: 1.5;
   font-weight: 400;
-  line-height: 1.4;
 }
 .footer-head {
-  margin-bottom: 10px;
-  color: var(--ink-muted);
+  margin-bottom: 0.5rem;
+  color: var(--f-muted);
 }
 .footer-cols ul {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
   list-style: none;
-  display: grid;
-  gap: 5.5px;
+}
+.footer-cols ul a {
+  transition: color 0.15s ease;
 }
 .footer-cols ul a:hover {
-  opacity: 0.6;
+  color: var(--f-muted);
 }
 .footer-cta {
-  justify-self: end;
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 2.5rem;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 34px;
-  padding: 0 14px;
-  border: 1px solid var(--ink);
-  font-size: 15px;
+  gap: 0.35em;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--f-text);
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: var(--f-text);
 }
-.footer-cta:hover,
-.footer-cta:focus-visible {
-  outline: none;
-  background: var(--ink);
-  color: var(--paper);
+.footer-cta:hover {
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.footer-bottom {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: var(--f-section);
+}
+.footer-logo {
+  display: inline-flex;
+  color: inherit;
 }
 .footer-mark {
   display: block;
-  width: 44px;
+  width: 2.6875rem;
   height: auto;
-  margin-top: 88px;
+}
+.footer-copy {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--f-muted);
+}
+@media (min-width: 600px) {
+  .footer-cols {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .footer-cols > div {
+    grid-column: span 3;
+  }
+  .footer-cols > div:last-child {
+    grid-column: span 6;
+  }
+}
+@media (min-width: 900px) {
+  .footer-cols {
+    grid-column: 1 / span 8;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .footer-cols > div {
+    grid-column: span 2;
+  }
+  .footer-cols > div:last-child {
+    grid-column: span 4;
+  }
+  .footer-cta {
+    grid-row: 1;
+    grid-column: 9 / -1;
+    justify-self: end;
+    margin-top: 0;
+  }
+  .footer-mark {
+    width: 2.75rem;
+  }
 }
 
 /* big statement left, explanation right */
@@ -552,14 +593,14 @@ a {
   margin-top: 0.9em;
 }
 
-/* hairline grid */
+/* grid of items: spacing only, no separation lines */
 .cells-label {
   margin-bottom: 20px;
   color: var(--ink-muted);
 }
 .cells {
   display: grid;
-  border-top: 1px solid var(--hair);
+  gap: clamp(32px, 4vw, 56px) var(--f-gap, 24px);
 }
 .cells--3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -568,16 +609,7 @@ a {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .cell {
-  padding: clamp(24px, 2.6vw, 36px) clamp(20px, 2.4vw, 36px) clamp(28px, 3vw, 44px) 0;
-  border-bottom: 1px solid var(--hair);
-}
-.cell + .cell {
-  padding-left: clamp(20px, 2.4vw, 36px);
-  border-left: 1px solid var(--hair);
-}
-.cells--2 .cell:nth-child(2n + 1) {
-  padding-left: 0;
-  border-left: 0;
+  padding-right: clamp(8px, 2vw, 32px);
 }
 .cell h3 {
   font-size: clamp(22px, 1.75vw, 26px);
@@ -621,7 +653,7 @@ a {
   color: var(--ink-muted);
 }
 
-/* square buttons */
+/* pill buttons: neuralink.com's button spec */
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -630,19 +662,27 @@ a {
 .btn {
   display: inline-flex;
   align-items: center;
-  min-height: 52px;
-  padding: 0 26px;
+  justify-content: center;
+  gap: 0.35em;
+  padding: 1rem 1.5rem;
   border: 1px solid var(--ink);
+  border-radius: 999px;
   background: var(--ink);
   color: var(--paper);
-  font-size: 15px;
+  font-size: 1rem;
   font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
 .btn:hover,
 .btn:focus-visible {
   outline: none;
-  background: transparent;
-  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 85%, transparent);
 }
 .btn--ghost {
   background: transparent;
@@ -650,28 +690,30 @@ a {
 }
 .btn--ghost:hover,
 .btn--ghost:focus-visible {
-  background: var(--ink);
-  color: var(--paper);
+  background: color-mix(in srgb, currentColor 6%, transparent);
 }
-/* on the dark opening */
+/* on the dark opening: white pill, like "Explore clinical trials" */
 .stage .btn {
-  border-color: var(--night-ink);
-  background: var(--night-ink);
-  color: var(--night);
+  border-color: #fff;
+  background: #fff;
+  color: #000;
 }
 .stage .btn:hover,
 .stage .btn:focus-visible {
-  background: transparent;
-  color: var(--night-ink);
+  background: color-mix(in srgb, #fff 85%, transparent);
 }
 .stage .btn--ghost {
   background: transparent;
-  color: var(--night-ink);
+  color: #fff;
 }
 .stage .btn--ghost:hover,
 .stage .btn--ghost:focus-visible {
-  background: var(--night-ink);
-  color: var(--night);
+  background: color-mix(in srgb, #fff 15%, transparent);
+}
+@media (max-width: 899.98px) {
+  .btn {
+    padding: 0.75rem 1.25rem;
+  }
 }
 
 /* ------------------------------------------------------------ logo strip */
@@ -752,17 +794,8 @@ a {
   .cells--2,
   .gallery,
   .slide,
-  .cards,
-  .footer-cols {
+  .cards {
     grid-template-columns: 1fr;
-  }
-  .footer-cols {
-    grid-template-columns: 1fr 1fr;
-    gap: 32px 16px;
-  }
-  .footer-cta {
-    justify-self: start;
-    grid-column: 1 / -1;
   }
   .bar {
     padding-right: calc(var(--pad) + 56px);
@@ -777,11 +810,8 @@ a {
   .figure {
     aspect-ratio: 4 / 3 !important;
   }
-  .cell,
-  .cell + .cell {
-    padding-left: 0;
+  .cell {
     padding-right: 0;
-    border-left: 0;
   }
   .stage-in {
     padding-top: 160px;
