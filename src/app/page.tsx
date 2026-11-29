@@ -1,8 +1,9 @@
-import { Actions, Cells, Gallery, Sheet, Split } from "@/components/blocks";
+import { Actions, Cards, Section, Split } from "@/components/blocks";
 import { LogoStrip } from "@/components/logo-strip";
-import { SiteHeader } from "@/components/site-chrome";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { Slider } from "@/components/slider";
 import { Stage } from "@/components/stage";
-import { CAPABILITIES, MEDIA } from "@/content/company";
+import { CONTACT_EMAIL, MEDIA } from "@/content/company";
 
 export default function Home() {
   return (
@@ -10,43 +11,59 @@ export default function Home() {
       <SiteHeader />
       <main>
         <Stage title="A working brain decoder in minutes, not hours." video={MEDIA.listening}>
-          <p>
-            Bineural is universal calibration for brain–computer interfaces. Any device, any user: a few minutes of
-            guided listening and the decoder is ready.
-          </p>
-          <Actions
-            items={[
-              { href: "/platform", label: "See the platform" },
-              { href: "/contact", label: "Request access", ghost: true },
-            ]}
-          />
+          <Actions items={[{ href: "/platform", label: "See the platform →" }]} />
         </Stage>
-        <Sheet>
-          <Split title="One pipeline for every brain and every device.">
+
+        <Section>
+          <Split title="Universal calibration for every brain and every device.">
             <p>
-              Earbuds, EEG caps, MEG and ECoG grids all go through the same model. A new user only adds what is
-              different about them, so calibration takes minutes instead of hours.
+              Bineural turns brain signals into a working decoder for each new person. A few minutes of guided
+              listening replaces hours of calibration, on earbuds, EEG caps, MEG or ECoG.
+            </p>
+            <p>
+              One pipeline, one API, and a decoder that already understands brains in general, so it only has to learn
+              what is different about you.
             </p>
           </Split>
-          <Cells items={CAPABILITIES} />
-        </Sheet>
-        <Sheet>
-          <Split title="Whatever records the brain.">
-            <p>
-              Headbands, earbuds, clinical EEG and implanted grids each give a different signal. Bineural turns every
-              one of them into the same decoder, tuned to the person wearing it.
-            </p>
-          </Split>
-          <Gallery
-            items={[
-              { ...MEDIA.headband, caption: "EEG headbands" },
-              { ...MEDIA.earbud, caption: "Earbuds" },
-              { ...MEDIA.eegExam, caption: "Clinical EEG" },
+        </Section>
+
+        <Section title="How it works">
+          <Slider
+            slides={[
+              {
+                pic: MEDIA.headband,
+                statement: "Calibrated in minutes, not hours.",
+                name: "Calibrate",
+                caption: "Two to five minutes of a guided task, such as listening to short clips.",
+              },
+              {
+                pic: MEDIA.eegExam,
+                statement: "Brain signal in, meaning out.",
+                name: "Decode",
+                caption: "What the person heard, the speaker they attend to, or the intended word or command.",
+              },
+              {
+                pic: MEDIA.earbud,
+                statement: "Every decode, checked against the person.",
+                name: "Encode",
+                caption: "Predicts each user's brain response to score decodes and choose the best calibration clips.",
+              },
             ]}
           />
-        </Sheet>
+        </Section>
+
+        <Section title="Built for">
+          <Cards
+            items={[
+              { pic: MEDIA.session, title: "Research labs", href: `mailto:${CONTACT_EMAIL}`, link: "Request access" },
+              { pic: MEDIA.profile, title: "Device makers", href: "/platform", link: "Explore the platform" },
+            ]}
+          />
+        </Section>
+
         <LogoStrip label="Researchers from" />
       </main>
+      <SiteFooter />
     </div>
   );
 }

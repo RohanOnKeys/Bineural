@@ -31,15 +31,6 @@ export function Gallery({ label, items }: { label?: string; items: (Pic & { capt
   );
 }
 
-/** A solid band of paper over the animated background, with a hairline on top. */
-export function Sheet({ children, id }: { children: React.ReactNode; id?: string }) {
-  return (
-    <section className="sheet" id={id}>
-      <div className="sheet-in">{children}</div>
-    </section>
-  );
-}
-
 /** A big statement on the left, the explanation on the right. */
 export function Split({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -72,6 +63,43 @@ export function Cells({
         ))}
       </div>
     </div>
+  );
+}
+
+/** Large image cards, each with a title and an arrow link. */
+export function Cards({ items }: { items: { pic: Pic; title: string; href: string; link: string }[] }) {
+  return (
+    <div className="cards">
+      {items.map((c) => (
+        <div className="card" key={c.title}>
+          <div className="card-img">
+            <Image src={c.pic.src} alt={c.pic.alt} width={c.pic.w} height={c.pic.h} sizes="(max-width: 820px) 100vw, 50vw" />
+          </div>
+          <h3>{c.title}</h3>
+          {c.href.startsWith("mailto:") ? (
+            <a className="arrow-link" href={c.href}>
+              {c.link} <span aria-hidden>→</span>
+            </a>
+          ) : (
+            <Link className="arrow-link" href={c.href}>
+              {c.link} <span aria-hidden>→</span>
+            </Link>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** A section with its own title, after the Neuralink section rhythm. */
+export function Section({ title, children }: { title?: string; children: React.ReactNode }) {
+  return (
+    <section className="section">
+      <div className="section-in">
+        {title && <h2 className="section-title">{title}</h2>}
+        {children}
+      </div>
+    </section>
   );
 }
 

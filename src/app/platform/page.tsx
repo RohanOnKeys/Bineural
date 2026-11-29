@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Actions, Cells, Figure, Sheet, Split } from "@/components/blocks";
-import { SiteHeader } from "@/components/site-chrome";
+import { Actions, Cells, Figure, Section, Split } from "@/components/blocks";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { Stage } from "@/components/stage";
 import { CAPABILITIES, DELIVERABLES, MEDIA, PARTS, SIGNALS } from "@/content/company";
 
@@ -15,10 +15,10 @@ export default function PlatformPage() {
       <SiteHeader current="platform" />
       <main>
         <Stage title="Universal calibration for brain–computer interfaces." video={MEDIA.analysis}>
-          <p>One API that adapts a decoder to a new person in minutes, on any device that records the brain.</p>
+          <Actions items={[{ href: "/contact", label: "Request access →" }]} />
         </Stage>
 
-        <Sheet>
+        <Section>
           <Split title="Three things, one API.">
             <p>
               Calibrate a new user, decode their brain activity, and predict how their brain will respond. The same
@@ -26,30 +26,25 @@ export default function PlatformPage() {
             </p>
           </Split>
           <Cells items={CAPABILITIES} />
+        </Section>
+
+        <Section>
           <Figure pic={MEDIA.session} />
-        </Sheet>
+        </Section>
 
-        <Sheet>
-          <Split title="How it works.">
-            <p>
-              A decoder that already understands brains in general, a target space shared by every user, and a
-              calibration loop that only learns what is different about each person.
-            </p>
-          </Split>
+        <Section title="How it works">
           <Cells items={PARTS} cols={2} />
-        </Sheet>
+        </Section>
 
-        <Sheet>
-          <Cells label="Works with" items={SIGNALS} />
-          <Cells label="What you get" items={DELIVERABLES} />
-          <Actions
-            items={[
-              { href: "/contact", label: "Request access" },
-              { href: "/about", label: "About Bineural", ghost: true },
-            ]}
-          />
-        </Sheet>
+        <Section title="Works with">
+          <Cells items={SIGNALS} />
+        </Section>
+
+        <Section title="What you get">
+          <Cells items={DELIVERABLES} />
+        </Section>
       </main>
+      <SiteFooter />
     </div>
   );
 }

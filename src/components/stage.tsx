@@ -7,16 +7,20 @@
 export function Stage({
   title,
   video,
+  image,
   children,
 }: {
   title: string;
   video?: { src: string; poster: string };
+  /** a still photograph instead of a video */
+  image?: string;
   children?: React.ReactNode;
 }) {
+  const bg = video?.poster ?? image;
   return (
     <section
-      className={video ? "stage stage--media" : "stage"}
-      style={video ? ({ "--poster": `url(${video.poster})` } as React.CSSProperties) : undefined}
+      className={bg ? "stage stage--media" : "stage"}
+      style={bg ? ({ "--poster": `url(${bg})` } as React.CSSProperties) : undefined}
     >
       {video && (
         <video className="stage-video" src={video.src} poster={video.poster} autoPlay muted loop playsInline preload="auto" aria-hidden />

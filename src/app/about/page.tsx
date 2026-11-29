@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Actions, Cells, Figure, Sheet, Split } from "@/components/blocks";
-import { SiteHeader } from "@/components/site-chrome";
+import { Actions, Cells, Figure, Section, Split } from "@/components/blocks";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { Stage } from "@/components/stage";
 import { AUDIENCES, MEDIA } from "@/content/company";
 
@@ -12,30 +12,32 @@ export default function AboutPage() {
       <SiteHeader current="about" />
       <main>
         <Stage title="The calibration layer for brain–computer interfaces." video={MEDIA.city}>
-          <p>Brains differ, devices differ and signals drift. Bineural makes decoders that adapt to each person in minutes, on whatever hardware they use.</p>
+          <Actions items={[{ href: "/platform", label: "See the platform →" }]} />
         </Stage>
 
-        <Sheet>
+        <Section>
           <Split title="Between carbon and silicon.">
             <p>
-              The name is the junction we work at: living neurons on one side, electronics on the other. Every new
-              device and every new person used to mean hours of calibration and a decoder built from scratch.
+              The name is the junction we work at: living neurons on one side, electronics on the other. Brains
+              differ, devices differ and signals drift, so every new device and every new person used to mean hours of
+              calibration and a decoder built from scratch.
             </p>
             <p>
               Bineural replaces that with one pipeline for every device and a few minutes of guided calibration for
               every person.
             </p>
           </Split>
+        </Section>
+
+        <Section>
           <Figure pic={MEDIA.profile} />
-          <Cells label="Built for" items={AUDIENCES} />
-          <Actions
-            items={[
-              { href: "/platform", label: "See the platform" },
-              { href: "/contact", label: "Talk to us", ghost: true },
-            ]}
-          />
-        </Sheet>
+        </Section>
+
+        <Section title="Built for">
+          <Cells items={AUDIENCES} />
+        </Section>
       </main>
+      <SiteFooter />
     </div>
   );
 }

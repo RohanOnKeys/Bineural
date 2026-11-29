@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Inter_Tight } from "next/font/google";
+import { Geist } from "next/font/google";
 import { THEME_SCRIPT } from "@/components/theme-toggle";
 import "./globals.css";
 
-const sans = Inter_Tight({
+const sans = Geist({
   variable: "--font-sans",
   subsets: ["latin"],
   weight: ["300", "400", "500"],
