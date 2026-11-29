@@ -14,7 +14,7 @@ export default function PlatformPage() {
     <div className="root">
       <SiteHeader current="platform" />
       <main>
-        <Stage title="Universal calibration for brain–computer interfaces." video={MEDIA.brain}>
+        <Stage title="Universal calibration for brain–computer interfaces." video={MEDIA.analysis}>
           <p>One API that adapts a decoder to a new person in minutes, on any device that records the brain.</p>
         </Stage>
 

@@ -4,9 +4,9 @@ export const CONTACT_EMAIL = "bineural.org@gmail.com";
 
 /** Photographs and footage from Pexels (free for commercial use, no attribution required). */
 export const MEDIA = {
-  lab: { src: "/media/lab.mp4", poster: "/media/lab-poster.jpg" },
-  brain: { src: "/media/brain.mp4", poster: "/media/brain-poster.jpg" },
-  scan: { src: "/media/scan.mp4", poster: "/media/scan-poster.jpg" },
+  listening: { src: "/media/listening.mp4", poster: "/media/listening-poster.jpg" },
+  analysis: { src: "/media/analysis.mp4", poster: "/media/analysis-poster.jpg" },
+  city: { src: "/media/city.mp4", poster: "/media/city-poster.jpg" },
   headband: { src: "/media/headband.jpg", w: 1600, h: 1067, alt: "A person wearing an EEG headband with an in-ear sensor" },
   earbud: { src: "/media/earbud.jpg", w: 1600, h: 1200, alt: "A wireless earbud in a person's ear" },
   eegExam: { src: "/media/eeg-exam.jpg", w: 1600, h: 1068, alt: "An EEG recording with forehead electrodes and a handheld device" },

@@ -11,7 +11,7 @@ export default function AboutPage() {
     <div className="root">
       <SiteHeader current="about" />
       <main>
-        <Stage title="The calibration layer for brain–computer interfaces." video={MEDIA.scan}>
+        <Stage title="The calibration layer for brain–computer interfaces." video={MEDIA.city}>
           <p>Brains differ, devices differ and signals drift. Bineural makes decoders that adapt to each person in minutes, on whatever hardware they use.</p>
         </Stage>
 

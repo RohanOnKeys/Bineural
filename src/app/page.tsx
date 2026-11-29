@@ -9,7 +9,7 @@ export default function Home() {
     <div className="root">
       <SiteHeader />
       <main>
-        <Stage title="A working brain decoder in minutes, not hours." video={MEDIA.lab}>
+        <Stage title="A working brain decoder in minutes, not hours." video={MEDIA.listening}>
           <p>
             Bineural is universal calibration for brain–computer interfaces. Any device, any user: a few minutes of
             guided listening and the decoder is ready.

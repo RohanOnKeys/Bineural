@@ -2,7 +2,7 @@
 
 /* Bineural site styles, after neuralink.com: a full-height dark opening with a
    large light headline in the lower left and the header over it, then clean
-   white sections set in one light sans. No animation. */
+   white sections set in one light sans. */
 
 /* ------------------------------------------------------------------ tokens */
 :root {
@@ -416,33 +416,60 @@ a {
 .strip-in {
   max-width: var(--max);
   margin-inline: auto;
-  padding: clamp(56px, 7vw, 96px) var(--pad);
+  padding: clamp(56px, 7vw, 96px) var(--pad) 0;
 }
 .strip-label {
   margin-bottom: 32px;
   color: var(--ink-muted);
 }
-.strip-list {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 28px clamp(32px, 4vw, 56px);
-  list-style: none;
+.strip-window {
+  overflow: hidden;
+  padding-bottom: clamp(56px, 7vw, 96px);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 }
-.strip-list li {
+.strip-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  list-style: none;
+  animation: strip 60s linear infinite;
+}
+.strip-window:hover .strip-track {
+  animation-play-state: paused;
+}
+.strip-track li {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 10px;
   height: 40px;
+  padding: 0 clamp(28px, 3.4vw, 52px);
 }
-.strip-list img {
+.strip-track img {
   display: block;
   width: auto;
   filter: grayscale(1) brightness(0);
   opacity: 0.6;
 }
-:root[data-theme="dark"] .strip-list img {
+:root[data-theme="dark"] .strip-track img {
   filter: grayscale(1) brightness(0) invert(1);
+}
+@keyframes strip {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip-track {
+    animation: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: auto;
+  }
+  .strip-track [aria-hidden] {
+    display: none;
+  }
 }
 .strip-word {
   font-size: 17px;
