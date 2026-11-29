@@ -473,9 +473,9 @@ a {
   transform: translateX(4px);
 }
 
-/* footer */
+/* footer, after neuralink.com: grey band, three columns, a button right, the mark below */
 .site-footer {
-  margin-top: clamp(80px, 9vw, 140px);
+  margin-top: clamp(48px, 5vw, 80px);
   background: #f4f4f4;
   color: var(--ink);
 }
@@ -485,38 +485,49 @@ a {
 .footer-in {
   max-width: var(--max);
   margin-inline: auto;
-  padding: 80px var(--pad) 40px;
+  padding: 88px var(--pad) 40px;
 }
 .footer-cols {
   display: grid;
-  grid-template-columns: 220px 220px 1fr;
+  grid-template-columns: 222px 222px 222px 1fr;
   align-items: start;
   font-size: 15px;
   font-weight: 400;
+  line-height: 1.4;
 }
 .footer-head {
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   color: var(--ink-muted);
 }
 .footer-cols ul {
   list-style: none;
   display: grid;
-  gap: 6px;
+  gap: 5.5px;
 }
-.footer-cols a:hover {
+.footer-cols ul a:hover {
   opacity: 0.6;
 }
 .footer-cta {
   justify-self: end;
-  min-height: 40px;
-  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--ink);
+  font-size: 15px;
+}
+.footer-cta:hover,
+.footer-cta:focus-visible {
+  outline: none;
+  background: var(--ink);
+  color: var(--paper);
 }
 .footer-mark {
   display: block;
   width: 44px;
   height: auto;
-  margin-top: 120px;
+  margin-top: 88px;
 }
 
 /* big statement left, explanation right */
@@ -679,7 +690,7 @@ a {
 }
 .strip-window {
   overflow: hidden;
-  padding-bottom: clamp(56px, 7vw, 96px);
+  padding-bottom: clamp(24px, 3vw, 48px);
   -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 }
@@ -745,12 +756,13 @@ a {
   .footer-cols {
     grid-template-columns: 1fr;
   }
+  .footer-cols {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 16px;
+  }
   .footer-cta {
     justify-self: start;
-    margin-top: 32px;
-  }
-  .footer-cols {
-    gap: 32px;
+    grid-column: 1 / -1;
   }
   .bar {
     padding-right: calc(var(--pad) + 56px);

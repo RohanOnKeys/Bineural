@@ -52,9 +52,8 @@ export function SiteFooter() {
               <li>
                 <Link href="/about">About</Link>
               </li>
-              <li>
-                <Link href="/contact">Contact</Link>
-              </li>
+              <li>Careers</li>
+              <li>Updates</li>
             </ul>
           </div>
           <div>
@@ -63,9 +62,20 @@ export function SiteFooter() {
               <li>
                 <a href={`mailto:${CONTACT_EMAIL}`}>Email us</a>
               </li>
+              <li>X</li>
+              <li>LinkedIn</li>
+              <li>Instagram</li>
+              <li>YouTube</li>
             </ul>
           </div>
-          <a className="btn btn--ghost footer-cta" href={`mailto:${CONTACT_EMAIL}`}>
+          <div>
+            <p className="footer-head">Legal</p>
+            <ul>
+              <li>Privacy Policy</li>
+              <li>Terms of Use</li>
+            </ul>
+          </div>
+          <a className="footer-cta" href={`mailto:${CONTACT_EMAIL}`}>
             Request access <span aria-hidden>↗</span>
           </a>
         </div>
