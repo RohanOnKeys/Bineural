@@ -15,27 +15,17 @@ const INSTITUTIONS: Inst[] = [
   { src: "/logos/hkust.png", name: "The Hong Kong University of Science and Technology", h: 30 },
 ];
 
-function Item({ inst, hidden }: { inst: Inst; hidden?: boolean }) {
-  return (
-    <li aria-hidden={hidden || undefined}>
-      <img src={inst.src} alt={inst.word || hidden ? "" : inst.name} style={{ height: inst.h }} />
-      {inst.word && <span className="strip-word">{inst.name}</span>}
-    </li>
-  );
-}
-
 export function LogoStrip({ label }: { label: string }) {
   return (
     <section className="strip" aria-label={label}>
-      <p className="strip-label">{label}</p>
-      <div className="strip-window">
-        <ul className="strip-track">
+      <div className="strip-in">
+        <p className="caps strip-label">{label}</p>
+        <ul className="strip-list">
           {INSTITUTIONS.map((i) => (
-            <Item key={i.src} inst={i} />
-          ))}
-          {/* second copy makes the loop seamless */}
-          {INSTITUTIONS.map((i) => (
-            <Item key={`${i.src}-copy`} inst={i} hidden />
+            <li key={i.src}>
+              <img src={i.src} alt={i.word ? "" : i.name} style={{ height: i.h }} />
+              {i.word && <span className="strip-word">{i.name}</span>}
+            </li>
           ))}
         </ul>
       </div>

@@ -3,12 +3,12 @@ import { LogoMark } from "@/components/logo-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 const NAV = [
-  { href: "/research", label: "Research" },
+  { href: "/platform", label: "Platform" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ] as const;
 
-type Section = "research" | "about" | "contact";
+type Section = "platform" | "about" | "contact";
 
 function Nav({ current }: { current?: Section }) {
   return (

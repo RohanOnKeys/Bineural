@@ -1,34 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, EB_Garamond } from "next/font/google";
+import { Inter_Tight } from "next/font/google";
 import { THEME_SCRIPT } from "@/components/theme-toggle";
 import "./globals.css";
 
-const serif = EB_Garamond({
-  variable: "--font-serif",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-});
-
-const sans = Archivo({
+const sans = Inter_Tight({
   variable: "--font-sans",
   subsets: ["latin"],
-  weight: ["500"],
+  weight: ["300", "400", "500"],
 });
 
 export const metadata: Metadata = {
   title: "Bineural",
+  description: "Universal fast calibration for brain–computer interfaces: any device, any user, a working decoder in minutes.",
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f2f1ed" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f1012" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0f11" },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
+    <html lang="en" className={sans.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
