@@ -292,19 +292,24 @@ a {
     gap: calc(5 * var(--u));
     padding: calc(3 * var(--u)) var(--nav-gutter) max(24px, env(safe-area-inset-bottom));
     overflow-y: auto;
-    background-color: var(--paper);
-    color: var(--ink);
+    /* dark, as neuralink.com's phone menu */
+    background-color: #000;
+    color: #fff;
   }
   .menu-panel[hidden] {
     display: none;
   }
-  /* while the menu is open the bar turns solid, like theirs */
+  /* while the menu is open the bar turns solid black, like theirs */
   :root[data-menu] .site-header {
-    color: var(--ink);
+    color: #fff;
   }
   :root[data-menu] .site-header::before {
     opacity: 1;
-    background-color: var(--paper);
+    background-color: #000;
+  }
+  :root[data-menu] .nav .nav-pill:hover {
+    background-color: #fff;
+    color: #000;
   }
   :root[data-menu] body {
     overflow: hidden;
@@ -337,30 +342,19 @@ a {
   }
   .menu-panel .menu-cta {
     margin-top: calc(2 * var(--u));
+    border-color: #fff;
+    background: #fff;
+    color: #000;
   }
-  .menu-theme {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--ink-muted);
-    font: inherit;
-    font-size: 0.9375rem;
-    line-height: 1.5;
-    cursor: pointer;
+  .menu-panel .menu-cta:hover {
+    background: color-mix(in srgb, #fff 85%, transparent);
   }
-  .menu-theme:hover {
-    color: var(--ink);
+  /* the moon/sun toggle sits in the menu's flow; its icon lines up with the links */
+  .menu-panel .theme-toggle {
+    position: static;
+    transform: none;
+    margin-inline-start: -12px;
   }
-}
-.theme-to-light,
-:root[data-theme="dark"] .theme-to-dark {
-  display: none;
-}
-:root[data-theme="dark"] .theme-to-light {
-  display: inline;
 }
 
 /* the theme toggle sits where neuralink.com keeps its icon button: a 44px round

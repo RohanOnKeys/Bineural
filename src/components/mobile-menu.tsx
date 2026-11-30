@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { toggleTheme } from "@/components/theme-toggle";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 type Item = { href: string; label: string };
 
 /**
  * Phones and small tablets (≤900px), after neuralink.com: a two-line menu
  * button that crosses into an X, opening a full-screen panel under the bar
- * with large links, the contact pill and a light/dark switch.
+ * with large links, the contact pill and the moon/sun theme toggle.
  */
 export function MobileMenu({ items, current }: { items: Item[]; current?: string }) {
   const [open, setOpen] = useState(false);
@@ -59,10 +59,7 @@ export function MobileMenu({ items, current }: { items: Item[]; current?: string
         <Link href="/contact" className="btn menu-cta" onClick={close}>
           Contact
         </Link>
-        <button type="button" className="menu-theme" onClick={toggleTheme}>
-          <span className="theme-to-dark">Dark mode</span>
-          <span className="theme-to-light">Light mode</span>
-        </button>
+        <ThemeToggle />
       </div>
     </>
   );

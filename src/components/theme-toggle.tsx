@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
 
 const KEY = "theme";
 
@@ -37,6 +37,8 @@ export function ThemeToggle() {
   }, []);
 
   const toggle = toggleTheme;
+  // unique per instance: the header and the phone menu each render one
+  const maskId = `theme-moon-${useId().replace(/:/g, "")}`;
 
   // rays of the sun, drawn between radius 7.5 and 10
   const rays = [0, 45, 90, 135, 180, 225, 270, 315].map((a) => {
@@ -47,12 +49,12 @@ export function ThemeToggle() {
   return (
     <button type="button" className="theme-toggle" onClick={toggle} aria-label="Toggle dark mode">
       <svg className="theme-icon" viewBox="0 0 24 24" aria-hidden>
-        <mask id="theme-moon-mask">
+        <mask id={maskId}>
           <rect x="-12" y="-12" width="48" height="48" fill="#fff" />
           {/* the shadow that carves the crescent; it slides away to reveal the sun */}
           <circle className="shade" cx="17" cy="7" r="7.5" fill="#000" />
         </mask>
-        <circle className="core" cx="12" cy="12" r="8.5" fill="currentColor" mask="url(#theme-moon-mask)" />
+        <circle className="core" cx="12" cy="12" r="8.5" fill="currentColor" mask={`url(#${maskId})`} />
         <g className="rays" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
           {rays.map((l) => (
             <line key={l.a} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} />
