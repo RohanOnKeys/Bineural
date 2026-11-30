@@ -86,111 +86,314 @@ a {
 }
 
 /* ----------------------------------------------------------- fixed header */
-/* light text over the opening video; a frosted bar with dark text once scrolled */
+/* neuralink.com's nav spec. Sizes run on their 8px unit (9px below 1400px wide,
+   10px below 900px). Light text over the opening video; once scrolled, a frosted
+   bar with dark text. */
 .site-header {
+  --u: 0.5rem;
+  --nav-gutter: clamp(20px, 3.7px + 4.19vw, 64px);
   position: fixed;
   inset: 0 0 auto;
   z-index: 20;
+  height: calc(6 * var(--u));
   color: var(--night-ink);
+  transition: color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@media (max-width: 1399px) {
+  .site-header {
+    --u: 0.5625rem;
+  }
+}
+@media (max-width: 900px) {
+  .site-header {
+    --u: 0.625rem;
+  }
+}
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: #0000008f;
+  opacity: 0;
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  pointer-events: none;
   transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
+    opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 :root[data-solid] .site-header {
   color: var(--ink);
-  background: color-mix(in srgb, var(--paper) 80%, transparent);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
+}
+:root[data-solid] .site-header::before {
+  opacity: 1;
+  background-color: #ffffffb8;
+}
+:root[data-solid][data-theme="dark"] .site-header::before {
+  background-color: #0000008f;
 }
 .bar {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 24px;
-  max-width: var(--max);
-  min-height: 72px;
+  gap: calc(2.5 * var(--u));
+  max-width: 1920px;
+  height: 100%;
   margin-inline: auto;
-  /* room on the right for the theme icon in the corner */
-  padding: 0 calc(var(--pad) + 64px) 0 var(--pad);
+  padding-inline: var(--nav-gutter);
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.5em;
-  min-height: 44px;
-  font-size: 22px;
+  gap: calc(1 * var(--u));
+  height: 100%;
+  font-size: calc(2.25 * var(--u));
   font-weight: 400;
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
 .brand-mark {
-  width: 1em;
+  width: calc(5.5 * var(--u));
   height: auto;
+}
+@media (max-width: 900px) {
+  .brand-mark {
+    width: calc(4.3 * var(--u));
+  }
 }
 
 .bar-end {
   display: flex;
   align-items: center;
+  margin-inline-start: auto;
 }
 
 .nav {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: clamp(14px, 1.7vw, 24px);
-  font-size: 15px;
-  font-weight: 400;
+  gap: calc(2.5 * var(--u));
 }
 .nav a {
+  position: relative;
+  display: block;
+  color: inherit;
+  font-size: calc(2 * var(--u));
+  line-height: 1.5;
+}
+/* underline that draws in on hover and stays on the current page */
+.nav a:not(.nav-pill)::after {
+  content: "";
+  position: absolute;
+  bottom: calc(-0.15 * var(--u));
+  left: 0;
+  width: 0;
+  height: max(1px, calc(0.1 * var(--u)));
+  background-color: currentColor;
+  transition: width 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.nav a:not(.nav-pill):hover::after,
+.nav a[aria-current="page"]:not(.nav-pill)::after {
+  width: 100%;
+}
+.nav a:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+}
+/* the last item is a pill, exactly as neuralink.com's "Clinical trials" */
+.nav .nav-pill {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
-  opacity: 0.82;
-}
-.nav a:hover,
-.nav a:focus-visible,
-.nav a[aria-current="page"] {
-  outline: none;
-  opacity: 1;
-}
-/* the last nav item is a pill, like neuralink.com's "Clinical trials" */
-.nav .nav-pill {
-  padding: 0.25rem 0.75rem;
-  min-height: 0;
+  min-height: calc(4.4 * var(--u));
+  padding: calc(0.75 * var(--u)) calc(1.5 * var(--u));
   border: 1px solid currentColor;
-  border-radius: 999px;
-  line-height: 1.5;
-  letter-spacing: -0.03em;
-  opacity: 1;
-  transition: background-color 0.2s ease;
+  border-radius: calc(2 * var(--u));
+  background-color: transparent;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.nav .nav-pill:hover,
-.nav .nav-pill:focus-visible {
-  background: color-mix(in srgb, currentColor 12%, transparent);
+.nav .nav-pill:hover {
+  background-color: var(--night-ink);
+  color: var(--night);
 }
-/* the theme toggle: one icon, free in the top-right corner. A crescent moon in
-   light mode; clicked, its shadow slides away, the disc shrinks and rays turn in
-   to make a sun. */
+:root[data-solid] .nav .nav-pill:hover {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+/* ≤900px: neuralink.com mobile bar. Links fold into the menu; the pill stays,
+   with room on its right for the menu button. */
+.menu-toggle,
+.menu-panel {
+  display: none;
+}
+@media (max-width: 900px) {
+  .nav a:not(.nav-pill),
+  .nav .theme-toggle {
+    display: none;
+  }
+  .nav .nav-pill {
+    margin-inline-end: 44px;
+  }
+  .menu-toggle {
+    position: absolute;
+    top: 50%;
+    right: calc(var(--nav-gutter) - 9px);
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  .menu-toggle:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 2px;
+  }
+  .menu-line {
+    position: absolute;
+    width: 26px;
+    height: 2px;
+    background-color: currentColor;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .menu-line:first-child {
+    transform: translateY(-5px);
+  }
+  .menu-line:last-child {
+    transform: translateY(5px);
+  }
+  .menu-toggle.is-open .menu-line:first-child {
+    transform: rotate(45deg);
+  }
+  .menu-toggle.is-open .menu-line:last-child {
+    transform: rotate(-45deg);
+  }
+  .menu-panel {
+    position: fixed;
+    inset: calc(6 * var(--u)) 0 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+    align-items: flex-start;
+    gap: calc(5 * var(--u));
+    padding: calc(3 * var(--u)) var(--nav-gutter) max(24px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    background-color: var(--paper);
+    color: var(--ink);
+  }
+  .menu-panel[hidden] {
+    display: none;
+  }
+  /* while the menu is open the bar turns solid, like theirs */
+  :root[data-menu] .site-header {
+    color: var(--ink);
+  }
+  :root[data-menu] .site-header::before {
+    opacity: 1;
+    background-color: var(--paper);
+  }
+  :root[data-menu] body {
+    overflow: hidden;
+  }
+  .menu-links {
+    display: flex;
+    flex-direction: column;
+    gap: calc(2 * var(--u));
+  }
+  .menu-link {
+    position: relative;
+    align-self: flex-start;
+    font-size: calc(3.25 * var(--u));
+    line-height: 1.3;
+    letter-spacing: -0.03em;
+  }
+  .menu-link::before {
+    content: "";
+    position: absolute;
+    bottom: 2px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: currentColor;
+    transition: width 0.4s linear;
+  }
+  .menu-link:hover::before,
+  .menu-link[aria-current="page"]::before {
+    width: 100%;
+  }
+  .menu-panel .menu-cta {
+    margin-top: calc(2 * var(--u));
+  }
+  .menu-theme {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink-muted);
+    font: inherit;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+  .menu-theme:hover {
+    color: var(--ink);
+  }
+}
+.theme-to-light,
+:root[data-theme="dark"] .theme-to-dark {
+  display: none;
+}
+:root[data-theme="dark"] .theme-to-light {
+  display: inline;
+}
+
+/* the theme toggle sits where neuralink.com keeps its icon button: a 44px round
+   button just left of the links. A crescent moon in light mode; clicked, its
+   shadow slides away, the disc shrinks and rays turn in to make a sun. */
 .theme-toggle {
-  position: fixed;
-  top: 24px;
-  right: 22px;
-  width: 24px;
-  height: 24px;
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 1 * var(--u));
+  transform: translateY(-50%);
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
   border: 0;
-  background: none;
+  border-radius: 999px;
+  background: transparent;
   color: inherit;
   cursor: pointer;
+  transition: background-color 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.theme-toggle:hover {
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
 }
 .theme-toggle:focus-visible {
   outline: 1px solid currentColor;
-  outline-offset: 6px;
+  outline-offset: 2px;
 }
 .theme-icon {
   display: block;
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   overflow: visible;
 }
 .theme-icon .core,
@@ -797,16 +1000,7 @@ a {
   .cards {
     grid-template-columns: 1fr;
   }
-  .bar {
-    padding-right: calc(var(--pad) + 56px);
-  }
-  .nav {
-    gap: 14px;
-    font-size: 14px;
-  }
-  .brand span {
-    display: none;
-  }
+
   .figure {
     aspect-ratio: 4 / 3 !important;
   }

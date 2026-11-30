@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HeaderWatch } from "@/components/header-watch";
 import { LogoMark } from "@/components/logo-mark";
+import { MobileMenu } from "@/components/mobile-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CONTACT_EMAIL } from "@/content/company";
 
@@ -18,10 +19,10 @@ export function SiteHeader({ current }: { current?: Section }) {
       <div className="bar">
         <Link className="brand" href="/" aria-label="Bineural, home">
           <LogoMark className="brand-mark" />
-          <span>Bineural</span>
         </Link>
         <div className="bar-end">
           <nav className="nav" aria-label="Site">
+            <ThemeToggle />
             {NAV.map((n) => (
               <Link key={n.href} href={n.href} aria-current={current && n.href === `/${current}` ? "page" : undefined}>
                 {n.label}
@@ -31,8 +32,8 @@ export function SiteHeader({ current }: { current?: Section }) {
               Contact
             </Link>
           </nav>
-          <ThemeToggle />
         </div>
+        <MobileMenu items={[...NAV]} current={current ? `/${current}` : undefined} />
       </div>
     </header>
   );

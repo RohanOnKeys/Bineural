@@ -7,6 +7,16 @@ const KEY = "theme";
 /** Inline in <head>: sets html[data-theme] before paint so there is no flash. */
 export const THEME_SCRIPT = `(function(){try{var s=localStorage.getItem('${KEY}');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})()`;
 
+/** Flips html[data-theme] and remembers the choice. */
+export function toggleTheme() {
+  const root = document.documentElement;
+  const next = root.dataset.theme === "dark" ? "light" : "dark";
+  root.dataset.theme = next;
+  try {
+    localStorage.setItem(KEY, next);
+  } catch {}
+}
+
 /**
  * Switches between light and dark. The label is CSS-driven from
  * html[data-theme], so server and client markup always match.
@@ -26,14 +36,7 @@ export function ThemeToggle() {
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  const toggle = () => {
-    const root = document.documentElement;
-    const next = root.dataset.theme === "dark" ? "light" : "dark";
-    root.dataset.theme = next;
-    try {
-      localStorage.setItem(KEY, next);
-    } catch {}
-  };
+  const toggle = toggleTheme;
 
   // rays of the sun, drawn between radius 7.5 and 10
   const rays = [0, 45, 90, 135, 180, 225, 270, 315].map((a) => {
