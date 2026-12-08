@@ -1,34 +1,17 @@
 /**
- * The opening screen of every page: a full-height dark band with a large
- * headline in the lower left (the header sits over it). An optional muted,
- * looping video fills the band; with reduced motion the poster frame shows
- * instead.
+ * A page "sheet": an A-proportioned stage with the title block in the lower
+ * left. The page's drawn background shows through the rest of it; `plain` is for
+ * pages without one, and closes the space up.
  */
-export function Stage({
-  title,
-  video,
-  image,
-  children,
-}: {
-  title: string;
-  video?: { src: string; poster: string };
-  /** a still photograph instead of a video */
-  image?: string;
-  children?: React.ReactNode;
-}) {
-  const bg = video?.poster ?? image;
+export function Stage({ title, plain, children }: { title?: string; plain?: boolean; children?: React.ReactNode }) {
   return (
-    <section
-      className={bg ? "stage stage--media" : "stage"}
-      style={bg ? ({ "--poster": `url(${bg})` } as React.CSSProperties) : undefined}
-    >
-      {video && (
-        <video className="stage-video" src={video.src} poster={video.poster} autoPlay muted loop playsInline preload="auto" aria-hidden />
+    <section className={plain ? "stage stage--plain" : "stage"}>
+      {title && (
+        <div className="stage-text">
+          <h1>{title}</h1>
+          {children && <div className="stage-sub">{children}</div>}
+        </div>
       )}
-      <div className="stage-in">
-        <h1>{title}</h1>
-        {children && <div className="stage-sub">{children}</div>}
-      </div>
     </section>
   );
 }

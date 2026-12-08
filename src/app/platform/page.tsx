@@ -1,50 +1,43 @@
 import type { Metadata } from "next";
-import { Actions, Cells, Figure, Section, Split } from "@/components/blocks";
-import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { ContourBg } from "@/components/contour-bg";
+import { SiteHeader } from "@/components/site-chrome";
 import { Stage } from "@/components/stage";
-import { CAPABILITIES, DELIVERABLES, MEDIA, PARTS, SIGNALS } from "@/content/company";
+import { CAPABILITIES, DELIVERABLES } from "@/content/company";
 
-export const metadata: Metadata = {
-  title: "Platform · Bineural",
-  description: "Universal fast calibration for brain–computer interfaces: any device, any user, a working decoder in minutes.",
-};
+export const metadata: Metadata = { title: "Platform · Bineural" };
 
 export default function PlatformPage() {
   return (
-    <div className="root">
+    <div className="root root--deep">
+      <ContourBg seed={1} />
       <SiteHeader current="platform" />
       <main>
-        <Stage title="Universal calibration for brain–computer interfaces." video={MEDIA.analysis}>
-          <Actions items={[{ href: "/contact", label: "Request access →" }]} />
+        <Stage title="Universal calibration for brain–computer interfaces.">
+          <p>
+            Three things, one API. The same calls work whether the signal comes from an earbud, an EEG cap or a
+            thousand-electrode grid.
+          </p>
         </Stage>
 
-        <Section>
-          <Split title="Three things, one API.">
-            <p>
-              Calibrate a new user, decode their brain activity, and predict how their brain will respond. The same
-              calls work whether the signal comes from an earbud, an EEG cap or a thousand-electrode grid.
-            </p>
-          </Split>
-          <Cells items={CAPABILITIES} />
-        </Section>
-
-        <Section>
-          <Figure pic={MEDIA.session} />
-        </Section>
-
-        <Section title="How it works">
-          <Cells items={PARTS} cols={2} />
-        </Section>
-
-        <Section title="Works with">
-          <Cells items={SIGNALS} />
-        </Section>
-
-        <Section title="What you get">
-          <Cells items={DELIVERABLES} />
-        </Section>
+        <section className="run-sec">
+          <dl className="facts">
+            {CAPABILITIES.map((f) => (
+              <div key={f.title}>
+                <dt className="caps">{f.title}</dt>
+                <dd>{f.text}</dd>
+              </div>
+            ))}
+          </dl>
+          <dl className="facts">
+            {DELIVERABLES.map((f) => (
+              <div key={f.title}>
+                <dt className="caps">{f.title}</dt>
+                <dd>{f.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       </main>
-      <SiteFooter />
     </div>
   );
 }

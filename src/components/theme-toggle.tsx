@@ -37,7 +37,7 @@ export function ThemeToggle() {
   }, []);
 
   const toggle = toggleTheme;
-  // unique per instance: the header and the phone menu each render one
+  // unique per instance
   const maskId = `theme-moon-${useId().replace(/:/g, "")}`;
 
   // rays of the sun, drawn between radius 7.5 and 10

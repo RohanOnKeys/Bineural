@@ -27,15 +27,13 @@ function Item({ inst, hidden }: { inst: Inst; hidden?: boolean }) {
 export function LogoStrip({ label }: { label: string }) {
   return (
     <section className="strip" aria-label={label}>
-      <div className="strip-in">
-        <p className="caps strip-label">{label}</p>
-      </div>
+      <p className="strip-label">{label}</p>
       <div className="strip-window">
         <ul className="strip-track">
           {INSTITUTIONS.map((i) => (
             <Item key={i.src} inst={i} />
           ))}
-          {/* a second copy makes the loop seamless */}
+          {/* second copy makes the loop seamless */}
           {INSTITUTIONS.map((i) => (
             <Item key={`${i.src}-copy`} inst={i} hidden />
           ))}

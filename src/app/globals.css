@@ -1,43 +1,48 @@
 @import "tailwindcss";
 
-/* Bineural site styles, after neuralink.com: a full-height dark opening with a
-   large light headline in the lower left and the header over it, then clean
-   white sections set in one light sans. */
+/* Bineural site styles. Layout follows math.inc: an A-proportioned stage per
+   page with the plate filling the art area and the title in the lower left. */
 
 /* ------------------------------------------------------------------ tokens */
 :root {
-  --paper: #ffffff;
-  --ink: #111214;
-  --ink-muted: #5c5d62;
-  --hair: #11121422;
-  --accent: #e8603a; /* from the logo gradient's warm end */
+  /* one hue throughout: #03fc6f, its shades and its tints (see src/lib/green.ts) */
+  --green: #03fc6f;
+  --paper: #f1f8f3;
+  --ink: #04170c;
+  --ink-muted: #43604f;
+  --hair: #04170c26;
+  --accent: #02964a;
 
-  --night: #0e0f11; /* the opening band, in both themes */
-  --night-ink: #f4f4f2;
-  --night-muted: #f4f4f2b3;
-  --night-hair: #f4f4f240;
-
-  --sans: var(--font-sans), "Geist", "Helvetica Neue", Arial, sans-serif;
+  --serif: var(--font-serif), "EB Garamond", Georgia, serif;
+  --sans: var(--font-sans), "Archivo", Arial, sans-serif;
+  --mono: var(--font-mono), ui-monospace, Consolas, monospace;
 
   /* geometry */
-  --pad: clamp(20px, 4.45vw, 64px);
-  --max: 1440px;
+  --g: clamp(12px, 3vw, 44px);
+  --in: min(1152px, 100vw - 2 * clamp(20px, 4vw, 48px)); /* header, landing sections and footer */
+  --W: min(1180px, 100vw - 2 * var(--g));
+  --m: calc(var(--W) * 0.065);
+  --mv: calc(var(--m) / 1.41421356);
+  --tx: calc(var(--m) + 38px);
+  --col: 640px;
 }
 
 /* dark: set by the theme script; the media query covers visitors without JS */
 :root[data-theme="dark"] {
-  --paper: #0e0f11;
-  --ink: #ecebe6;
-  --ink-muted: #9a9aa0;
-  --hair: #ecebe624;
+  --paper: #040d08;
+  --ink: #e3f5ea;
+  --ink-muted: #85a893;
+  --hair: #e3f5ea26;
+  --accent: var(--green);
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --paper: #0e0f11;
-    --ink: #ecebe6;
-    --ink-muted: #9a9aa0;
-    --hair: #ecebe624;
+    --paper: #040d08;
+    --ink: #e3f5ea;
+    --ink-muted: #85a893;
+    --hair: #e3f5ea26;
+    --accent: var(--green);
     color-scheme: dark;
   }
 }
@@ -45,6 +50,7 @@
 @theme inline {
   --color-paper: var(--paper);
   --color-ink: var(--ink);
+  --font-serif: var(--serif);
   --font-sans: var(--sans);
 }
 
@@ -54,19 +60,22 @@ html {
 }
 
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--sans);
-  font-weight: 300;
+  font-family: var(--serif);
   font-size: 18px;
   line-height: 1.5;
+  font-variant-numeric: oldstyle-nums;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--green);
+  color: #04170c;
 }
 
 a {
@@ -75,296 +84,83 @@ a {
 }
 
 .caps {
-  font-size: 12px;
+  font-family: var(--sans);
+  font-size: 11.5px;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
+  font-variant-numeric: lining-nums;
 }
 
+/* ------------------------------------------------ drawn background, behind content */
 .root {
   position: relative;
+  flex: 1 0 auto; /* the footer always sits at the bottom, even on a tall screen */
+  min-width: 0;
 }
-
-/* ----------------------------------------------------------- fixed header */
-/* neuralink.com's nav spec. Sizes run on their 8px unit (9px below 1400px wide,
-   10px below 900px). Light text over the opening video; once scrolled, a frosted
-   bar with dark text. */
-.site-header {
-  --u: 0.5rem;
-  --nav-gutter: clamp(20px, 3.7px + 4.19vw, 64px);
+.page-bg {
   position: fixed;
-  inset: 0 0 auto;
-  z-index: 20;
-  height: calc(6 * var(--u));
-  color: var(--night-ink);
-  transition: color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-@media (max-width: 1399px) {
-  .site-header {
-    --u: 0.5625rem;
-  }
-}
-@media (max-width: 900px) {
-  .site-header {
-    --u: 0.625rem;
-  }
-}
-.site-header::before {
-  content: "";
-  position: absolute;
   inset: 0;
-  background-color: #0000008f;
-  opacity: 0;
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
   pointer-events: none;
-  transition:
-    opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
-    background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
-:root[data-solid] .site-header {
-  color: var(--ink);
+/* Platform sits a shade darker than the other pages */
+.root--deep {
+  --paper: #e3eee7;
 }
-:root[data-solid] .site-header::before {
-  opacity: 1;
-  background-color: #ffffffb8;
+:root[data-theme="dark"] .root--deep {
+  --paper: #010503;
 }
-:root[data-solid][data-theme="dark"] .site-header::before {
-  background-color: #0000008f;
+.root--deep .page-bg {
+  background: var(--paper);
 }
-.bar {
+.root > header,
+.root > main {
   position: relative;
   z-index: 1;
+}
+.root > header {
+  z-index: 2;
+}
+
+/* -------------------------------------------------------------------- bar */
+.bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: calc(2.5 * var(--u));
-  max-width: 1920px;
-  height: 100%;
+  gap: 8px 24px;
+  width: var(--in);
   margin-inline: auto;
-  padding-inline: var(--nav-gutter);
+}
+.bar {
+  min-height: 72px;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: calc(1 * var(--u));
-  height: 100%;
-  font-size: calc(2.25 * var(--u));
-  font-weight: 400;
+  gap: 0.5em;
+  min-height: 44px;
+  font-size: 25px;
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
 .brand-mark {
-  width: calc(5.5 * var(--u));
+  width: 1.5em;
   height: auto;
-}
-@media (max-width: 900px) {
-  .brand-mark {
-    width: calc(4.3 * var(--u));
-  }
 }
 
 .bar-end {
   display: flex;
   align-items: center;
-  margin-inline-start: auto;
+  gap: clamp(16px, 2.4vw, 32px);
 }
 
-.nav {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: calc(2.5 * var(--u));
-}
-.nav a {
-  position: relative;
-  display: block;
-  color: inherit;
-  font-size: calc(2 * var(--u));
-  line-height: 1.5;
-}
-/* underline that draws in on hover and stays on the current page */
-.nav a:not(.nav-pill)::after {
-  content: "";
-  position: absolute;
-  bottom: calc(-0.15 * var(--u));
-  left: 0;
-  width: 0;
-  height: max(1px, calc(0.1 * var(--u)));
-  background-color: currentColor;
-  transition: width 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.nav a:not(.nav-pill):hover::after,
-.nav a[aria-current="page"]:not(.nav-pill)::after {
-  width: 100%;
-}
-.nav a:focus-visible {
-  outline: 1px solid currentColor;
-  outline-offset: 2px;
-}
-/* the last item is a pill, exactly as neuralink.com's "Clinical trials" */
-.nav .nav-pill {
-  display: inline-flex;
-  align-items: center;
-  min-height: calc(4.4 * var(--u));
-  padding: calc(0.75 * var(--u)) calc(1.5 * var(--u));
-  border: 1px solid currentColor;
-  border-radius: calc(2 * var(--u));
-  background-color: transparent;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  transition:
-    background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
-    color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.nav .nav-pill:hover {
-  background-color: var(--night-ink);
-  color: var(--night);
-}
-:root[data-solid] .nav .nav-pill:hover {
-  background-color: var(--ink);
-  color: var(--paper);
-}
-
-/* ≤900px: neuralink.com mobile bar. Links fold into the menu; the pill stays,
-   with room on its right for the menu button. */
-.menu-toggle,
-.menu-panel {
-  display: none;
-}
-@media (max-width: 900px) {
-  .nav a:not(.nav-pill),
-  .nav .theme-toggle {
-    display: none;
-  }
-  .nav .nav-pill {
-    margin-inline-end: 44px;
-  }
-  .menu-toggle {
-    position: absolute;
-    top: 50%;
-    right: calc(var(--nav-gutter) - 9px);
-    transform: translateY(-50%);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
-  }
-  .menu-toggle:focus-visible {
-    outline: 1px solid currentColor;
-    outline-offset: 2px;
-  }
-  .menu-line {
-    position: absolute;
-    width: 26px;
-    height: 2px;
-    background-color: currentColor;
-    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .menu-line:first-child {
-    transform: translateY(-5px);
-  }
-  .menu-line:last-child {
-    transform: translateY(5px);
-  }
-  .menu-toggle.is-open .menu-line:first-child {
-    transform: rotate(45deg);
-  }
-  .menu-toggle.is-open .menu-line:last-child {
-    transform: rotate(-45deg);
-  }
-  .menu-panel {
-    position: fixed;
-    inset: calc(6 * var(--u)) 0 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: safe center;
-    align-items: flex-start;
-    gap: calc(5 * var(--u));
-    padding: calc(3 * var(--u)) var(--nav-gutter) max(24px, env(safe-area-inset-bottom));
-    overflow-y: auto;
-    /* dark, as neuralink.com's phone menu */
-    background-color: #000;
-    color: #fff;
-  }
-  .menu-panel[hidden] {
-    display: none;
-  }
-  /* while the menu is open the bar turns solid black, like theirs */
-  :root[data-menu] .site-header {
-    color: #fff;
-  }
-  :root[data-menu] .site-header::before {
-    opacity: 1;
-    background-color: #000;
-  }
-  :root[data-menu] .nav .nav-pill:hover {
-    background-color: #fff;
-    color: #000;
-  }
-  :root[data-menu] body {
-    overflow: hidden;
-  }
-  .menu-links {
-    display: flex;
-    flex-direction: column;
-    gap: calc(2 * var(--u));
-  }
-  .menu-link {
-    position: relative;
-    align-self: flex-start;
-    font-size: calc(3.25 * var(--u));
-    line-height: 1.3;
-    letter-spacing: -0.03em;
-  }
-  .menu-link::before {
-    content: "";
-    position: absolute;
-    bottom: 2px;
-    left: 0;
-    width: 0;
-    height: 2px;
-    background-color: currentColor;
-    transition: width 0.4s linear;
-  }
-  .menu-link:hover::before,
-  .menu-link[aria-current="page"]::before {
-    width: 100%;
-  }
-  .menu-panel .menu-cta {
-    margin-top: calc(2 * var(--u));
-    border-color: #fff;
-    background: #fff;
-    color: #000;
-  }
-  .menu-panel .menu-cta:hover {
-    background: color-mix(in srgb, #fff 85%, transparent);
-  }
-  /* the moon/sun toggle sits in the menu's flow; its icon lines up with the links */
-  .menu-panel .theme-toggle {
-    position: static;
-    transform: none;
-    margin-inline-start: -12px;
-  }
-}
-
-/* the theme toggle sits where neuralink.com keeps its icon button: a 44px round
-   button just left of the links. A crescent moon in light mode; clicked, its
-   shadow slides away, the disc shrinks and rays turn in to make a sun. */
+/* a crescent moon in light; clicked, its shadow slides off and rays turn in to make a sun */
 .theme-toggle {
-  position: absolute;
-  top: 50%;
-  right: calc(100% + 1 * var(--u));
-  transform: translateY(-50%);
   display: inline-grid;
   place-items: center;
   width: 2.75rem;
@@ -372,6 +168,7 @@ a {
   padding: 0;
   border: 0;
   border-radius: 999px;
+  margin-right: -12px; /* the icon, not its tap area, meets the margin */
   background: transparent;
   color: inherit;
   cursor: pointer;
@@ -425,76 +222,94 @@ a {
   }
 }
 
-/* ------------------------------------------------------------- the opening */
-.stage {
-  background: var(--night);
-  color: var(--night-ink);
-  min-height: max(560px, 100svh);
+.nav {
   display: flex;
+  gap: clamp(16px, 2.4vw, 32px);
 }
-/* background footage, darkened toward the headline so the type always reads. */
-.stage--media {
-  position: relative;
-  overflow: hidden;
-  background: var(--night) var(--poster) center / cover no-repeat;
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  background: linear-gradient(currentColor, currentColor) 0 calc(50% + 0.9em) / 0% 1px no-repeat;
+  transition: background-size 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.stage-video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.stage--media::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to top, rgba(14, 15, 17, 0.88) 0%, rgba(14, 15, 17, 0.35) 55%, rgba(14, 15, 17, 0.55) 100%);
-}
-.stage--media .stage-in {
-  position: relative;
-  z-index: 1;
-}
-@media (prefers-reduced-motion: reduce) {
-  .stage-video {
-    display: none;
-  }
+.nav a:hover,
+.nav a:focus-visible,
+.nav a[aria-current="page"] {
+  outline: none;
+  background-size: 100% 1px;
 }
 
-.stage-in {
-  width: 100%;
-  max-width: var(--max);
-  margin-inline: auto;
-  padding: 120px var(--pad) clamp(56px, 9svh, 96px);
+/* ------------------------------------- landing: brain signal in, meaning out */
+.open {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  height: max(540px, calc(100svh - 72px));
 }
-.stage h1 {
-  max-width: 15ch;
-  font-size: clamp(44px, 6.4vw, 96px);
-  font-weight: 300;
-  line-height: 1.02;
+.open h1 {
+  padding: clamp(16px, 5svh, 60px) var(--g) clamp(14px, 3svh, 34px);
+  font-size: clamp(40px, min(6.2vw, 11.5svh), 96px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-align: center;
+  white-space: pre-line; /* the headline carries its own line break */
+}
+.signal-words {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+/* what we do, said once and large */
+.lede {
+  width: var(--in);
+  margin-inline: auto;
+  padding-top: clamp(88px, 11vw, 160px);
+}
+.lede p {
+  max-width: 25em;
+  font-size: clamp(27px, 3.1vw, 44px);
+  line-height: 1.2;
+  letter-spacing: -0.018em;
+  text-wrap: pretty;
+}
+.lede span {
+  color: var(--ink-muted);
+}
+
+/* ------------------------------------------------------------------ stage */
+.stage {
+  position: relative;
+  width: var(--W);
+  /* A-proportioned, but never taller than the window below the header bar */
+  height: max(480px, min(calc(var(--W) / 1.41421356), calc(100svh - 72px)));
+  margin-inline: auto;
+}
+
+.stage-text {
+  position: absolute;
+  z-index: 1;
+  left: var(--tx);
+  bottom: calc(var(--mv) + 36px);
+  width: min(620px, calc(100% - var(--tx) - var(--m)));
+}
+.stage-text h1 {
+  font-size: clamp(34px, 4.4vw, 64px);
+  font-weight: 400;
+  line-height: 0.98;
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
 .stage-sub {
-  margin-top: 28px;
-  max-width: 34em;
-  font-size: clamp(18px, 1.45vw, 22px);
-  line-height: 1.45;
-  color: var(--night-muted);
+  margin-top: 22px;
+  max-width: 23em;
+  font-size: clamp(18.5px, 1.42vw, 20.5px);
+  line-height: 1.3;
 }
 .stage-sub > * + * {
-  margin-top: 1em;
-}
-.stage .actions {
-  margin-top: 40px;
-}
-.mail {
-  font-size: clamp(22px, 2vw, 30px);
-  color: var(--night-ink);
+  margin-top: 0.8em;
 }
 .mail a {
   background: linear-gradient(var(--accent), var(--accent)) 0 100% / 100% 1px no-repeat;
@@ -503,164 +318,421 @@ a {
   background-size: 100% 2px;
 }
 
-/* ---------------------------------------------------------------- sections */
-.section {
-  background: var(--paper);
+/* no drawing behind it: the title starts the page and it all fits one screen */
+.stage--plain {
+  height: auto;
+  padding-top: clamp(96px, 17svh, 190px);
 }
-.section-in {
-  max-width: var(--max);
+.stage--plain .stage-text {
+  position: relative;
+  bottom: auto;
+}
+.stage--plain + .run-sec {
+  padding-top: clamp(48px, 8svh, 88px);
+}
+
+/* paper-coloured clearing around the letters, so the drawn lines stop short of the text */
+.bar,
+.stage-text,
+.run,
+.facts {
+  text-shadow:
+    0 0 2px var(--paper),
+    0 0 4px var(--paper),
+    0 0 4px var(--paper),
+    0 0 8px var(--paper),
+    0 0 8px var(--paper),
+    0 0 14px var(--paper),
+    0 0 14px var(--paper);
+}
+
+/* --------------------------------------------------------- running text */
+.run-sec {
+  width: var(--W);
   margin-inline: auto;
-  padding: clamp(80px, 9vw, 140px) var(--pad) 0;
-  display: grid;
-  gap: clamp(40px, 5vw, 64px);
+  padding: 24px 0 calc(var(--mv) + 72px);
 }
-.section-title {
-  font-size: clamp(36px, 3.35vw, 48px);
-  font-weight: 300;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
+.run {
+  margin-left: var(--tx);
+  width: min(var(--col), 100% - var(--tx) - var(--m) - 20px);
+  font-size: clamp(18.5px, 1.42vw, 20.5px);
+  line-height: 1.52;
 }
-
-.contact-mail {
-  font-size: clamp(22px, 2vw, 30px);
-  color: var(--ink);
-}
-.contact-mail a {
-  background: linear-gradient(var(--accent), var(--accent)) 0 100% / 100% 1px no-repeat;
-}
-.contact-mail a:hover {
-  background-size: 100% 2px;
+.run > * + * {
+  margin-top: 0.9em;
 }
 
-/* slider: image left, statement right, counter and arrows below */
-.slide {
+.facts {
+  margin-left: var(--tx);
+  width: calc(100% - var(--tx) - var(--m));
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 32px 9%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 28px;
+}
+.run + .facts,
+.facts + .facts {
+  margin-top: 40px;
+}
+.facts > div {
+  padding: 12px 0 14px;
+  border-top: 1px solid var(--hair);
+}
+.facts dd {
+  margin-top: 10px;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+/* ------------------------------------------------------------ logo strip */
+.strip {
+  padding: calc(var(--mv) + 24px) 0 calc(var(--mv) + 48px);
+}
+.strip-label {
+  margin-bottom: 26px;
+  text-align: center;
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.strip-window {
+  overflow: hidden;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.strip-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  list-style: none;
+  animation: strip 60s linear infinite;
+}
+.strip-window:hover .strip-track {
+  animation-play-state: paused;
+}
+.strip-track li {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 clamp(28px, 3.4vw, 52px);
+}
+.strip-track img {
+  display: block;
+  width: auto;
+  filter: grayscale(1) brightness(0);
+  opacity: 0.55;
+  transition: opacity 0.25s ease;
+}
+:root[data-theme="dark"] .strip-track img {
+  filter: grayscale(1) brightness(0) invert(1);
+}
+.strip-word {
+  font-size: 18px;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0.6;
+  transition: opacity 0.25s ease;
+}
+.strip-track li:hover img,
+.strip-track li:hover .strip-word {
+  opacity: 0.95;
+}
+@keyframes strip {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* -------------------------------------------------- landing, below the opening */
+.home-body {
+  position: relative;
+}
+.home-body > section {
+  position: relative;
+}
+.sec {
+  width: var(--in);
+  margin-inline: auto;
+  padding-top: clamp(120px, 15vw, 216px);
+}
+/* two halves */
+.duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(56px, 9vw, 128px);
+}
+.duo--mid {
   align-items: center;
 }
-.slide-img {
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: var(--hair);
+.home-body h2,
+.closing h2 {
+  font-size: clamp(34px, 3.7vw, 52px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
 }
-.slide-img img,
-.card-img img {
+.say p {
+  margin-top: 1em;
+  max-width: 25em;
+  font-size: 20px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+.say h2 + p {
+  margin-top: 1.4em;
+}
+.say strong {
+  font-weight: 400;
+  color: var(--ink);
+}
+
+/* the round drawings */
+.heat-disc,
+.round-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.graph-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 0.78;
+}
+
+/* the line drawings */
+.draw {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.g-line,
+.g-main {
+  stroke: var(--accent);
+}
+.g-main {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.g-dot {
+  fill: var(--accent);
+}
+.g-text {
+  fill: var(--ink-muted);
+  font-size: 19px;
+}
+
+/* how it works: a list on one side, the open part's drawing on the other */
+.parts-list {
+  margin-top: clamp(32px, 3.4vw, 48px);
+  list-style: none;
+}
+.parts-list button {
+  width: 100%;
+  padding: 9px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: clamp(22px, 1.9vw, 26px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-align: left;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.parts-list button:hover,
+.parts-list .is-on button {
+  color: var(--ink);
+}
+.parts-text {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.35s cubic-bezier(0.3, 0, 0.1, 1),
+    visibility 0.35s;
+}
+.parts-text p {
+  overflow: hidden;
+  max-width: 27em;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+.parts-text p::after {
+  content: "";
+  display: block;
+  height: 16px;
+}
+.is-on .parts-text {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+.parts-art {
+  display: grid;
+  align-items: center;
+  aspect-ratio: 1 / 0.98;
+}
+.parts {
+  align-items: center;
+}
+.blast {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
-.slide-statement {
-  font-size: clamp(30px, 3.05vw, 44px);
-  font-weight: 300;
-  line-height: 1.18;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-.slide-name {
-  margin-top: 40px;
-  font-size: 15px;
-  font-weight: 400;
-}
-.slide-caption {
-  margin-top: 6px;
-  max-width: 34em;
-  font-size: 15px;
-  color: var(--ink-muted);
-}
-.slider-controls {
+
+/* code, straight on the page */
+.listings-pick {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 56px;
+  gap: 26px;
 }
-.slider-count {
-  font-size: 15px;
+.listings-pick button {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 22px;
   color: var(--ink-muted);
-}
-.slider-count span {
-  color: var(--ink);
-}
-.slider-arrows {
-  display: flex;
-  gap: 8px;
-}
-/* circular arrow buttons, as neuralink.com's carousel */
-.round-btn {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--ink);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ink);
   cursor: pointer;
-  transition: background-color 0.2s ease;
 }
-.round-btn svg {
-  width: 16px;
-  height: 16px;
+.listings-pick button:hover,
+.listings-pick button[aria-pressed="true"] {
+  color: var(--ink);
 }
-.round-btn:hover,
-.round-btn:focus-visible {
-  outline: none;
-  background: color-mix(in srgb, currentColor 6%, transparent);
+.listings-pick button[aria-pressed="true"] {
+  text-decoration: underline var(--accent) 2px;
+  text-underline-offset: 7px;
 }
-
-/* cards: large image, title, arrow link */
-.cards {
+.listings-all {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
+  margin-top: 26px;
 }
-.card-img {
-  aspect-ratio: 644 / 560;
-  overflow: hidden;
-  background: var(--hair);
+.listings-all > div {
+  grid-area: 1 / 1;
+  min-width: 0;
+  visibility: hidden;
 }
-.card h3 {
-  margin-top: 24px;
-  font-size: clamp(24px, 2vw, 28px);
-  font-weight: 400;
-  letter-spacing: -0.015em;
+.listings-all > .is-on {
+  visibility: visible;
 }
-.arrow-link {
-  display: inline-block;
-  margin-top: 20px;
-  font-size: 15px;
-  font-weight: 400;
+.code {
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  line-height: 1.85;
+  font-variant-numeric: lining-nums;
 }
-.arrow-link span {
-  display: inline-block;
-  transition: transform 0.2s ease;
+.code-line {
+  display: block;
 }
-.arrow-link:hover span {
-  transform: translateX(4px);
+.c-note {
+  color: var(--ink-muted);
+}
+.c-key,
+.c-str {
+  color: var(--accent);
+}
+.c-fn {
+  font-weight: 600;
+}
+.parts-list button:focus-visible,
+.listings-pick button:focus-visible,
+.act:focus-visible,
+.code:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
-/* footer: neuralink.com's footer spec */
+/* the closing call */
+.closing {
+  display: grid;
+  justify-items: center;
+  padding: clamp(120px, 15vw, 210px) var(--g) clamp(96px, 12vw, 168px);
+  text-align: center;
+}
+.closing p {
+  margin-top: 18px;
+  max-width: 30em;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+.closing-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 30px;
+}
+.act {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: var(--green);
+  font-family: var(--sans);
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #04170c;
+  transition: background-color 0.15s ease;
+}
+.act:hover {
+  background: color-mix(in srgb, var(--green) 85%, #04170c);
+}
+.act--quiet {
+  border-color: var(--hair);
+  background: none;
+  color: var(--ink);
+}
+.act--quiet:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+@media (width <= 820px) {
+  .duo {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 48px;
+  }
+  /* the text always comes before its drawing */
+  .duo--mid .say {
+    order: -1;
+  }
+}
+@media (width <= 620px) {
+  .code {
+    font-size: 12.5px;
+  }
+  .g-text {
+    font-size: 24px;
+  }
+}
+
+/* ----------------------------------------------------------- footer, every page */
 .site-footer {
-  --f-gutter: clamp(20px, 3.7px + 4.19vw, 64px);
   --f-gap: clamp(16px, 13px + 0.76vw, 24px);
   --f-section: clamp(3rem, 2.25625rem + 3.05vw, 5rem);
-  --f-text: #000;
-  --f-muted: #555;
-  margin-top: clamp(48px, 5vw, 80px);
+  --f-text: var(--ink);
+  --f-muted: var(--ink-muted);
+  position: relative; /* opaque and on top: the drawn backgrounds stop here */
+  z-index: 1;
   padding-block: var(--f-section) 2rem;
-  background: #f5f5f5;
+  background: #e4efe8;
+  font-family: var(--sans);
+  font-variant-numeric: lining-nums;
   color: var(--f-text);
 }
 :root[data-theme="dark"] .site-footer {
-  --f-text: var(--ink);
-  --f-muted: var(--ink-muted);
-  background: #16171a;
+  background: #08150d;
 }
 .footer-in {
-  max-width: 1440px;
+  width: var(--in);
   margin-inline: auto;
-  padding-inline: var(--f-gutter);
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--f-gap);
@@ -768,204 +840,68 @@ a {
   }
 }
 
-/* big statement left, explanation right */
-.split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 32px 8%;
-  align-items: start;
-}
-.split h2 {
-  font-size: clamp(34px, 3.4vw, 52px);
-  font-weight: 300;
-  line-height: 1.08;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-}
-.split-body {
-  font-size: clamp(19px, 1.55vw, 23px);
-  line-height: 1.45;
-}
-.split-body > * + * {
-  margin-top: 0.9em;
-}
-
-/* grid of items: spacing only, no separation lines */
-.cells-label {
-  margin-bottom: 20px;
-  color: var(--ink-muted);
-}
-.cells {
-  display: grid;
-  gap: clamp(32px, 4vw, 56px) var(--f-gap, 24px);
-}
-.cells--3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.cells--2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.cell {
-  padding-right: clamp(8px, 2vw, 32px);
-}
-.cell h3 {
-  font-size: clamp(22px, 1.75vw, 26px);
-  font-weight: 400;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
-}
-.cell p {
-  margin-top: 12px;
-  font-size: 17px;
-  line-height: 1.55;
-  color: var(--ink-muted);
-}
-
-/* photographs */
-.figure {
-  overflow: hidden;
-  background: var(--hair);
-}
-.figure img,
-.gallery-img img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.gallery {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(16px, 2vw, 28px);
-}
-.gallery-img {
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  background: var(--hair);
-}
-.gallery-item figcaption {
-  margin-top: 14px;
-  font-size: 15px;
-  font-weight: 400;
-  color: var(--ink-muted);
-}
-
-/* pill buttons: neuralink.com's button spec */
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35em;
-  padding: 1rem 1.5rem;
-  border: 1px solid var(--ink);
-  border-radius: 999px;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 1rem;
-  font-weight: 400;
-  line-height: 1.5;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease;
-}
-.btn:hover,
-.btn:focus-visible {
-  outline: none;
-  background: color-mix(in srgb, var(--ink) 85%, transparent);
-}
-.btn--ghost {
-  background: transparent;
-  color: var(--ink);
-}
-.btn--ghost:hover,
-.btn--ghost:focus-visible {
-  background: color-mix(in srgb, currentColor 6%, transparent);
-}
-/* on the dark opening: white pill, like "Explore clinical trials" */
-.stage .btn {
-  border-color: #fff;
-  background: #fff;
-  color: #000;
-}
-.stage .btn:hover,
-.stage .btn:focus-visible {
-  background: color-mix(in srgb, #fff 85%, transparent);
-}
-.stage .btn--ghost {
-  background: transparent;
-  color: #fff;
-}
-.stage .btn--ghost:hover,
-.stage .btn--ghost:focus-visible {
-  background: color-mix(in srgb, #fff 15%, transparent);
-}
-@media (max-width: 899.98px) {
-  .btn {
-    padding: 0.75rem 1.25rem;
+/* ------------------------------------------------------------ responsive */
+@media (width <= 820px) {
+  .stage {
+    height: auto;
+    min-height: 72svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 var(--m) 32px;
+  }
+  .stage--plain {
+    min-height: 0;
+    padding-top: 56px;
+  }
+  .stage--plain .stage-text {
+    left: auto;
+  }
+  .stage-text {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: 100%;
+    margin-top: 28px;
+  }
+  .run,
+  .facts {
+    margin-left: var(--m);
+    width: calc(100% - 2 * var(--m));
+  }
+  .facts {
+    grid-template-columns: 1fr;
   }
 }
 
-/* ------------------------------------------------------------ logo strip */
-.strip {
-  background: var(--paper);
-  padding-top: clamp(40px, 5vw, 80px);
-}
-.strip-in {
-  max-width: var(--max);
-  margin-inline: auto;
-  padding: clamp(56px, 7vw, 96px) var(--pad) 0;
-}
-.strip-label {
-  margin-bottom: 32px;
-  color: var(--ink-muted);
-}
-.strip-window {
-  overflow: hidden;
-  padding-bottom: clamp(24px, 3vw, 48px);
-  -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-}
-.strip-track {
-  display: flex;
-  align-items: center;
-  width: max-content;
-  list-style: none;
-  animation: strip 60s linear infinite;
-}
-.strip-window:hover .strip-track {
-  animation-play-state: paused;
-}
-.strip-track li {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 40px;
-  padding: 0 clamp(28px, 3.4vw, 52px);
-}
-.strip-track img {
-  display: block;
-  width: auto;
-  filter: grayscale(1) brightness(0);
-  opacity: 0.6;
-}
-:root[data-theme="dark"] .strip-track img {
-  filter: grayscale(1) brightness(0) invert(1);
-}
-@keyframes strip {
-  to {
-    transform: translateX(-50%);
+/* phones: the mark alone, so that the header stays on one row */
+@media (width <= 520px) {
+  .bar {
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+  .brand span {
+    display: none;
+  }
+  .brand-mark {
+    width: 44px;
+  }
+  .bar-end {
+    gap: 4px;
+  }
+  .nav {
+    gap: 12px;
+  }
+  .nav {
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
+  .parts-text {
+    transition: none;
+  }
   .strip-track {
     animation: none;
     flex-wrap: wrap;
@@ -975,33 +911,8 @@ a {
   .strip-track [aria-hidden] {
     display: none;
   }
-}
-.strip-word {
-  font-size: 17px;
-  font-weight: 400;
-  line-height: 1;
-  white-space: nowrap;
-  opacity: 0.65;
-}
-
-/* ------------------------------------------------------------ responsive */
-@media (width <= 820px) {
-  .split,
-  .cells--3,
-  .cells--2,
-  .gallery,
-  .slide,
-  .cards {
-    grid-template-columns: 1fr;
-  }
-
-  .figure {
-    aspect-ratio: 4 / 3 !important;
-  }
-  .cell {
-    padding-right: 0;
-  }
-  .stage-in {
-    padding-top: 160px;
+  .strip-window {
+    -webkit-mask: none;
+    mask: none;
   }
 }

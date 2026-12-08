@@ -2,20 +2,6 @@
 
 export const CONTACT_EMAIL = "bineural.org@gmail.com";
 
-/** Photographs and footage from Pexels (free for commercial use, no attribution required). */
-export const MEDIA = {
-  listening: { src: "/media/listening.mp4", poster: "/media/listening-poster.jpg" },
-  analysis: { src: "/media/analysis.mp4", poster: "/media/analysis-poster.jpg" },
-  city: { src: "/media/city.mp4", poster: "/media/city-poster.jpg" },
-  headband: { src: "/media/headband.jpg", w: 1600, h: 1067, alt: "A person wearing an EEG headband with an in-ear sensor" },
-  earbud: { src: "/media/earbud.jpg", w: 1600, h: 1200, alt: "A wireless earbud in a person's ear" },
-  eegExam: { src: "/media/eeg-exam.jpg", w: 1600, h: 1068, alt: "An EEG recording with forehead electrodes and a handheld device" },
-  session: { src: "/media/session.jpg", w: 1600, h: 1067, alt: "A person in an armchair during a neurofeedback session with a tablet" },
-  profile: { src: "/media/profile.jpg", w: 1600, h: 1067, alt: "Profile of a person wearing an EEG headband" },
-};
-
-export const ONE_LINER = "Any brain device, any user: a working decoder in minutes of calibration, not hours.";
-
 /** The three things the platform does, through one API. */
 export const CAPABILITIES = [
   {
@@ -35,12 +21,12 @@ export const CAPABILITIES = [
 /** How it works: four parts. */
 export const PARTS = [
   {
-    title: "Any device in",
-    text: "Every channel becomes a token tagged with where it sits and what kind of sensor it is. Any channel count, any layout, any sampling rate goes through the same pipeline.",
-  },
-  {
     title: "A backbone shared across brains",
     text: "One model, pretrained on recordings from many people across EEG, MEG, ECoG and fMRI, has already learned what brains have in common. A new user only adds what is theirs.",
+  },
+  {
+    title: "Any device in",
+    text: "Every channel becomes a token tagged with where it sits and what kind of sensor it is. Any channel count, any layout, any sampling rate goes through the same pipeline.",
   },
   {
     title: "Targets aligned to a language model",
@@ -50,12 +36,6 @@ export const PARTS = [
     title: "A calibration loop measured in minutes",
     text: "Only a small per-user adapter is trained, in seconds to minutes. The encoder picks the clips that say the most about each person, and at decode time it scores every candidate, so decoding holds even for words never seen in calibration.",
   },
-];
-
-export const SIGNALS = [
-  { title: "EEG", text: "Caps and earbuds, from 8 channels up." },
-  { title: "MEG", text: "Whole-head systems, any sensor layout." },
-  { title: "ECoG", text: "Grids and strips, past a thousand electrodes." },
 ];
 
 export const DELIVERABLES = [
@@ -68,4 +48,49 @@ export const AUDIENCES = [
   { title: "Research labs", text: "Run decoding studies without retraining a model for every participant." },
   { title: "Wearable EEG and earbuds", text: "Ship brain-aware features that work for each customer out of the box." },
   { title: "Implant teams", text: "Shorter setup for every patient and quick recalibration as signals drift." },
+];
+
+/** Example listings. The names illustrate the shape of the SDK. */
+export const EXAMPLES = [
+  {
+    label: "Calibrate",
+    src: `import bineural
+
+client = bineural.Client()
+
+# Any device: describe its channels once
+device = client.device("eeg-cap", channels=layout, rate=512)
+
+# A few minutes of guided listening
+session = device.record(task="listening")
+
+# Train the small adapter for this person
+decoder = client.calibrate(session, user="participant-07")`,
+  },
+  {
+    label: "Decode",
+    src: `import bineural
+
+client = bineural.Client()
+device = client.device("eeg-cap", channels=layout, rate=512)
+decoder = client.decoder("participant-07")
+
+# Brain signal in, meaning out
+for window in device.stream():
+    result = decoder.decode(window)
+
+    print(result.heard)    # what the person heard
+    print(result.speaker)  # who they are attending to`,
+  },
+  {
+    label: "Encode",
+    src: `# Predict how this person's brain responds to a clip
+response = decoder.encode("clip-12.wav")
+
+# Check a decode against what was recorded
+score = decoder.score(result, window)
+
+# Choose the clips that say the most about this person
+clips = decoder.suggest(library, count=5)`,
+  },
 ];
