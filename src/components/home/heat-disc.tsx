@@ -34,9 +34,9 @@ const heat = (p: Person, x: number, y: number, t: number) => {
 };
 
 const setup: Setup = (ctx, w, h) => {
-  const R = Math.min(w, h) * 0.455;
+  const R = Math.min(w, h) * 0.49;
   const cx = w / 2;
-  const cy = h / 2 + R * 0.045;
+  const cy = h / 2;
   const rings = Math.round(Math.min(25, Math.max(16, R / 10.5)));
   const gap = R / (rings + 0.9);
   const dots: [number, number, number][] = [[0, 0, 0]];
@@ -53,16 +53,6 @@ const setup: Setup = (ctx, w, h) => {
     const k = Math.floor(t / (HOLD + TURN));
     const now = PEOPLE[k % PEOPLE.length];
     const next = PEOPLE[(k + 1) % PEOPLE.length];
-
-    // head outline with the nose, as scalp maps are drawn
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = `rgba(${green(0.5, dark)},0.6)`;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.moveTo(cx - R * 0.09, cy - R * 0.996);
-    ctx.lineTo(cx, cy - R * 1.085);
-    ctx.lineTo(cx + R * 0.09, cy - R * 0.996);
-    ctx.stroke();
 
     for (const [x, y, r] of dots) {
       const f = Math.min(1, Math.max(0, (at - HOLD - r * TURN * 0.6) / (TURN * 0.4)));
