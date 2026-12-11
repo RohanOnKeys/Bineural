@@ -1,91 +1,114 @@
 import Link from "next/link";
+import { BarTone } from "@/components/home/bar-tone";
 import { LogoMark } from "@/components/logo-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CONTACT_EMAIL } from "@/content/company";
 
 const NAV = [
-  { href: "/platform", label: "Platform" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
+  { href: "/platform", label: "platform" },
+  { href: "/about", label: "about" },
+  { href: "/contact", label: "contact" },
 ] as const;
 
 type Section = "platform" | "about" | "contact";
 
-function Nav({ current }: { current?: Section }) {
+function Nav({ current, landing }: { current?: Section; landing?: boolean }) {
   return (
-    <nav className="nav caps" aria-label="Site">
-      {NAV.map((n) => (
-        <Link key={n.href} href={n.href} aria-current={current && n.href === `/${current}` ? "page" : undefined}>
-          {n.label}
-        </Link>
-      ))}
+    <nav className="nav" aria-label="Site">
+      {NAV.map((n) =>
+        // on the landing, contact is the form further down the page
+        landing && n.href === "/contact" ? (
+          <a key={n.href} href="#contact">
+            {n.label} <span aria-hidden>↓</span>
+          </a>
+        ) : (
+          <Link key={n.href} href={n.href} aria-current={current && n.href === `/${current}` ? "page" : undefined}>
+            {n.label} <span aria-hidden>↗</span>
+          </Link>
+        ),
+      )}
     </nav>
   );
 }
 
-export function SiteHeader({ current }: { current?: Section }) {
+export function SiteHeader({ current, float, landing }: { current?: Section; float?: boolean; landing?: boolean }) {
   return (
-    <header className="bar">
+    <header className={float ? "bar bar--float" : "bar"}>
+      {float && <BarTone />}
       <Link className="brand" href="/" aria-label="Bineural, home">
         <LogoMark className="brand-mark" />
         <span>Bineural</span>
       </Link>
       <div className="bar-end">
-        <Nav current={current} />
+        <Nav current={current} landing={landing} />
         <ThemeToggle />
       </div>
     </header>
   );
 }
 
-/** On every page: the root layout renders it. */
+/** On every page: the root layout renders it. Small mono columns and a small brain set in characters. */
 export function SiteFooter() {
   return (
-    <footer className="site-footer">
-      <div className="footer-in">
-        <div className="footer-cols">
-          <div>
-            <p className="footer-head">Company</p>
-            <ul>
-              <li>
-                <Link href="/platform">Platform</Link>
-              </li>
-              <li>
-                <Link href="/about">About</Link>
-              </li>
-              <li>Careers</li>
-              <li>Updates</li>
-            </ul>
-          </div>
-          <div>
-            <p className="footer-head">Contact</p>
-            <ul>
-              <li>
-                <a href={`mailto:${CONTACT_EMAIL}`}>Email us</a>
-              </li>
-              <li>X</li>
-              <li>LinkedIn</li>
-              <li>Instagram</li>
-              <li>YouTube</li>
-            </ul>
-          </div>
-          <div>
-            <p className="footer-head">Legal</p>
-            <ul>
-              <li>Privacy Policy</li>
-              <li>Terms of Use</li>
-            </ul>
-          </div>
-        </div>
-        <a className="footer-cta" href={`mailto:${CONTACT_EMAIL}`}>
-          Request access <span aria-hidden>↗</span>
-        </a>
-        <div className="footer-bottom">
-          <Link href="/" aria-label="Bineural, home" className="footer-logo">
-            <LogoMark className="footer-mark" />
-          </Link>
-          <p className="footer-copy">© Bineural 2026</p>
-        </div>
+    <footer className="site-footer" data-tone="dark">
+      <div className="foot-grid">
+        <Link className="foot-head" href="/">
+          Bineural <span aria-hidden>→</span>
+        </Link>
+        <ul>
+          <li>
+            <Link href="/platform">platform ↗</Link>
+          </li>
+          <li>
+            <Link href="/about">about ↗</Link>
+          </li>
+          <li>
+            <Link href="/contact">contact ↗</Link>
+          </li>
+          <li>careers</li>
+          <li>updates</li>
+        </ul>
+        <p className="foot-head">
+          Social networks <span aria-hidden>→</span>
+        </p>
+        <ul>
+          <li>
+            <a href="https://x.com/BineuralAI" target="_blank" rel="noopener noreferrer">
+              x ↗
+            </a>
+          </li>
+          <li>
+            <a href="https://www.linkedin.com/company/bineural_org" target="_blank" rel="noopener noreferrer">
+              linkedin ↗
+            </a>
+          </li>
+          <li>instagram</li>
+          <li>youtube</li>
+        </ul>
+        <p className="foot-head">
+          Legal <span aria-hidden>→</span>
+        </p>
+        <ul>
+          <li>privacy policy</li>
+          <li>terms of use</li>
+        </ul>
+
+        <p className="foot-head foot-row2">
+          E-mail <span aria-hidden>→</span>
+        </p>
+        <p className="foot-row2">
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL} ↗</a>
+        </p>
+        <p className="foot-head foot-row2">
+          <a href={`mailto:${CONTACT_EMAIL}`}>
+            Request access <span aria-hidden>→</span>
+          </a>
+        </p>
+        <p className="foot-row2">© Bineural 2026</p>
+      </div>
+      <div className="foot-art-box" aria-hidden>
+        {/* eslint-disable-next-line @next/next/no-img-element -- one fixed-size picture */}
+        <img className="foot-art" src="/plates/footer-ascii.webp" alt="" width={756} height={428} />
       </div>
     </footer>
   );

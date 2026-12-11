@@ -24,16 +24,16 @@ function Item({ inst, hidden }: { inst: Inst; hidden?: boolean }) {
   );
 }
 
-export function LogoStrip({ label }: { label: string }) {
+/** The colleges our researchers come from, rolling past in a band (a second copy makes the loop seamless). */
+export function LogoStrip({ label, band }: { label: string; band?: boolean }) {
   return (
-    <section className="strip" aria-label={label}>
+    <section className={band ? "strip strip--band" : "strip"} aria-label={label}>
       <p className="strip-label">{label}</p>
       <div className="strip-window">
         <ul className="strip-track">
           {INSTITUTIONS.map((i) => (
             <Item key={i.src} inst={i} />
           ))}
-          {/* second copy makes the loop seamless */}
           {INSTITUTIONS.map((i) => (
             <Item key={`${i.src}-copy`} inst={i} hidden />
           ))}

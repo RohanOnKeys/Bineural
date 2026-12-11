@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site-chrome";
 import { Stage } from "@/components/stage";
-import { SymbolRain } from "@/components/symbol-rain";
 import { AUDIENCES } from "@/content/company";
 
 export const metadata: Metadata = { title: "About · Bineural" };
@@ -9,10 +8,9 @@ export const metadata: Metadata = { title: "About · Bineural" };
 export default function AboutPage() {
   return (
     <div className="root">
-      <SymbolRain />
-      <SiteHeader current="about" />
+      <SiteHeader float current="about" />
       <main>
-        <Stage plain title="The calibration layer for brain–computer interfaces.">
+        <Stage plate="about" title="The calibration layer for brain–computer interfaces.">
           <p>One pipeline for every device, and a few minutes of guided calibration for every person.</p>
         </Stage>
 

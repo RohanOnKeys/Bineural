@@ -1,17 +1,18 @@
 /**
- * A page "sheet": an A-proportioned stage with the title block in the lower
- * left. The page's drawn background shows through the rest of it; `plain` is for
- * pages without one, and closes the space up.
+ * The opening of an inner page: a dark frame with an engraved brain behind it
+ * (one of /public/plates) and the title in the lower left.
  */
-export function Stage({ title, plain, children }: { title?: string; plain?: boolean; children?: React.ReactNode }) {
+export function Stage({ title, plate, children }: { title: string; plate: string; children?: React.ReactNode }) {
   return (
-    <section className={plain ? "stage stage--plain" : "stage"}>
-      {title && (
-        <div className="stage-text">
-          <h1>{title}</h1>
-          {children && <div className="stage-sub">{children}</div>}
-        </div>
-      )}
+    <section
+      className="stage"
+      data-tone="dark"
+      style={{ "--plate": `url("/plates/${plate}.webp")` } as React.CSSProperties}
+    >
+      <div className="stage-text">
+        <h1>{title}</h1>
+        {children && <div className="stage-sub">{children}</div>}
+      </div>
     </section>
   );
 }

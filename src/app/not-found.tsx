@@ -5,9 +5,9 @@ import { Stage } from "@/components/stage";
 export default function NotFound() {
   return (
     <div className="root">
-      <SiteHeader />
+      <SiteHeader float />
       <main>
-        <Stage title="There is no page here.">
+        <Stage plate="lost" title="There is no page here.">
           <p className="mail">
             <Link href="/">Back to the start</Link>
           </p>
