@@ -290,7 +290,7 @@ a {
 .stage-text {
   position: absolute;
   left: clamp(20px, 6vw, 96px);
-  bottom: clamp(36px, 9svh, 96px);
+  bottom: calc(clamp(36px, 9svh, 96px) + 80px); /* above the picture's pixel edge, which takes the last 80px */
   width: min(640px, 100% - 40px);
   text-shadow: 0 0 22px #07130cd9;
 }
@@ -575,8 +575,8 @@ a {
   width: auto;
   min-height: 64px;
   padding: 0 clamp(16px, 2vw, 26px);
-  /* over a dark band it fades into the picture; over a light one it is solid, so text scrolling under it never shows */
-  background: linear-gradient(#07130cd9, #07130c00);
+  /* solid in both tones , so text scrolling under it never shows through */
+  background: var(--frame);
   color: var(--frame-ink);
   transition:
     color 0.25s ease,
@@ -782,7 +782,6 @@ a {
   height: auto;
   aspect-ratio: 1.2;
   object-fit: cover;
-  image-rendering: pixelated;
 }
 .cards h2 {
   margin: 22px 16px 0;
@@ -974,7 +973,7 @@ main > .stage:last-child::after {
   display: none;
 }
 main > .stage:last-child .stage-text {
-  bottom: calc(clamp(36px, 9svh, 96px) + 64px); /* clear of the pixel edge of the footer */
+  bottom: calc(clamp(36px, 9svh, 96px) + 80px); /* clear of the pixel edge of the footer */
 }
 .foot-grid {
   display: grid;
@@ -1028,7 +1027,7 @@ main > .stage:last-child .stage-text {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    padding: 0 var(--m) 32px;
+    padding: 0 var(--m) 112px; /* the text stays above the 80px pixel edge */
   }
   .stage-text {
     position: relative;
