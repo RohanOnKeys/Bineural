@@ -232,8 +232,9 @@ a {
 }
 
 /* ------------------------------------------------------------ pixel edges */
-/* The dark frames have stepped pixel corners on top, and where they meet a light
-   band they break into a field of squares that thins out (/public/plates/fringe-*.svg). */
+/* Pictures never stop at a hard or black edge: their own pixels break apart
+   into blocks that thin out, overlapping whatever comes next (the masks are
+   /public/plates/fringe-down.svg and fringe-up.svg). Frames have stepped corners. */
 .frame,
 .stage,
 .tl-band {
@@ -244,31 +245,37 @@ a {
   clip-path: polygon(
     0 12px, 4px 12px, 4px 4px, 12px 4px, 12px 0,
     calc(100% - 12px) 0, calc(100% - 12px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 12px, 100% 12px,
-    100% calc(100% + 80px), 0 calc(100% + 80px)
+    100% 100%, 0 100%
   );
 }
-.frame::after,
-.stage::after,
-.tl-band::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 80px;
-  background: var(--frame);
-  -webkit-mask: url("/plates/fringe-down.svg") 0 0 / 512px 80px repeat-x;
-  mask: url("/plates/fringe-down.svg") 0 0 / 512px 80px repeat-x;
-  pointer-events: none;
+/* the bottom edge breaks up (a page that ends on its frame meets the footer's own pixel edge instead) */
+.stage:not(:last-child) {
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 80px) no-repeat,
+    url("/plates/fringe-down.svg") left bottom / 512px 80px repeat-x;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 80px) no-repeat,
+    url("/plates/fringe-down.svg") left bottom / 512px 80px repeat-x;
 }
-.stage::after,
-.tl-band::after {
-  top: 100%;
+/* the textured band breaks up at both of its edges */
+.tl-band {
+  -webkit-mask:
+    url("/plates/fringe-up.svg") left top / 512px 80px repeat-x,
+    linear-gradient(#000 0 0) center / 100% calc(100% - 160px) no-repeat,
+    url("/plates/fringe-down.svg") left bottom / 512px 80px repeat-x;
+  mask:
+    url("/plates/fringe-up.svg") left top / 512px 80px repeat-x,
+    linear-gradient(#000 0 0) center / 100% calc(100% - 160px) no-repeat,
+    url("/plates/fringe-down.svg") left bottom / 512px 80px repeat-x;
 }
-.frame::after {
-  display: none; /* the cards carry on in the same dark ground */
-}
-.tl-band::after {
-  z-index: 1;
+/* a card's picture breaks into the card below it */
+.cards img {
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 40px) no-repeat,
+    url("/plates/fringe-down.svg") left bottom / 256px 40px repeat-x;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 40px) no-repeat,
+    url("/plates/fringe-down.svg") left bottom / 256px 40px repeat-x;
 }
 
 /* ------------------------------------------------------------------ stage */
@@ -277,7 +284,7 @@ a {
   position: relative;
   height: max(520px, calc(100svh - 8px));
   margin: 4px;
-  background: var(--frame) var(--plate) center / cover no-repeat;
+  background: var(--frame) var(--plate) center bottom / cover no-repeat;
   color: #eef6f0;
 }
 .stage-text {
@@ -752,7 +759,8 @@ a {
   display: grid;
   place-items: center;
   margin-top: -4px;
-  padding: clamp(110px, 16svh, 180px) 20px clamp(120px, 18svh, 200px);
+  padding: clamp(110px, 16svh, 180px) 20px calc(clamp(120px, 18svh, 200px) + 80px);
+  margin-bottom: -80px; /* runs on under the band 's broken top edge, so its gaps show this dark ground */
   background: var(--frame);
   color: var(--frame-ink);
 }
