@@ -15,7 +15,7 @@ const CELL = 12; // the pixel grid, in CSS px
 // the sprite sheet: 10 columns of 128px slots; rows 0-3 dim, 4-7 lit, row r of SIZES[r] (drawn at half size)
 const SLOT = 128;
 const SIZES = [48, 72, 96, 120];
-const GREENS = ["#0f5a2f", "#1d8a4b", "#3fc77a", "#03fc6f", "#9dffc4", "#e3f5ea"];
+const GREENS = ["#0b3d20", "#0f5a2f", "#177a40", "#02964a", "#3aa86b", "#7fbf98"]; // the darker green and its shades
 
 type Node = { x: number; y: number; size: number; heat: number; links: number[]; tone: number; kind: number; col: number };
 type Pulse = { from: number; to: number; t: number; speed: number };
