@@ -89,7 +89,7 @@ export function SiteFooter() {
       </div>
       <div className="foot-art-box" aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element -- one fixed-size picture */}
-        <img className="foot-art" src="/plates/footer-ascii.webp" alt="" width={756} height={428} />
+        <img className="foot-art" src="/plates/footer-ascii.webp" alt="" width={1100} height={760} />
       </div>
     </footer>
   );

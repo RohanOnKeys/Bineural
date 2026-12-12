@@ -1133,7 +1133,7 @@ a {
 .foot-art {
   /* a brain seeping in from the bottom left corner, cut by the edges */
   position: absolute;
-  left: clamp(-160px, -9vw, -70px);
+  left: clamp(-150px, -8vw, -60px);
   bottom: clamp(-150px, -9vw, -70px);
   width: clamp(380px, 40vw, 600px);
   height: auto;

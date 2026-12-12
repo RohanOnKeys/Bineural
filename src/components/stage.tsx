@@ -1,5 +1,5 @@
 /**
- * The opening of an inner page: a dark frame with an engraved brain behind it
+ * The opening of an inner page: a dark frame with a drawing set in characters behind it
  * (one of /public/plates) and the title in the lower left.
  */
 export function Stage({ title, plate, children }: { title: string; plate: string; children?: React.ReactNode }) {

@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element -- engraved plates, already sized for their place */
+/* eslint-disable @next/next/no-img-element -- drawings set in characters, already sized for their place */
 import Link from "next/link";
 import { ContactForm } from "@/components/home/contact-form";
 import { NodeCluster } from "@/components/home/node-cluster";
@@ -13,21 +13,21 @@ const CARDS = [
     title: "No two brains",
     text: "Every head answers the same sentence in its own way, so a decoder built for one person has never worked for the next.",
     img: "/plates/card-fox.webp",
-    alt: "A fox's brain, cut down the middle, set in characters",
+    alt: "A human brain seen from above, after Sobotta's atlas of 1908, set in characters",
   },
   {
     eyebrow: "How long it takes",
     title: "Minutes, not hours",
     text: "A new person listens to a few minutes of guided clips. Only a small adapter is trained; the rest already knows brains.",
     img: "/plates/card-porpoise.webp",
-    alt: "The inner face of a porpoise's brain, set in characters",
+    alt: "The phonautograph of 1859, the first machine to record sound, set in characters",
   },
   {
     eyebrow: "What it works with",
     title: "Any device in",
     text: "Earbuds, EEG caps, MEG and ECoG, any channel count and any layout, through the same pipeline and the same calls.",
     img: "/plates/card-cat.webp",
-    alt: "A cat's brain, cut down the middle, set in characters",
+    alt: "Lengths of Hans Berger's first recorded EEG of 1929, stacked as channels, set in characters",
   },
 ];
 
@@ -67,7 +67,7 @@ export default function Home() {
               <p className="tl-label">Universal calibration for brain–computer interfaces.</p>
               <Link className="tl-card" href="/platform">
                 <span className="tl-card-thumb">
-                  <img src="/plates/card-porpoise.webp" alt="" width={1200} height={1000} />
+                  <img src="/plates/card-porpoise.webp" alt="" width={1200} height={846} />
                 </span>
                 <span className="tl-card-text">
                   <span>
@@ -105,7 +105,7 @@ export default function Home() {
                 <p className="card-eyebrow">{c.eyebrow}</p>
                 <Link className="card" href="/platform">
                   <span className="card-thumb">
-                    <img src={c.img} alt={c.alt} width={1200} height={1000} />
+                    <img src={c.img} alt={c.alt} width={1200} height={846} />
                   </span>
                   <h2>
                     <span className="card-title">{c.title}</span> <span aria-hidden>↗</span>
