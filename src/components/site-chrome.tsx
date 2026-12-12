@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { BarTone } from "@/components/home/bar-tone";
 import { LogoMark } from "@/components/logo-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CONTACT_EMAIL } from "@/content/company";
@@ -34,27 +33,22 @@ function Nav({ current, landing }: { current?: Section; landing?: boolean }) {
 export function SiteHeader({ current, float, landing }: { current?: Section; float?: boolean; landing?: boolean }) {
   return (
     <header className={float ? "bar bar--float" : "bar"}>
-      {float && <BarTone />}
       <Link className="brand" href="/" aria-label="Bineural, home">
         <LogoMark className="brand-mark" />
         <span>Bineural</span>
       </Link>
       <div className="bar-end">
         <Nav current={current} landing={landing} />
-        <ThemeToggle />
       </div>
     </header>
   );
 }
 
-/** On every page: the root layout renders it. Small mono columns and a small brain set in characters. */
+/** On every page: the root layout renders it. Two lists of links, a line of small print, and a brain set in characters in the corner. */
 export function SiteFooter() {
   return (
     <footer className="site-footer" data-tone="dark">
       <div className="foot-grid">
-        <Link className="foot-head" href="/">
-          Bineural <span aria-hidden>→</span>
-        </Link>
         <ul>
           <li>
             <Link href="/platform">platform ↗</Link>
@@ -65,46 +59,33 @@ export function SiteFooter() {
           <li>
             <Link href="/contact">contact ↗</Link>
           </li>
-          <li>careers</li>
-          <li>updates</li>
+          <li>
+            <a href={`mailto:${CONTACT_EMAIL}`}>request access ↗</a>
+          </li>
         </ul>
-        <p className="foot-head">
-          Social networks <span aria-hidden>→</span>
-        </p>
         <ul>
           <li>
             <a href="https://x.com/BineuralAI" target="_blank" rel="noopener noreferrer">
-              x ↗
+              x.com ↗
             </a>
           </li>
           <li>
             <a href="https://www.linkedin.com/company/bineural_org" target="_blank" rel="noopener noreferrer">
-              linkedin ↗
+              linkedin.com ↗
             </a>
           </li>
-          <li>instagram</li>
-          <li>youtube</li>
+          <li>
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL} ↗</a>
+          </li>
         </ul>
-        <p className="foot-head">
-          Legal <span aria-hidden>→</span>
-        </p>
-        <ul>
-          <li>privacy policy</li>
-          <li>terms of use</li>
-        </ul>
-
-        <p className="foot-head foot-row2">
-          E-mail <span aria-hidden>→</span>
-        </p>
-        <p className="foot-row2">
-          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL} ↗</a>
-        </p>
-        <p className="foot-head foot-row2">
-          <a href={`mailto:${CONTACT_EMAIL}`}>
-            Request access <span aria-hidden>→</span>
-          </a>
-        </p>
-        <p className="foot-row2">© Bineural 2026</p>
+      </div>
+      <div className="foot-small">
+        <span>© Bineural 2026</span>
+        <span>privacy policy</span>
+        <span>terms of use</span>
+        <span className="foot-theme">
+          theme <ThemeToggle />
+        </span>
       </div>
       <div className="foot-art-box" aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element -- one fixed-size picture */}

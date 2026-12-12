@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useId } from "react";
+import { useId } from "react";
 
 const KEY = "theme";
 
-/** Inline in <head>: sets html[data-theme] before paint so there is no flash. */
-export const THEME_SCRIPT = `(function(){try{var s=localStorage.getItem('${KEY}');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})()`;
+/** Inline in <head>: sets html[data-theme] before paint so there is no flash. Light unless the visitor chose dark. */
+export const THEME_SCRIPT = `(function(){try{var s=localStorage.getItem('${KEY}');var d=s==='dark';document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})()`;
 
 /** Flips html[data-theme] and remembers the choice. */
 export function toggleTheme() {
@@ -22,20 +22,6 @@ export function toggleTheme() {
  * html[data-theme], so server and client markup always match.
  */
 export function ThemeToggle() {
-  // Follow the system setting until the visitor picks a theme themselves.
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = (e: MediaQueryListEvent) => {
-      let stored: string | null = null;
-      try {
-        stored = localStorage.getItem(KEY);
-      } catch {}
-      if (!stored) document.documentElement.dataset.theme = e.matches ? "dark" : "light";
-    };
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
   const toggle = toggleTheme;
   // unique per instance
   const maskId = `theme-moon-${useId().replace(/:/g, "")}`;

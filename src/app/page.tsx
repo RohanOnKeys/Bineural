@@ -9,22 +9,25 @@ import { SiteHeader } from "@/components/site-chrome";
 
 const CARDS = [
   {
+    eyebrow: "Why it is needed",
     title: "No two brains",
     text: "Every head answers the same sentence in its own way, so a decoder built for one person has never worked for the next.",
     img: "/plates/card-fox.webp",
-    alt: "A fox's brain, cut down the middle, in square dots",
+    alt: "A fox's brain, cut down the middle, set in characters",
   },
   {
+    eyebrow: "How long it takes",
     title: "Minutes, not hours",
     text: "A new person listens to a few minutes of guided clips. Only a small adapter is trained; the rest already knows brains.",
     img: "/plates/card-porpoise.webp",
-    alt: "The inner face of a porpoise's brain, in square dots",
+    alt: "The inner face of a porpoise's brain, set in characters",
   },
   {
+    eyebrow: "What it works with",
     title: "Any device in",
     text: "Earbuds, EEG caps, MEG and ECoG, any channel count and any layout, through the same pipeline and the same calls.",
     img: "/plates/card-cat.webp",
-    alt: "A cat's brain, cut down the middle, in square dots",
+    alt: "A cat's brain, cut down the middle, set in characters",
   },
 ];
 
@@ -49,19 +52,31 @@ export default function Home() {
         <div className="frame">
           <section className="tl-open" data-tone="dark">
             <NodeCluster />
-            <h1>
-              Inference from brain,
-              <br />
-              in minutes
-            </h1>
-            <p className="tl-links">
-              <a href="#more">
-                Learn more <span aria-hidden>↓</span>
-              </a>
-              <a href="#contact">
-                Request access <span aria-hidden>↓</span>
-              </a>
-            </p>
+            <div className="tl-hero">
+              <h1>Inference from brain, in minutes.</h1>
+              <p className="tl-links">
+                <a href="#more">
+                  learn more <span aria-hidden>↓</span>
+                </a>
+                <a href="#contact">
+                  request access <span aria-hidden>↓</span>
+                </a>
+              </p>
+            </div>
+            <div className="tl-foot">
+              <p className="tl-label">Universal calibration for brain–computer interfaces.</p>
+              <Link className="tl-card" href="/platform">
+                <span className="tl-card-thumb">
+                  <img src="/plates/card-porpoise.webp" alt="" width={1200} height={1000} />
+                </span>
+                <span className="tl-card-text">
+                  <span>
+                    The platform <span aria-hidden>↗</span>
+                  </span>
+                  <span className="tl-card-sub">One API for every device</span>
+                </span>
+              </Link>
+            </div>
           </section>
 
           <Reveal
@@ -83,15 +98,19 @@ export default function Home() {
           />
         </div>
 
-        <section className="cards" data-tone="dark">
+        <section className="cards" data-tone="light">
           <ul>
             {CARDS.map((c, i) => (
               <li key={c.title} data-appear style={{ "--delay": `${i * 90}ms` } as React.CSSProperties}>
-                <img src={c.img} alt={c.alt} width={720} height={720} />
-                <h2>{c.title}</h2>
-                <p>{c.text}</p>
-                <Link className="card-act" href="/platform">
-                  Learn more
+                <p className="card-eyebrow">{c.eyebrow}</p>
+                <Link className="card" href="/platform">
+                  <span className="card-thumb">
+                    <img src={c.img} alt={c.alt} width={1200} height={1000} />
+                  </span>
+                  <h2>
+                    <span className="card-title">{c.title}</span> <span aria-hidden>↗</span>
+                  </h2>
+                  <p>{c.text}</p>
                 </Link>
               </li>
             ))}
@@ -99,26 +118,30 @@ export default function Home() {
         </section>
 
         <section className="tl-band" data-tone="dark">
-          <div data-appear>
-            <p>
-              One pipeline takes every channel from every device, tags it with where it sits and what kind of sensor it
-              is, and decodes it the same way.
-            </p>
-            <Link className="tl-small" href="/platform">
-              the platform <span aria-hidden>↗</span>
-            </Link>
+          <div className="tl-band-grid">
+            <div className="tl-band-intro" data-appear>
+              <p>
+                One pipeline takes every channel from every device, tags it with where it sits and what kind of sensor
+                it is, and decodes it the same way.
+              </p>
+              <Link className="tl-small" href="/platform">
+                <span className="card-title">the platform</span> <span aria-hidden>↗</span>
+              </Link>
+            </div>
+            <ul className="tl-band-list" aria-label="Works with" data-appear style={{ "--delay": "120ms" } as React.CSSProperties}>
+              {WORKS_WITH.map((w) => (
+                <li key={w}>{w}</li>
+              ))}
+            </ul>
           </div>
-          <ul aria-label="Works with" data-appear style={{ "--delay": "120ms" } as React.CSSProperties}>
-            {WORKS_WITH.map((w) => (
-              <li key={w}>{w}</li>
-            ))}
-          </ul>
         </section>
 
         <section id="contact" className="tl-contact" data-tone="light">
-          <h2 data-appear>Get in touch to calibrate your device, add brain features to a product, or talk with our team.</h2>
-          <div data-appear style={{ "--delay": "100ms" } as React.CSSProperties}>
-            <ContactForm />
+          <div className="tl-contact-in">
+            <h2 data-appear>Get in touch to calibrate your device, add brain features to a product, or talk with our team.</h2>
+            <div data-appear style={{ "--delay": "100ms" } as React.CSSProperties}>
+              <ContactForm />
+            </div>
           </div>
         </section>
 

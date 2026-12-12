@@ -59,7 +59,7 @@ export function ContactForm() {
         <legend>What are you interested in?</legend>
         {INTERESTS.map((t) => (
           <label key={t} className="ask-check">
-            <input type="checkbox" name="interest" value={t} />
+            <input className="check" type="checkbox" name="interest" value={t} />
             <span>{t}</span>
           </label>
         ))}

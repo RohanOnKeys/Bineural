@@ -28,10 +28,12 @@ const rng = (seed: number) => () => {
 function build(w: number, h: number) {
   const r = rng(7);
   const snap = (v: number) => Math.round(v / CELL) * CELL;
-  // how strongly the field shows here: everywhere, a little quieter behind the headline (bottom left)
+  // how strongly the field shows here: everywhere, a little quieter behind the centred headline,
+  // and not at all in the strip along the top, where the header sits
   const room = (x: number, y: number) => {
-    const behind = x < w * 0.62 && y > h * 0.62;
-    return behind ? 0.5 : 1;
+    if (y < 110) return 0;
+    const behind = Math.abs(x - w / 2) < Math.min(w * 0.3, 300) && Math.abs(y - h / 2) < 70;
+    return behind ? 0.35 : 1;
   };
   const nodes: Node[] = [];
   const groups: number[][] = [];
@@ -52,7 +54,7 @@ function build(w: number, h: number) {
       const d = spread * Math.sqrt(-2 * Math.log(1 - r() * 0.98)) * 0.6;
       const x = snap(cx + Math.cos(a) * d * 1.3);
       const y = snap(cy + Math.sin(a) * d);
-      if (x < CELL || y < CELL || x > w - CELL || y > h - CELL || r() > room(x, y) + 0.3) continue;
+      if (x < CELL || y < 110 || x > w - CELL || y > h - CELL || r() > room(x, y) + 0.3) continue;
       members.push(nodes.length);
       nodes.push({ x, y, size: 0, heat: 0, links: [], tone: r(), kind: 0, col: Math.floor(r() * 10) });
     }
