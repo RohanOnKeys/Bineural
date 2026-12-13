@@ -10,16 +10,16 @@
   /* one hue throughout: the darker green, #02964a, and its shades */
   --green: #02964a;
   --green-deep: #027a3c; /* hover */
-  --on-green: #f1f8f3; /* type on a green ground */
+  --on-green: #ffffff; /* type on a green ground */
   --paper: #f1f8f3;
   --ink: #04170c;
   --ink-muted: #43604f;
   --hair: #04170c26;
   --accent: #02964a;
 
-  --serif: var(--font-serif), "EB Garamond", Georgia, serif;
-  --sans: var(--font-sans), "Archivo", Arial, sans-serif;
-  --mono: var(--font-mono), ui-monospace, Consolas, monospace;
+  --serif: var(--font-serif), Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
   /* geometry */
   --g: clamp(12px, 3vw, 44px);
@@ -34,9 +34,9 @@
 /* dark: only when the visitor picks it  with the toggle in the footer */
 :root[data-theme="dark"] {
   --paper: #040d08;
-  --ink: #e3f5ea;
+  --ink: #ffffff;
   --ink-muted: #85a893;
-  --hair: #e3f5ea26;
+  --hair: #ffffff26;
   --accent: var(--green);
   color-scheme: dark;
 }
@@ -260,7 +260,7 @@ a {
   height: max(520px, calc(100svh - 10px));
   margin: 5px;
   background: var(--frame) var(--plate) center bottom / cover no-repeat;
-  color: #eef6f0;
+  color: #ffffff;
 }
 .stage-text {
   position: absolute;
@@ -531,7 +531,7 @@ a {
 /* ------------------------------------------- landing, laid out after tacitlabs.co */
 :root {
   --frame: #07130c; /* the dark frames and bands, in both themes */
-  --frame-ink: #eef6f0;
+  --frame-ink: #ffffff;
   --tile: #dfe9e2;
 }
 :root[data-theme="dark"] {
@@ -551,9 +551,12 @@ a {
   min-height: 0;
   align-items: center;
   padding: var(--pad);
-  color: #fff;
-  mix-blend-mode: difference;
+  color: #ffffff;
   text-shadow: none;
+  transition: color 0.25s ease;
+}
+:root[data-bar="light"] .bar--float {
+  color: var(--ink);
 }
 /* the wordmark is one line , as tall as 1.2 × the lead size (24px on a wide screen) */
 .bar--float .brand {
@@ -1184,11 +1187,8 @@ a {
     flex-wrap: nowrap;
     gap: 12px;
   }
-  .brand span {
-    display: none;
-  }
-  .brand-mark {
-    width: 44px;
+  .bar--float .nav {
+    gap: 16px;
   }
   .bar-end {
     gap: 4px;

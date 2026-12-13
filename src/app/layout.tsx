@@ -1,24 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, EB_Garamond, Geist_Mono } from "next/font/google";
+import { Newsreader } from "next/font/google";
 import { SiteFooter } from "@/components/site-chrome";
 import { THEME_SCRIPT } from "@/components/theme-toggle";
 import "./globals.css";
 
-const serif = EB_Garamond({
+// The serif, close in feel to the one on tacitlabs.co (that one is a paid licence);
+// sans and mono are the visitor's own system faces, as there.
+const serif = Newsreader({
   variable: "--font-serif",
   subsets: ["latin"],
   style: ["normal", "italic"],
-});
-
-const sans = Archivo({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-});
-
-const mono = Geist_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
@@ -35,7 +26,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={serif.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

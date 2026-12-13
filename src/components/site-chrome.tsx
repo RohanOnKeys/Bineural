@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BarTone } from "@/components/home/bar-tone";
 import { LogoMark } from "@/components/logo-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CONTACT_EMAIL } from "@/content/company";
@@ -18,11 +19,11 @@ function Nav({ current, landing }: { current?: Section; landing?: boolean }) {
         // on the landing, contact is the form further down the page
         landing && n.href === "/contact" ? (
           <a key={n.href} href="#contact">
-            {n.label} <span aria-hidden>↓</span>
+            {n.label}
           </a>
         ) : (
           <Link key={n.href} href={n.href} aria-current={current && n.href === `/${current}` ? "page" : undefined}>
-            {n.label} <span aria-hidden>↗</span>
+            {n.label}
           </Link>
         ),
       )}
@@ -33,6 +34,7 @@ function Nav({ current, landing }: { current?: Section; landing?: boolean }) {
 export function SiteHeader({ current, float, landing }: { current?: Section; float?: boolean; landing?: boolean }) {
   return (
     <header className={float ? "bar bar--float" : "bar"}>
+      {float && <BarTone />}
       <Link className="brand" href="/" aria-label="Bineural, home">
         <LogoMark className="brand-mark" />
         <span>Bineural</span>
