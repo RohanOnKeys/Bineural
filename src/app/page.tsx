@@ -56,10 +56,10 @@ export default function Home() {
               <h1>Inference from brain, in minutes.</h1>
               <p className="tl-links">
                 <a href="#more">
-                  learn more <span aria-hidden>↓</span>
+                  learn more
                 </a>
                 <a href="#contact">
-                  request access <span aria-hidden>↓</span>
+                  request access
                 </a>
               </p>
             </div>
@@ -71,7 +71,7 @@ export default function Home() {
                 </span>
                 <span className="tl-card-text">
                   <span>
-                    The platform <span aria-hidden>↗</span>
+                    The platform
                   </span>
                   <span className="tl-card-sub">One API for every device</span>
                 </span>
@@ -108,7 +108,7 @@ export default function Home() {
                     <img src={c.img} alt={c.alt} width={1200} height={846} />
                   </span>
                   <h2>
-                    <span className="card-title">{c.title}</span> <span aria-hidden>↗</span>
+                    <span className="card-title">{c.title}</span>
                   </h2>
                   <p>{c.text}</p>
                 </Link>
@@ -125,7 +125,7 @@ export default function Home() {
                 it is, and decodes it the same way.
               </p>
               <Link className="tl-small" href="/platform">
-                <span className="card-title">the platform</span> <span aria-hidden>↗</span>
+                <span className="card-title">the platform</span>
               </Link>
             </div>
             <ul className="tl-band-list" aria-label="Works with" data-appear style={{ "--delay": "120ms" } as React.CSSProperties}>

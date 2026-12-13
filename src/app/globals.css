@@ -7,7 +7,7 @@
 
 /* ------------------------------------------------------------------ tokens */
 :root {
-  /* greys with a green undertone (as tacitlabs.co's lean warm), and one accent: the darker green #02964a */
+  /* greys with a green undertone  (as tacitlabs.co's lean warm), and one accent: the darker green #02964a */
   --green: #02964a;
   --green-deep: #027a3c; /* hover */
   --on-green: #ffffff; /* type on a green ground */
@@ -20,9 +20,10 @@
   --bone: #d4dbd6; /* the small card on the opening */
   --unfilled: #2a312c; /* statement words not yet lit */
 
-  --serif: var(--font-serif), Georgia, "Times New Roman", serif;
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  /* Brygada 1918, a Polish antique serif; Schibsted Grotesk; IBM Plex Mono (layout.tsx) */
+  --serif: var(--font-brygada), Georgia, "Times New Roman", serif;
+  --sans: var(--font-schibsted), "Helvetica Neue", Arial, sans-serif;
+  --mono: var(--font-plex-mono), ui-monospace, Consolas, monospace;
 
   /* geometry */
   --g: clamp(12px, 3vw, 44px);
@@ -534,7 +535,7 @@ a {
 
 /* ------------------------------------------- landing, laid out after tacitlabs.co */
 :root {
-  --frame: #0c0f0d; /* the dark frames and bands, in both themes: near-black with a faint green tint */
+  --frame: #0c0f0d; /* the dark frames and bands, in both themes: near-black with a faint green tint  */
   --frame-ink: #ffffff;
   --tile: #e3e8e4;
 }
@@ -557,7 +558,7 @@ a {
   padding: var(--pad);
   color: #ffffff;
   text-shadow: none;
-  transition: color 0.25s ease;
+  transition: color 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 :root[data-bar="light"] .bar--float {
   color: var(--ink);
@@ -572,7 +573,7 @@ a {
 }
 .bar--float .brand-mark {
   width: auto;
-  height: 0.95em;
+  height: 1.15em; 
 }
 .bar--float .bar-end {
   gap: 0;
@@ -1118,7 +1119,7 @@ a {
 .foot-theme {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  margin: -6px 0;
 }
 .site-footer .theme-toggle {
   width: 1.75rem;

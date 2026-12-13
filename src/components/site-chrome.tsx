@@ -53,31 +53,31 @@ export function SiteFooter() {
       <div className="foot-grid">
         <ul>
           <li>
-            <Link href="/platform">platform ↗</Link>
+            <Link href="/platform">platform</Link>
           </li>
           <li>
-            <Link href="/about">about ↗</Link>
+            <Link href="/about">about</Link>
           </li>
           <li>
-            <Link href="/contact">contact ↗</Link>
+            <Link href="/contact">contact</Link>
           </li>
           <li>
-            <a href={`mailto:${CONTACT_EMAIL}`}>request access ↗</a>
+            <a href={`mailto:${CONTACT_EMAIL}`}>request access</a>
           </li>
         </ul>
         <ul>
           <li>
             <a href="https://x.com/BineuralAI" target="_blank" rel="noopener noreferrer">
-              x.com ↗
+              x.com
             </a>
           </li>
           <li>
             <a href="https://www.linkedin.com/company/bineural_org" target="_blank" rel="noopener noreferrer">
-              linkedin.com ↗
+              linkedin.com
             </a>
           </li>
           <li>
-            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL} ↗</a>
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
           </li>
         </ul>
       </div>
@@ -86,7 +86,7 @@ export function SiteFooter() {
         <span>privacy policy</span>
         <span>terms of use</span>
         <span className="foot-theme">
-          theme <ThemeToggle />
+          <ThemeToggle />
         </span>
       </div>
       <div className="foot-art-box" aria-hidden>

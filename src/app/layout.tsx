@@ -1,15 +1,26 @@
 import type { Metadata, Viewport } from "next";
-import { Newsreader } from "next/font/google";
+import { Brygada_1918, IBM_Plex_Mono, Schibsted_Grotesk } from "next/font/google";
 import { SiteFooter } from "@/components/site-chrome";
 import { THEME_SCRIPT } from "@/components/theme-toggle";
 import "./globals.css";
 
-// The serif, close in feel to the one on tacitlabs.co (that one is a paid licence);
-// sans and mono are the visitor's own system faces, as there.
-const serif = Newsreader({
-  variable: "--font-serif",
+// Brygada 1918: a revival of a Polish antique serif of 1918, from the same tradition as
+// the paid serif on tacitlabs.co. Schibsted Grotesk for small type, IBM Plex Mono for code.
+const serif = Brygada_1918({
+  variable: "--font-brygada",
   subsets: ["latin"],
   style: ["normal", "italic"],
+});
+
+const sans = Schibsted_Grotesk({
+  variable: "--font-schibsted",
+  subsets: ["latin"],
+});
+
+const mono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  subsets: ["latin"],
+  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
@@ -26,7 +37,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={serif.variable} suppressHydrationWarning>
+    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
