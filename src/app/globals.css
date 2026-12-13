@@ -625,6 +625,12 @@ a {
   overflow: hidden;
   background: var(--frame) url("/plates/hero.webp") center / cover no-repeat;
 }
+/* laptops and up: a wider cut of the same brain, so it spans most of the frame  */
+@media (width >= 768px) {
+  .tl-open {
+    background-image: url("/plates/hero-wide.webp");
+  }
+}
 /* leaving the opening: its contents fade and sink back (--out from transitions.tsx) */
 .tl-open > * {
   opacity: calc(1 - var(--out, 0) * 0.9);
