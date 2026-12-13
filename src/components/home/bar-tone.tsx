@@ -5,6 +5,10 @@ import { useEffect } from "react";
 /**
  * The floating header takes the tone of whatever is under it: pure white type
  * over the dark panels, dark type over the light page (html[data-bar]).
+ *
+ * It also runs the way into the footer: as the footer rises from the bottom of the
+ * window to sit fully in view, --dusk goes from 0 to 1, the light page darkens into
+ * the footer's dark and the section just above it fades out (globals.css).
  */
 export function BarTone() {
   useEffect(() => {
@@ -12,10 +16,18 @@ export function BarTone() {
     let raf = 0;
     const update = () => {
       raf = 0;
+      let dusk = 0;
+      const foot = document.querySelector<HTMLElement>(".site-footer");
+      if (foot) {
+        const b = foot.getBoundingClientRect();
+        dusk = Math.min(1, Math.max(0, (window.innerHeight - b.top) / Math.max(1, b.height)));
+      }
+      root.style.setProperty("--dusk", dusk.toFixed(3));
       const under = document
         .elementsFromPoint(window.innerWidth / 2, 52)
         .find((el) => !el.closest(".bar--float"));
-      root.dataset.bar = under?.closest<HTMLElement>("[data-tone]")?.dataset.tone ?? "light";
+      const tone = under?.closest<HTMLElement>("[data-tone]")?.dataset.tone ?? "light";
+      root.dataset.bar = tone === "light" && dusk > 0.5 ? "dark" : tone;
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -28,6 +40,7 @@ export function BarTone() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       delete root.dataset.bar;
+      root.style.removeProperty("--dusk");
     };
   }, []);
   return null;
