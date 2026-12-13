@@ -874,7 +874,7 @@ a {
   margin-bottom: 10px;
   border-radius: 3.7px;
   overflow: hidden;
-  background: #dde1da; /* the cards' paper */
+  background: var(--frame); /* the cards: dithered dots on the charcoal, as the opening */
 }
 .card-thumb img {
   display: block;
