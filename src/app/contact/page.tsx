@@ -10,7 +10,7 @@ export default function ContactPage() {
     <div className="root">
       <SiteHeader float current="contact" />
       <main>
-        <Stage plate="contact" title="Write to us.">
+        <Stage title="Write to us.">
           <p>Tell us your device and what you want to decode, and we will set you up.</p>
           <p className="mail">
             <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>

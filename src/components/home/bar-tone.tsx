@@ -26,8 +26,10 @@ export function BarTone() {
       const under = document
         .elementsFromPoint(window.innerWidth / 2, 52)
         .find((el) => !el.closest(".bar--float"));
-      const tone = under?.closest<HTMLElement>("[data-tone]")?.dataset.tone ?? "light";
-      root.dataset.bar = tone === "light" && dusk > 0.5 ? "dark" : tone;
+      const src = under?.closest<HTMLElement>("[data-tone]");
+      const tone = src?.dataset.tone ?? "light";
+      // the page behind turns dark on the way into the footer, but a light section with its own ground ([data-solid]) does not
+      root.dataset.bar = tone === "light" && dusk > 0.5 && !src?.hasAttribute("data-solid") ? "dark" : tone;
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);

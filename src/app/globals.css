@@ -272,8 +272,16 @@ a {
   position: relative;
   height: max(520px, calc(100svh - 10px));
   margin: 5px;
-  background: var(--frame) var(--plate) center bottom / cover no-repeat;
+  background: var(--frame) var(--plate, none) center bottom / cover no-repeat;
   color: #ffffff;
+}
+/* a stage without a picture is the light page itself  */
+.stage--light {
+  background: var(--paper);
+  color: var(--ink);
+}
+.stage--light .stage-text {
+  text-shadow: none;
 }
 .stage-text {
   position: absolute;
