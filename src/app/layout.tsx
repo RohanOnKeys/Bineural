@@ -1,15 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Brygada_1918, IBM_Plex_Mono } from "next/font/google";
+import { Didact_Gothic, IBM_Plex_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/site-chrome";
 import { THEME_SCRIPT } from "@/components/theme-toggle";
 import "./globals.css";
 
-// Brygada 1918: a revival of a Polish antique serif of 1918, from the same tradition as
-// the paid serif on tacitlabs.co, used for all the text as there. IBM Plex Mono for code.
-const serif = Brygada_1918({
-  variable: "--font-brygada",
+// Didact Gothic for all the text (the owner's pick), IBM Plex Mono for code.
+const serif = Didact_Gothic({
+  variable: "--font-didact",
   subsets: ["latin"],
-  style: ["normal", "italic"],
+  weight: "400",
 });
 
 const mono = IBM_Plex_Mono({

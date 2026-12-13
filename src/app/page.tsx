@@ -1,7 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- drawings set in characters, already sized for their place */
 import Link from "next/link";
 import { ContactForm } from "@/components/home/contact-form";
-import { NodeCluster } from "@/components/home/node-cluster";
 import { Reveal } from "@/components/home/reveal";
 import { Transitions } from "@/components/home/transitions";
 import { LogoStrip } from "@/components/logo-strip";
@@ -51,7 +50,6 @@ export default function Home() {
         {/* one dark frame holds the opening and the two statements */}
         <div className="frame">
           <section className="tl-open" data-tone="dark">
-            <NodeCluster />
             <div className="tl-hero">
               <h1>Inference from brain, in minutes.</h1>
               <p className="tl-links">

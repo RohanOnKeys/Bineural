@@ -20,9 +20,9 @@
   --bone: #d5dad4; /* the small card on the opening */
   --unfilled: #383e3a; /* statement words not yet lit */
 
-  /* Brygada 1918, a Polish antique serif, for all text; IBM Plex Mono for code (layout.tsx) */
-  --serif: var(--font-brygada), Georgia, "Times New Roman", serif;
-  --sans: var(--font-brygada), Georgia, "Times New Roman", serif; /* as on tacitlabs.co, one serif for everything */
+  /* Didact Gothic for all text (the owner's pick); IBM Plex Mono for code (layout.tsx) */
+  --serif: var(--font-didact), "Century Gothic", "Avenir Next", Arial, sans-serif;
+  --sans: var(--serif); /* one face for everything, as on tacitlabs.co */
   --mono: var(--font-plex-mono), ui-monospace, Consolas, monospace;
 
   /* geometry */
@@ -615,6 +615,7 @@ a {
   background: var(--green);
   color: var(--on-green);
 }
+/* the opening: a photograph of a brain cut down the middle, dithered into fine dots  (scratchpad dither.py) */
 .tl-open {
   position: relative;
   display: flex;
@@ -622,24 +623,12 @@ a {
   min-height: calc(100svh - 10px);
   padding: var(--pad);
   overflow: hidden;
+  background: var(--frame) url("/plates/hero.webp") center / cover no-repeat;
 }
 /* leaving the opening: its contents fade and sink back (--out from transitions.tsx) */
 .tl-open > * {
   opacity: calc(1 - var(--out, 0) * 0.9);
   transform: translateY(calc(var(--out, 0) * -36px)) scale(calc(1 - var(--out, 0) * 0.04));
-}
-.tl-open > .node-cluster {
-  transform: scale(calc(1 + var(--out, 0) * 0.06));
-}
-.node-cluster {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  /* washed like the rest: it sits back in the charcoal, as the picture behind tacitlabs.co’s opening does */
-  opacity: 0.5;
-  filter: saturate(0.65) contrast(0.8);
 }
 .tl-hero {
   position: relative;
