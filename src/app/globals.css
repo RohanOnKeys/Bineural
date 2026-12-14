@@ -285,14 +285,15 @@ a {
   color: var(--ink);
 }
 /* a stage without a picture is the light page itself  */
-/* a clip over the stage's picture (frame-dither.tsx), fitted like it: cover, the brain kept in view on the right  */
+/* a clip over the stage's picture (frame-dither.tsx): fitted whole, never cropped (the owner asked);
+   its ground is the stage's, so the space around it does not show */
 .stage-clip {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 72% 50%;
+  object-fit: contain;
+  object-position: 50% 50%;
   border-radius: inherit;
   image-rendering: pixelated;
 }
@@ -531,6 +532,13 @@ a {
 }
 :root[data-theme="dark"] .ct-body {
   background: var(--paper);
+}
+/* in dark mode the giant 'Contact us' turns black (the owner asked)  */
+.ct-word {
+  transition: color 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+:root[data-theme="dark"] .ct-word {
+  color: #000000;
 }
 @media (width < 700px) {
   .ct-lines {
@@ -1360,7 +1368,7 @@ a {
   width: 100%;
   height: auto;
 }
-/* the brain live (footer-brain.tsx): its characters keep turning over; the still picture steps aside once it has drawn  */
+/* the brain live (footer-brain.tsx): its characters keep turning over and parts of it fire; the still picture steps aside once it has drawn  */
 .foot-live {
   position: absolute;
   inset: 0 0 auto;

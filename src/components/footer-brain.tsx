@@ -6,7 +6,9 @@ import { useEffect, useRef } from "react";
  * The footer's brain in ASCII, live: the same grid of characters and greens as the still picture
  * (footer-ascii.webp, which stays underneath until this starts), but the characters keep turning
  * over, mostly into numbers: a 0 becomes a 1, then a 3, a 4... Each keeps its green, and its new
- * character is about as heavy as the old, so the brain keeps its shape. Grid from
+ * character is about as heavy as the old, so the brain keeps its shape. And parts of it fire:
+ * patches flare almost white-green and fade, mostly near the last one, so the activity wanders
+ * across the brain. Grid from
  * /plates/footer-brain.json (scratchpad export from asc.py). Paused off screen; still for
  * reduced motion.
  */
@@ -31,7 +33,12 @@ export function FooterBrain() {
     if (!ctx) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let grid: Grid | null = null;
-    let cells: { x: number; y: number; k: string; c: string; col: string; next: number }[] = [];
+    let cells: { x: number; y: number; k: string; c: string; col: string; rgb: number[]; a: number; next: number }[] = [];
+    let at: Int32Array = new Int32Array(0); // grid position to cell, -1 where empty
+    type Burst = { cx: number; cy: number; r: number; t0: number };
+    let bursts: Burst[] = [];
+    let lit = new Set<number>();
+    const FIRE = [0xe4, 0xf2, 0xe6];
     let scale = 1, dpr = 1, raf = 0, visible = true, last = 0, dead = false;
     const font = () => {
       const plex = getComputedStyle(document.body).getPropertyValue("--font-plex-mono").trim();
@@ -42,7 +49,8 @@ export function FooterBrain() {
       const p = cells[i];
       const w = grid!.cw * scale * dpr, h = grid!.ch * scale * dpr;
       ctx.clearRect(p.x * w, p.y * h, w, h);
-      ctx.fillStyle = p.col;
+      ctx.fillStyle =
+        p.a > 0.02 ? `rgb(${p.rgb.map((v, j) => Math.round(v + (FIRE[j] - v) * p.a)).join(",")})` : p.col;
       ctx.fillText(p.c, (p.x + 0.5) * w, (p.y + 0.55) * h);
     };
     const drawAll = () => {
@@ -63,6 +71,47 @@ export function FooterBrain() {
       drawAll();
     };
 
+    // a burst: rises in a quarter second, holds, fades over a second
+    const env = (dt: number) => (dt < 250 ? dt / 250 : dt < 400 ? 1 : Math.max(0, 1 - (dt - 400) / 1100));
+    const fire = (now: number) => {
+      if (!grid) return;
+      bursts = bursts.filter((b) => now - b.t0 < 1500);
+      if (bursts.length < 6 && Math.random() < 0.3 && cells.length) {
+        const prev = bursts[bursts.length - 1];
+        let cx: number, cy: number;
+        if (prev && Math.random() < 0.6) {
+          cx = prev.cx + (Math.random() - 0.5) * 60;
+          cy = prev.cy + (Math.random() - 0.5) * 16;
+        } else {
+          const c = cells[Math.floor(Math.random() * cells.length)];
+          cx = c.x;
+          cy = c.y;
+        }
+        bursts.push({ cx, cy, r: 9 + Math.random() * 12, t0: now });
+      }
+      const next = new Set<number>();
+      for (const b of bursts) {
+        const e = env(now - b.t0);
+        const ry = b.r / 1.7;
+        for (let y = Math.max(0, Math.floor(b.cy - ry * 2)); y <= Math.min(grid.rows - 1, Math.ceil(b.cy + ry * 2)); y++)
+          for (let x = Math.max(0, Math.floor(b.cx - b.r * 2)); x <= Math.min(grid.cols - 1, Math.ceil(b.cx + b.r * 2)); x++) {
+            const i = at[y * grid.cols + x];
+            if (i < 0) continue;
+            const dx = (x - b.cx) / b.r, dy = (y - b.cy) / ry;
+            const a = e * Math.exp(-(dx * dx + dy * dy));
+            if (a < 0.02) continue;
+            if (!next.has(i)) {
+              next.add(i);
+              cells[i].a = 0;
+            }
+            cells[i].a = Math.max(cells[i].a, a);
+          }
+      }
+      for (const i of lit) if (!next.has(i)) cells[i].a = 0;
+      for (const i of new Set([...lit, ...next])) drawCell(i);
+      lit = next;
+    };
+
     const loop = (now: number) => {
       raf = 0;
       if (dead || !grid) return;
@@ -81,6 +130,7 @@ export function FooterBrain() {
           }
           p.next = now + 350 + Math.random() * 2200;
         }
+        fire(now);
       }
       if (visible) raf = requestAnimationFrame(loop);
     };
@@ -99,8 +149,12 @@ export function FooterBrain() {
           for (let x = 0; x < g.cols; x++) {
             const c = g.chars[y][x];
             if (!c || c === " ") continue;
-            cells.push({ x, y, k: g.kind[y][x], c, col: g.colors[+g.tone[y][x]], next: now + Math.random() * 2500 });
+            const col = g.colors[+g.tone[y][x]];
+            const rgb = [1, 3, 5].map((j) => parseInt(col.slice(j, j + 2), 16));
+            cells.push({ x, y, k: g.kind[y][x], c, col, rgb, a: 0, next: now + Math.random() * 2500 });
           }
+        at = new Int32Array(g.cols * g.rows).fill(-1);
+        cells.forEach((p, i) => (at[p.y * g.cols + p.x] = i));
         size();
         canvas.dataset.on = "1"; // the still picture underneath steps aside
         start();
