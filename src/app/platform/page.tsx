@@ -18,15 +18,22 @@ export default function PlatformPage() {
           </p>
         </Stage>
 
-        <section className="run-sec">
-          <dl className="facts">
-            {CAPABILITIES.map((f) => (
-              <div key={f.title}>
-                <dt className="caps">{f.title}</dt>
-                <dd>{f.text}</dd>
+        {/* the three things, as banners: a tag and a headline on white, a dithered picture beside them */}
+        <section className="banners" aria-label="What the platform does">
+          {CAPABILITIES.map((f) => (
+            <article key={f.title} className="banner">
+              <div className="banner-text">
+                <p className="banner-tag">{f.title}</p>
+                <h2>{f.line}</h2>
+                <p className="banner-sub">{f.text}</p>
               </div>
-            ))}
-          </dl>
+              {/* eslint-disable-next-line @next/next/no-img-element -- a fixed, pre-dithered picture */}
+              <img className="banner-img" src={f.img} alt={f.alt} width={960} height={640} />
+            </article>
+          ))}
+        </section>
+
+        <section className="run-sec">
           <dl className="facts">
             {DELIVERABLES.map((f) => (
               <div key={f.title}>

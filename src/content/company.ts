@@ -6,14 +6,23 @@ export const CONTACT_EMAIL = "bineural.org@gmail.com";
 export const CAPABILITIES = [
   {
     title: "Calibrate",
+    line: "A few minutes, then it fits you.",
+    img: "/plates/banner-calibrate.webp",
+    alt: "The phonautograph of 1859, the first machine to record sound, dithered",
     text: "A new user does two to five minutes of a guided task, such as listening to short clips. The decoder adapts to them.",
   },
   {
     title: "Decode",
+    line: "Signal in. Words out.",
+    img: "/plates/banner-decode.webp",
+    alt: "Nerve cells drawn by Santiago Ramón y Cajal, dithered",
     text: "Brain signal in; out comes what the person heard, the speaker they are attending to, or the intended word or command.",
   },
   {
     title: "Encode",
+    line: "Predict the response first.",
+    img: "/plates/banner-encode.webp",
+    alt: "A human brain from the side, after Sobotta's atlas of 1908, dithered",
     text: "Stimulus in; out comes the brain response predicted for this specific user, used to check every decode and to choose the most informative calibration clips.",
   },
 ];
