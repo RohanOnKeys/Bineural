@@ -11,7 +11,11 @@ export default function PlatformPage() {
     <div className="root">
       <SiteHeader float current="platform" />
       <main>
-        <Stage plate="platform" title="Universal calibration for brain–computer interfaces.">
+        <Stage
+          plate="platform"
+          clip={{ src: "/plates/mri-stage.png", srcNarrow: "/plates/mri-stage-up.png", frames: 50, cols: 640, rows: 400, fps: 12, gap: false, label: "A whole human brain seen from above, slice by slice from the crown down, dithered" }}
+          title="Universal calibration for brain–computer interfaces."
+        >
           <p>
             Three things, one API. The same calls work whether the signal comes from an earbud, an EEG cap or a
             thousand-electrode grid.

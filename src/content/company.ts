@@ -22,7 +22,7 @@ export const CAPABILITIES = [
     title: "Encode",
     line: "Predict the response first.",
     img: "/plates/banner-encode.webp",
-    alt: "A human brain from the side, after Sobotta's atlas of 1908, dithered",
+    alt: "A human brain from the side, printed rough, dithered",
     text: "Stimulus in; out comes the brain response predicted for this specific user, used to check every decode and to choose the most informative calibration clips.",
   },
 ];
