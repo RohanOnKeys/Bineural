@@ -10,7 +10,14 @@ export default function AboutPage() {
     <div className="root">
       <SiteHeader float current="about" />
       <main>
-        <Stage plate="about" title="The calibration layer for brain–computer interfaces.">
+        {/* The MRI clip (mri-head.png, mri-head-wide.png, about.webp) is dithered from "Parasagittal MRI of human head
+            in patient with benign familial macrocephaly prior to brain injury (ANIMATED).gif" by Dwayne Reed,
+            Wikimedia Commons, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). See CREDITS.md. */}
+        <Stage
+          plate="about"
+          clip={{ src: "/plates/mri-head-wide.png", narrow: { src: "/plates/mri-head.png", frames: 40, cols: 320, rows: 500 }, frames: 40, cols: 640, rows: 400, fps: 12, gap: false, label: "An MRI sweeping through a human head from the side, skull and brain, dithered" }}
+          title="The calibration layer for brain–computer interfaces."
+        >
           <p>One pipeline for every device, and a few minutes of guided calibration for every person.</p>
         </Stage>
 

@@ -296,6 +296,13 @@ a {
   border-radius: inherit;
   image-rendering: pixelated;
 }
+/* About's folds, live (flow-dots.tsx): the green of the dots flows like a heat map; hidden until drawn */
+.flow-dots {
+  image-rendering: auto;
+}
+.flow-dots:not([data-on]) {
+  visibility: hidden;
+}
 .stage--light {
   background: var(--paper);
   color: var(--ink);

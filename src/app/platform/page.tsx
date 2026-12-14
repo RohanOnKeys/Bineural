@@ -13,7 +13,7 @@ export default function PlatformPage() {
       <main>
         <Stage
           plate="platform"
-          clip={{ src: "/plates/mri-stage.png", srcNarrow: "/plates/mri-stage-up.png", frames: 50, cols: 640, rows: 400, fps: 12, gap: false, label: "A whole human brain seen from above, slice by slice from the crown down, dithered" }}
+          clip={{ src: "/plates/mri-stage.png", narrow: { src: "/plates/mri-stage-up.png", frames: 50, cols: 640, rows: 400 }, frames: 50, cols: 640, rows: 400, fps: 12, gap: false, label: "A whole human brain seen from above, slice by slice from the crown down, dithered" }}
           title="Universal calibration for brain–computer interfaces."
         >
           <p>

@@ -10,10 +10,10 @@ import { useEffect, useRef } from "react";
  */
 export function FrameDither({
   src,
-  srcNarrow,
-  frames,
-  cols,
-  rows,
+  narrow,
+  frames: framesWide,
+  cols: colsWide,
+  rows: rowsWide,
   fps = 10,
   gap = true,
   ground,
@@ -21,8 +21,8 @@ export function FrameDither({
   label,
 }: {
   src: string;
-  /** another strip of the same size and length for narrow screens (under 768px) */
-  srcNarrow?: string;
+  /** another strip for narrow screens (under 768px), with its own size and length */
+  narrow?: { src: string; frames: number; cols: number; rows: number };
   frames: number;
   cols: number;
   rows: number;
@@ -40,6 +40,11 @@ export function FrameDither({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // the narrow strip on phones, the wide one elsewhere; the canvas takes the chosen strip's shape
+    const n = narrow && window.matchMedia("(width < 768px)").matches ? narrow : null;
+    const frames = n ? n.frames : framesWide, cols = n ? n.cols : colsWide, rows = n ? n.rows : rowsWide;
+    canvas.width = cols * 3;
+    canvas.height = rows * 3;
     let raf = 0, visible = true, dead = false, last = 0, i = still ? Math.floor(frames / 2) : 0, dir = 1;
     const sheet = new Image();
 
@@ -74,7 +79,7 @@ export function FrameDither({
       draw();
       start();
     };
-    sheet.src = srcNarrow && window.matchMedia("(width < 768px)").matches ? srcNarrow : src;
+    sheet.src = n ? n.src : src;
 
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
@@ -86,8 +91,8 @@ export function FrameDither({
       cancelAnimationFrame(raf);
       io.disconnect();
     };
-  }, [src, srcNarrow, frames, cols, rows, fps, gap, ground]);
+  }, [src, narrow, framesWide, colsWide, rowsWide, fps, gap, ground]);
 
   // drawn at a fixed size and scaled by CSS like the pictures beside it
-  return <canvas ref={ref} className={className} width={cols * 3} height={rows * 3} role="img" aria-label={label} />;
+  return <canvas ref={ref} className={className} width={colsWide * 3} height={rowsWide * 3} role="img" aria-label={label} />;
 }
