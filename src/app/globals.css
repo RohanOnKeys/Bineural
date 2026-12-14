@@ -730,7 +730,7 @@ a {
   font-size: 18px;
 }
 
-/* the header floats over everything , transparent; inverting makes it read on dark and light alike */
+/* the header floats over everything, transparent: sage on light, white on dark, fading between (bar-tone.tsx)  */
 .root > .bar--float {
   position: fixed;
   inset: 0 0 auto;
@@ -739,12 +739,13 @@ a {
   min-height: 0;
   align-items: center;
   padding: var(--pad);
-  color: #ffffff;
+  color: var(--green); /* sage over the light page and panels */
   text-shadow: none;
   transition: color 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
-:root[data-bar="light"] .bar--float {
-  color: var(--ink);
+/* white over the dark and coloured ones (the footer, Contact's picture), fading between the two */
+:root[data-bar="dark"] .bar--float {
+  color: #ffffff;
 }
 /* the wordmark is one line , as tall as 1.2 × the lead size (24px on a wide screen) */
 .bar--float .brand {

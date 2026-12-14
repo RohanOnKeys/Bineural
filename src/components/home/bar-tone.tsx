@@ -3,8 +3,8 @@
 import { useEffect } from "react";
 
 /**
- * The floating header takes the tone of whatever is under it: pure white type
- * over the dark panels, dark type over the light page (html[data-bar]).
+ * The floating header takes the tone of whatever is under it: white type over the
+ * dark and coloured panels, sage over the light page and panels (html[data-bar]).
  *
  * It also runs the way into the footer: as the footer rises from the bottom of the
  * window to sit fully in view, --dusk goes from 0 to 1, the light page darkens into
