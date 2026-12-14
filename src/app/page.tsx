@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- drawings set in characters, already sized for their place */
 import Link from "next/link";
 import { ContactForm } from "@/components/home/contact-form";
+import { Morph } from "@/components/home/morph";
 import { Reveal } from "@/components/home/reveal";
 import { Transitions } from "@/components/home/transitions";
 import { LogoStrip } from "@/components/logo-strip";
@@ -49,7 +50,8 @@ export default function Home() {
       <main>
         {/* one dark frame holds the opening and the two statements */}
         <div className="frame">
-          <section className="tl-open" data-tone="dark">
+          <section className="tl-open" data-tone="light">
+            <Morph />
             <div className="tl-hero">
               <h1>Inference from brain, in minutes.</h1>
               <p className="tl-links">
@@ -63,17 +65,6 @@ export default function Home() {
             </div>
             <div className="tl-foot">
               <p className="tl-label">Universal calibration for brain–computer interfaces.</p>
-              <Link className="tl-card" href="/platform">
-                <span className="tl-card-thumb">
-                  <img src="/plates/card-porpoise.webp" alt="" width={1200} height={846} />
-                </span>
-                <span className="tl-card-text">
-                  <span>
-                    The platform
-                  </span>
-                  <span className="tl-card-sub">One API for every device</span>
-                </span>
-              </Link>
             </div>
           </section>
 
@@ -115,7 +106,7 @@ export default function Home() {
           </ul>
         </section>
 
-        <section className="tl-band" data-tone="dark">
+        <section className="tl-band" data-tone="light">
           <div className="tl-band-grid">
             <div className="tl-band-intro" data-appear>
               <p>
