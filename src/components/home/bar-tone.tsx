@@ -27,7 +27,9 @@ export function BarTone() {
         .elementsFromPoint(window.innerWidth / 2, 52)
         .find((el) => !el.closest(".bar--float"));
       const src = under?.closest<HTMLElement>("[data-tone]");
-      const tone = src?.dataset.tone ?? "light";
+      let tone = src?.dataset.tone ?? "light";
+      // in dark mode the page itself is dark; only the panels that hold a pale picture stay light
+      if (root.dataset.theme === "dark" && tone === "light" && !under?.closest(".frame, .stage:not(.stage--light)")) tone = "dark";
       // the page behind turns dark on the way into the footer, but a light section with its own ground ([data-solid]) does not
       root.dataset.bar = tone === "light" && dusk > 0.5 && !src?.hasAttribute("data-solid") ? "dark" : tone;
     };
@@ -37,7 +39,11 @@ export function BarTone() {
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    // the theme toggle changes what is dark, so look again when it flips
+    const mo = new MutationObserver(onScroll);
+    mo.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
     return () => {
+      mo.disconnect();
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);

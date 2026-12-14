@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FooterBrain } from "@/components/footer-brain";
 import { BarTone } from "@/components/home/bar-tone";
 import { LogoMark } from "@/components/logo-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -92,6 +93,7 @@ export function SiteFooter() {
       <div className="foot-art-box" aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element -- one fixed-size picture */}
         <img className="foot-art" src="/plates/footer-ascii.webp" alt="" width={2200} height={699} />
+        <FooterBrain />
       </div>
     </footer>
   );

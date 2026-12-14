@@ -106,7 +106,7 @@ export default function Home() {
           </ul>
         </section>
 
-        <section className="tl-band" data-tone="light">
+        <section className="tl-band" data-tone="dark">
           <div className="tl-band-grid">
             <div className="tl-band-intro" data-appear>
               <p>
