@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FaceLight } from "@/components/face-light";
 import { ContactForm } from "@/components/home/contact-form";
 import { SiteHeader } from "@/components/site-chrome";
 import { Stage } from "@/components/stage";
@@ -7,7 +8,7 @@ import { CONTACT_EMAIL } from "@/content/company";
 export const metadata: Metadata = { title: "Contact · Bineural" };
 
 /**
- * Laid out like Platform: the heading over a dithered picture with a line under it, then
+ * Laid out like Platform: the heading beside a head in moving light with a line under it, then
  * two columns, the words on the left and the form on the right. On phones they stack,
  * with the form straight after the words.
  */
@@ -16,7 +17,7 @@ export default function ContactPage() {
     <div className="root">
       <SiteHeader float current="contact" />
       <main>
-        <Stage plate="contact-hero" title="Contact us.">
+        <Stage layer={<FaceLight />} title="Contact us.">
           <p>Tell us which device you use and what you want to decode.</p>
         </Stage>
 

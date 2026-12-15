@@ -10,6 +10,7 @@ Sources of the artwork in `public/plates/`, kept here rather than on the site.
 - **Platform heading** (`mri-stage.png`, `mri-stage-up.png`, `platform.webp`): re-sliced from
   "7 Tesla MRI of the ex vivo human brain at 100 micron resolution" (Edlow et al., Massachusetts General Hospital),
   Wikimedia Commons, CC0.
+- **Contact heading** (`face.png`): the shape of "Marble Bust 01", Poly Haven, CC0.
 - Engravings from Sobotta's atlas (1908), Cajal's drawings, the 1859 phonautograph and Berger's EEG of 1929:
   public domain, Wikimedia Commons.
 - **Tiny clips behind the landing's two statements** (`clips/*.webp`), cut from videos on Wikimedia Commons, all CC0 or
