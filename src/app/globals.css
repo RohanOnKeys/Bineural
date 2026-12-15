@@ -73,9 +73,30 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* selected text: white on the green, a deeper green on the sage panels; 0s and 1s rain inside it
+   (selection-rain.tsx). Not quite opaque, as Chrome washes out a fully opaque selection colour */
+:root {
+  --sel: rgb(111 143 121 / 0.99);
+}
+.frame,
+.stage,
+.tl-band,
+.act {
+  --sel: rgb(62 88 70 / 0.99);
+}
 ::selection {
-  background: var(--green);
-  color: var(--on-green);
+  background: var(--sel);
+  color: #ffffff;
+}
+.selection-rain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: lighten; /* the digits pass behind the white letters  */
 }
 
 a {
@@ -710,10 +731,6 @@ a {
   margin: 5px;
   background: #6f8f79;
   color: #ffffff;
-}
-.frame ::selection {
-  background: #ffffff;
-  color: #1b1d1a;
 }
 /* the opening: a photograph of a brain cut down the middle, dithered into fine dots  (scratchpad dither.py) */
 .tl-open {
