@@ -77,6 +77,7 @@ export function FrameDither({
     sheet.onload = () => {
       if (dead) return;
       draw();
+      canvas.dataset.on = "1"; // from here it covers the still picture underneath, all of it
       start();
     };
     sheet.src = n ? n.src : src;
