@@ -45,15 +45,6 @@
   --accent: var(--green);
   color-scheme: dark;
 }
-/* the panels that hold a picture stay light in dark mode too (the pictures are pale), so their type stays dark */
-:root[data-theme="dark"] .frame,
-:root[data-theme="dark"] .stage:not(.stage--light) {
-  --ink: #1b1d1a;
-  --ink-muted: #62675f;
-  --hair: #1b1d1a26;
-  --unfilled: #c9d3cb;
-  color: var(--ink);
-}
 
 @theme inline {
   --color-paper: var(--paper);
@@ -284,6 +275,11 @@ a {
   background: var(--ground, var(--frame)) var(--plate, none) center bottom / cover no-repeat;
   color: var(--ink);
 }
+/* with a picture: white on the sage, in both themes */
+.stage:not(.stage--light) {
+  --ink: #ffffff;
+  --green: #ffffff;
+}
 /* a stage without a picture is the light page itself  */
 /* a clip over the stage's picture (frame-dither.tsx): fitted whole, never cropped (the owner asked);
    its ground is the stage's, so the space around it does not show */
@@ -299,7 +295,7 @@ a {
 }
 /* once it plays, its ground fills the whole stage, so the still underneath never shows around it */
 .stage-clip[data-on] {
-  background: var(--ground, #f4f7f2);
+  background: var(--ground, #6f8f79);
 }
 /* About's folds, live (flow-dots.tsx): the green of the dots flows like a heat map; hidden until drawn */
 .flow-dots {
@@ -809,15 +805,17 @@ a {
   min-height: 0;
 }
 
-/* the frame: opening and statements, light now, after the owner's reference (fine ink on white) */
+/* the frame: opening and statements, white on the sage in both themes, up to where the cards begin */
 .frame {
+  --ink: #ffffff;
+  --unfilled: #93ad9c;
   margin: 5px;
-  background: #f4f7f2;
-  color: var(--ink);
+  background: #6f8f79;
+  color: #ffffff;
 }
 .frame ::selection {
-  background: var(--green);
-  color: var(--on-green);
+  background: #ffffff;
+  color: #1b1d1a;
 }
 /* the opening: a photograph of a brain cut down the middle, dithered into fine dots  (scratchpad dither.py) */
 .tl-open {
@@ -827,9 +825,9 @@ a {
   min-height: calc(100svh - 10px);
   padding: var(--pad);
   overflow: hidden;
-  background: #f4f7f2;
+  background: #6f8f79;
 }
-/* the morph (morph.tsx): a halftone form behind the opening's words  */
+/* the morph (morph.tsx): liquid light behind the opening's words  */
 .morph {
   position: absolute;
   inset: 0;

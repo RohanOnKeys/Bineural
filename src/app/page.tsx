@@ -48,9 +48,9 @@ export default function Home() {
       <SiteHeader float landing />
       <Transitions />
       <main>
-        {/* one dark frame holds the opening and the two statements */}
+        {/* one sage frame holds the opening and the two statements */}
         <div className="frame">
-          <section className="tl-open" data-tone="light">
+          <section className="tl-open" data-tone="dark">
             <Morph />
             <div className="tl-hero">
               <h1>Inference from brain, in minutes.</h1>

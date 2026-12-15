@@ -65,7 +65,7 @@ export function Reveal({
       ref={ref}
       id={id}
       className={`reveal reveal--${align}`}
-      data-tone="light"
+      data-tone="dark"
     >
       <p>
         {/* one inline run inside the centring box, so the spaces between words survive */}

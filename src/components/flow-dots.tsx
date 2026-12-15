@@ -4,10 +4,10 @@ import { useEffect, useRef } from "react";
 
 /**
  * About's folds, live, fold by fold: the same round dots as the still picture, but each fold of the
- * brain is one piece (found by a watershed in scratchpad folds_map2.py) and darkens as one. Most
- * folds rest pale, a few stay dark; a wave rolls through the folds from neighbour to neighbour, each
- * fold it reaches turning almost black, then fading back. Data in /plates/<name>-dots.png, one pixel
- * per dot: R its radius, G when the wave reaches its fold, B the fold's resting darkness (0 = groove).
+ * brain is one piece (found by a watershed in scratchpad folds_map2.py) and lights up as one. Most
+ * folds rest dim on the sage, a few stay lit; a wave rolls through the folds from neighbour to neighbour, each
+ * fold it reaches turning white, then fading back. Data in /plates/<name>-dots.png, one pixel
+ * per dot: R its radius, G when the wave reaches its fold, B the fold's resting light (0 = groove).
  * WebGL, one pass, fitted like the CSS picture underneath (cover, bottom), which stays as the
  * fallback. Paused off screen; still for reduced motion.
  */
@@ -67,10 +67,10 @@ export function FlowDots({ name }: { name: string }) {
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     const u = (n: string) => gl.getUniformLocation(prog, n);
-    gl.uniform3fv(u("uPale"), rgb("#d3ded5"));
-    gl.uniform3fv(u("uMid"), rgb("#6f8f79"));
-    gl.uniform3fv(u("uDark"), rgb("#13201a"));
-    gl.uniform3fv(u("uGround"), rgb("#f4f7f2"));
+    gl.uniform3fv(u("uPale"), rgb("#87a491"));
+    gl.uniform3fv(u("uMid"), rgb("#b4c8b9"));
+    gl.uniform3fv(u("uDark"), rgb("#ffffff"));
+    gl.uniform3fv(u("uGround"), rgb("#6f8f79"));
 
     let tex: WebGLTexture | null = null, ready = false, raf = 0, visible = true, dead = false;
     const t0 = performance.now();

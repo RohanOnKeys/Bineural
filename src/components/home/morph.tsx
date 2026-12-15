@@ -9,7 +9,7 @@ import { useEffect, useRef } from "react";
  * threads draw back, the bodies swell into drops and float off, and the next of five patterns
  * forms (two to seven neurons, shuffled). WebGL2: soft points add up into a field (they merge as
  * liquid does), its edge is the liquid's surface, and a last pass lights it and turns the light into
- * the brain scans' fine dither, white, light green and sage. Paused off screen; the
+ * the brain scans' fine dither, white and light green on the sage. Paused off screen; the
  * formed neurons, still, for reduced motion; the plain ground without WebGL2.
  */
 
@@ -259,7 +259,6 @@ void main(){
   vec2 cell = floor(gl_FragCoord.xy / uCell);
   vec2 vU = min((cell + 0.5) * uCell / uRes, vec2(1.0));
   vec2 px = vec2(vU.x, 1.0 - vU.y) * uSize;
-  vec3 ground = vec3(0.957, 0.969, 0.949);
   vec4 F = texture(uF, vU);
   float f = F.r;
   float inside = smoothstep(0.46, 0.54, f);
@@ -281,32 +280,27 @@ void main(){
   float rim = 1.0 - nrm.z;
   float spec = pow(max(dot(reflect(-L, nrm), vec3(0, 0, 1)), 0.0), 26.0);
 
-  vec3 deep = vec3(0.40, 0.555, 0.46), sage = vec3(0.60, 0.755, 0.65), mint = vec3(0.80, 0.915, 0.835), white = vec3(0.985, 1.0, 0.98);
-  vec3 col = mix(sage, mint, smoothstep(0.32, 0.68, n));
-  col = mix(col, deep, smoothstep(0.04, 0.5, rim) * (0.5 + 0.4 * smoothstep(-0.1, 0.5, lit)));   // the near edge holds colour
-  col = mix(col, white, smoothstep(0.04, 0.6, -lit) * 0.6);                                        // light gathers on the far side
-  col = mix(col, white, smoothstep(0.86, 1.0, ridge) * 0.6 * smoothstep(0.3, 0.9, halo));             // bright currents
-  col = mix(col, white, clamp(spec, 0.0, 1.0) * 0.95);
   float pulse = f > 0.01 ? clamp(F.g / f, 0.0, 1.0) : 0.0;
-  col = mix(col, mix(vec3(0.66, 0.90, 0.745), white, smoothstep(0.35, 0.8, halo)), pulse * 0.85);   // the passing light
-
-  // light spilling onto the ground around it
-  float spill = texture(uB, vU + vec2(-9.0, 13.0) / uSize).r;
-  vec3 bg = mix(ground, vec3(0.79, 0.905, 0.83), clamp(spill * 0.42 + halo * 0.12, 0.0, 0.6));
-  bg = mix(bg, vec3(0.66, 0.90, 0.745), clamp(F.g * 1.4, 0.0, 1.0) * 0.55);
-  vec3 c = mix(bg, col, inside);
+  // how much light each spot gives: a translucent body, brighter toward the light and round its edge,
+  // bright currents, glints, and the light passing down the threads
+  float glow = 0.26 + 0.2 * smoothstep(0.32, 0.68, n);
+  glow += 0.62 * smoothstep(0.03, 0.5, lit) + 0.22 * smoothstep(0.25, 0.8, rim);
+  glow -= 0.16 * smoothstep(0.05, 0.5, -lit);
+  glow += 0.6 * smoothstep(0.84, 1.0, ridge) * smoothstep(0.3, 0.9, halo);
+  glow = max(glow, max(clamp(spec, 0.0, 1.0), pulse * 0.95));
+  // a little of it spills onto the ground around
+  float spill = texture(uB, vU + vec2(-6.0, 8.0) / uSize).r;
+  float around = 0.15 * spill + 0.1 * halo + 0.4 * clamp(F.g * 1.2, 0.0, 1.0);
+  glow = mix(around, clamp(glow, 0.14, 1.0), inside);
   // a clearing behind the headline, so it reads
-  vec2 h = (px - uSize * vec2(0.5, 0.485)) / vec2(min(uSize.x * 0.24, 250.0), 74.0);
-  c = mix(c, ground, 0.86 * exp(-pow(dot(h, h), 1.4)));
-  // the fine dither of the brain scans: how much ink this shade asks for, rounded to white, light
-  // green or sage against blue noise, so the grain is even and stays still while the liquid moves
-  float lum = dot(c, vec3(0.299, 0.587, 0.114));
-  float ink = clamp((0.958 - lum) / (0.958 - 0.60), 0.0, 1.0);
-  ink = clamp((ink - 0.05) * 1.2, 0.0, 1.0);
-  float away = 1.0 - exp(-pow(dot(h, h), 1.4));
-  ink = max(ink, inside * away * (0.34 - 0.2 * ridge * ridge * ridge)) * 2.0;   // the body always holds some tone
-  float lv = min(2.0, floor(ink + texelFetch(uN, ivec2(cell) % 64, 0).r * 0.996));
-  o = vec4(lv < 0.5 ? ground : lv < 1.5 ? vec3(0.706, 0.784, 0.725) : vec3(0.435, 0.561, 0.475), 1.0);
+  vec2 h = (px - uSize * vec2(0.5, 0.485)) / vec2(clamp(uSize.x * 0.24, 165.0, 250.0), 78.0);
+  glow *= 1.0 - 0.97 * exp(-pow(dot(h, h), 1.6));
+  glow *= 0.12 + 0.88 * smoothstep(58.0, 120.0, px.y);   // and under the header, white on white
+
+  // the fine dither of the brain scans, turned round: the light rounded to sage, light green or
+  // white against blue noise, so the grain is even and stays still while the liquid moves
+  float lv = min(2.0, floor(max(0.0, glow - 0.03) * 2.06 + texelFetch(uN, ivec2(cell) % 64, 0).r * 0.996));
+  o = vec4(lv < 0.5 ? vec3(0.435, 0.561, 0.475) : lv < 1.5 ? vec3(0.706, 0.784, 0.725) : vec3(1.0), 1.0);
 }`;
 
 type Drop = { hx: number; hy: number; r: number; p: number[]; soma: number };
