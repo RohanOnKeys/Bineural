@@ -7,36 +7,49 @@ import { CONTACT_EMAIL } from "@/content/company";
 export const metadata: Metadata = { title: "Contact · Bineural" };
 
 /**
- * The same heading as the other pages over a dithered picture, then a white block
- * with the headline, a few mono lines, a word on what to send, and the form. The
- * footer comes after a long scroll.
+ * Laid out like Platform: the heading over a dithered picture with a line under it, then
+ * two columns, the words on the left and the form on the right. On phones they stack,
+ * with the form straight after the words.
  */
 export default function ContactPage() {
   return (
     <div className="root">
       <SiteHeader float current="contact" />
       <main>
-        <Stage plate="contact-hero" title="Contact us." />
+        <Stage plate="contact-hero" title="Contact us.">
+          <p>Tell us which device you use and what you want to decode.</p>
+        </Stage>
 
-        <section className="ct-body" data-tone="light" data-solid>
-          <h2>Write to us.</h2>
-          <p className="ct-lines" aria-hidden>
-            <span>Your device.</span>
-            <span>What you want to decode.</span>
-            <span>A decoder for every user.</span>
-          </p>
-          <p className="ct-text">
-            Tell us which device you use, how many channels it has and what you want to decode. We will reply with how
-            calibration would work for it, what a session looks like for a new user, and what we need from you to start.
-            Research labs, product teams and implant teams are all welcome.
-          </p>
-          <div className="ct-form">
-            <ContactForm />
-            <p className="ct-mail">
-              Or write directly: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-            </p>
-          </div>
-        </section>
+        <div className="home-body" data-tone="light">
+          <section className="sec duo ct">
+            <div className="say">
+              <h2>Write to us.</h2>
+              <p>
+                We will reply with how calibration would work for your device, what a session looks like for a new
+                user, and what we need from you to start.
+              </p>
+            </div>
+            <div className="ct-form">
+              <ContactForm />
+            </div>
+            <dl className="how">
+              <div>
+                <dt>What to include</dt>
+                <dd>Your device, how many channels it has, and what you want to decode.</dd>
+              </div>
+              <div>
+                <dt>Who it is for</dt>
+                <dd>Research labs, product teams and implant teams are all welcome.</dd>
+              </div>
+              <div>
+                <dt>Write directly</dt>
+                <dd>
+                  <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+                </dd>
+              </div>
+            </dl>
+          </section>
+        </div>
       </main>
     </div>
   );

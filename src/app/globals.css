@@ -466,81 +466,6 @@ a {
   background: #2a2e2b;
 }
 
-/* --------------------------------------------------------------- contact */
-/* the white block: headline, mono lines, a word on what to send, the form; the footer is a long scroll away */
-.ct-body {
-  margin: 0 5px;
-  padding: clamp(36px, 5vw, 64px) clamp(20px, 3vw, 40px) clamp(240px, 40svh, 480px);
-  background: #ffffff;
-  color: var(--ink);
-}
-.ct-body h2 {
-  font-size: clamp(40px, 6.4vw, 96px);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.035em;
-}
-.ct-lines {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  margin: clamp(48px, 7vw, 96px) 0 0 auto;
-  width: min(620px, 100%);
-  font-family: var(--mono);
-  font-size: 13px;
-  line-height: 1.5;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-}
-.ct-lines span:nth-child(1) {
-  margin-right: 34%;
-}
-.ct-lines span:nth-child(2) {
-  margin-right: 14%;
-}
-.ct-text {
-  max-width: 62em;
-  margin-top: clamp(48px, 7vw, 96px);
-  font-size: clamp(16px, 1.25vw, 19px);
-  line-height: 1.45;
-}
-/* the form sits centred, on a card of its own */
-.ct-form {
-  width: min(620px, 100%);
-  margin: clamp(56px, 7vw, 96px) auto 0;
-  padding: clamp(24px, 3.4vw, 40px);
-  border-radius: var(--frame-r);
-  background: var(--paper);
-  box-shadow: 0 0 0 1px var(--hair);
-}
-.ct-form .ask fieldset {
-  padding-bottom: 24px;
-}
-.ct-mail {
-  margin-top: 22px;
-  font-size: var(--t-ui);
-  text-align: center;
-  color: var(--ink-muted);
-}
-.ct-mail a {
-  color: var(--ink);
-  text-decoration: underline 1px;
-  text-underline-offset: 3px;
-}
-:root[data-theme="dark"] .ct-body {
-  background: var(--paper);
-}
-@media (width < 700px) {
-  .ct-lines {
-    align-items: flex-start;
-  }
-  .ct-lines span {
-    margin-right: 0 !important;
-  }
-}
-
 /* -------------------------------------------------- landing, below the opening */
 .home-body {
   position: relative;
@@ -584,6 +509,21 @@ a {
   color: var(--ink);
 }
 
+/* Contact: the words and what to include on the left, the form beside them on the right  */
+.ct {
+  grid-template-rows: auto 1fr;
+  row-gap: clamp(40px, 4vw, 56px);
+  padding-bottom: clamp(200px, 17vw, 240px);
+}
+.ct-form {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.ct .how a {
+  color: var(--ink);
+  text-decoration: underline 1px;
+  text-underline-offset: 3px;
+}
 /* how it works: four points with hairlines between them */
 .how > div {
   padding: 20px 0 26px;
@@ -655,6 +595,10 @@ a {
   .duo {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 48px;
+  }
+  .ct-form {
+    grid-column: 1;
+    grid-row: auto;
   }
   /* the text always comes before its drawing */
   .duo--mid .say {
@@ -1380,7 +1324,7 @@ a {
 }
 
 /* on the way into the footer, the last light section and the form fade as the page darkens */
-main > :last-child:not(.stage):not(.ct-body),
+main > :last-child:not(.stage),
 .tl-contact {
   opacity: calc(1 - var(--dusk, 0) * 1.6);
 }
