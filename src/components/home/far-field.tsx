@@ -4,9 +4,9 @@ import { useEffect, useRef } from "react";
 
 /**
  * Behind the two statements: what goes through a mind, scattered far off in the sage. Short clips of
- * real things (a candle, the sea, a cat, a fish; public domain or CC0, see CREDITS.md), wishes,
- * to-dos and passing words in changing typefaces, rules written as code, a wave rippling in its
- * place, a song playing. They sit at different depths, most of them very far and faint, and come
+ * real things (a candle, the sea, a cat, a hummingbird; public domain or CC0, see CREDITS.md), and here and
+ * there a wish, a to-do or a passing word in changing typefaces, a rule written as code, a wave
+ * rippling in its place, a song playing. They sit at different depths, most of them very far and faint, and come
  * slowly nearer as you scroll; each time one comes round again it is something new. They appear as
  * soon as the opening has faded; they fade wherever the statements' words are, so those stay clear.
  * Two canvases held still behind both statements: pictures, put through the site's fine dither
@@ -46,10 +46,9 @@ const RULES = [
 const ACTIONS = ["Water the plants", "Text mum back", "Find my keys", "Order the usual", "Skip this song", "Take a photo", "Let the cat in", "Book the train"];
 const WISHES = ["feel rested", "slow down", "almost home", "look closer", "say yes", "go outside", "remember this", "stay a while"];
 const WORDS = ["the smell of rain", "where did I park", "that song again", "she said tomorrow", "left at the bridge", "what was her name", "a door closing", "half past six"];
-const NOTES = ["milk, bread, stamps", "call the dentist", "ask about Friday", "window seat!", "don't forget", "happy birthday Sam"];
 // the clips: frames stacked in one tall picture (scratchpad clips.py), looping as a GIF does
 const CLIP = { w: 112, h: 72, frames: 30, fps: 10 };
-const CLIPS = ["candle", "sea", "cat", "latte", "fish", "tram", "bee", "puddle", "window"];
+const CLIPS = ["candle", "sea", "cat", "latte", "fish", "tram", "bee", "puddle", "window", "hummingbird", "fire", "city", "kittens", "coffee", "birds", "monarch", "cardinal"];
 
 type Faces = { sans: string; mono: string; serif: string; hand: string };
 let faces: Faces = { sans: "sans-serif", mono: "monospace", serif: "serif", hand: "cursive" };
@@ -74,7 +73,6 @@ const words = (list: string[], looks: ((f: Faces) => string)[], span: number): D
 };
 const wish = words(WISHES, [(f) => `italic 24px ${f.serif}`, (f) => `italic 24px ${f.serif}`, (f) => `22px ${f.hand}`], 8);
 const word = words(WORDS, [(f) => `19px ${f.serif}`, (f) => `15px ${f.sans}`, (f) => `italic 20px ${f.serif}`, (f) => `13px ${f.mono}`], 7);
-const note = words(NOTES, [(f) => `21px ${f.hand}`, (f) => `16px ${f.sans}`], 9);
 
 /** a rule, typed out as code */
 const rule: Draw = (c, k, w, h, t, n, m) => {
@@ -172,6 +170,7 @@ const clip: Draw = (c, k, w, h, t, n, m) => {
     c.clip();
     c.globalAlpha = Math.min(1, c.globalAlpha * 1.35); // the footage a little stronger than the rest
     const f = Math.floor(t * CLIP.fps + rand(n) * CLIP.frames) % CLIP.frames;
+    if (Math.floor(m / CLIPS.length) % 2) c.transform(-1, 0, 0, 1, w, 0); // a second showing is mirrored
     c.drawImage(pic, 0, f * CLIP.h, CLIP.w, CLIP.h, 0, 0, w, h);
     c.restore();
   }
@@ -180,9 +179,10 @@ const clip: Draw = (c, k, w, h, t, n, m) => {
 
 type Kind = { w: number; h: number; draw: Draw };
 const of = (draw: Draw, w: number, h: number): Kind => ({ draw, w, h });
-const video = of(clip, 196, 126), KWish = of(wish, 130, 30), KWord = of(word, 160, 26), KNote = of(note, 150, 28);
+const video = of(clip, 196, 126), KWish = of(wish, 130, 30), KWord = of(word, 160, 26);
 const KRule = of(rule, 180, 40), KAct = of(action, 156, 32), KWave = of(wave, 170, 44), KSong = of(song, 104, 26), KCap = of(scalp, 92, 96);
-const KINDS: Kind[] = [video, KWish, KWave, KRule, video, KAct, KWord, KSong, video, KNote, KRule, KWish, video, KCap, KWord, KAct, video, KWave, KWish, KSong];
+// mostly clips; a word, a rule, a to-do, one wave and one song among them (the owner wants few of those)
+const KINDS: Kind[] = [video, video, KWish, video, video, video, KWave, video, video, KRule, video, video, video, KCap, video, video, KAct, video, video, KWord, video, video, KSong, video];
 
 // the fine dither: each tone rounded to nothing, a faint dot or a clearer one, all see-through
 const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;

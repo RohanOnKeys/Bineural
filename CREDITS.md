@@ -23,3 +23,11 @@ Sources of the artwork in `public/plates/`, kept here rather than on the site.
   - `tram`: "Tokyo - Kawagoe train passing by platform.webm", franck injapan, CC0
   - `latte`: "Latte art flower - 01.ogv", Anna Frodesiak, CC0
   - `bee`: "Abeille repos.ogv", Wisi eu, CC0
+  - `hummingbird`: "Hummingbird feeding closeup 2000fps.webm", public domain
+  - `cardinal`: "Cardinal in the Snow (30761094854).webm", U.S. Fish and Wildlife Service, public domain
+  - `fire`: "Fire آتش 05.ogv", Mostafameraji, CC0
+  - `coffee`: "Coffee machine.ogv", Kjetil_r, public domain
+  - `kittens`: "A male cat grooms a female kitten 2021-08-25 August 25.webm", Wiki Taro, public domain
+  - `monarch`: "Monarch butterfly 1.webm", Truem, CC0
+  - `city`: "Raindrops against the window in the night city, Las Palmas.webm", slavikfi, CC0
+  - `birds`: "Flock of birds at Rome.ogv", Nick Shilov, public domain
