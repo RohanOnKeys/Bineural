@@ -18,7 +18,7 @@ export default function AboutPage() {
           clip={{ src: "/plates/mri-head-wide.png", narrow: { src: "/plates/mri-head.png", frames: 40, cols: 320, rows: 500 }, frames: 40, cols: 640, rows: 400, fps: 12, gap: false, label: "An MRI sweeping through a human head from the side, skull and brain, dithered" }}
           title="The calibration layer for brain–computer interfaces."
         >
-          <p>One pipeline for every device, and a few minutes of guided calibration for every person.</p>
+          <p className="wide-only">One pipeline for every device, and a few minutes of guided calibration for every person.</p>
         </Stage>
 
         <section className="run-sec">

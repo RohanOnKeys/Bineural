@@ -56,10 +56,14 @@ export default function Home() {
             <div className="tl-hero">
               <h1>Inference from brain, in minutes.</h1>
               <p className="tl-links">
-                <a href="#more">
+                <a className="glass" href="#more">
                   learn more
+                  <i className="glint" aria-hidden />
                 </a>
-                <Link href="/contact">request access</Link>
+                <Link className="glass" href="/contact">
+                  request access
+                  <i className="glint" aria-hidden />
+                </Link>
               </p>
             </div>
             <div className="tl-foot">

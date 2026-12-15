@@ -355,6 +355,12 @@ a {
 .stage-sub > * + * {
   margin-top: 0.8em;
 }
+/* on phones Platform's and About's headings stand alone (the owner asked)  */
+@media (width < 768px) {
+  .stage-sub:has(> .wide-only) {
+    display: none;
+  }
+}
 .mail a {
   background: linear-gradient(var(--green), var(--green)) 0 100% / 100% 1px no-repeat;
 }
@@ -724,16 +730,87 @@ a {
 }
 .tl-links {
   display: flex;
-  gap: 40px;
+  gap: 14px;
   font-size: var(--t-ui);
   line-height: 1.4;
 }
-.tl-links a,
+/* the opening's two buttons: clear pills with a thin white edge; one small glint keeps travelling round
+   the edge, like light caught in glass, and under the pointer the pill turns white */
+.glass {
+  position: relative;
+  padding: 12px 26px 13px;
+  border: 1px solid rgb(255 255 255 / 0.38);
+  border-radius: 999px;
+  white-space: nowrap;
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease;
+}
+/* a ring as thin as the edge, through which the glint shows */
+.glint {
+  position: absolute;
+  inset: -1px;
+  padding: 2px;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+.glint::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 52px;
+  height: 30px;
+  background: radial-gradient(closest-side, #ffffff 0 22%, rgb(255 255 255 / 0.55) 48%, transparent);
+  offset-path: inset(0 round 999px);
+  offset-anchor: 50% 50%;
+  animation: glint 4.2s linear infinite;
+}
+.glass + .glass .glint::before {
+  animation-delay: -1.7s;
+}
+@keyframes glint {
+  to {
+    offset-distance: 100%;
+  }
+}
+.glint {
+  transition: opacity 0.35s ease;
+}
+.glass:is(:hover, :focus-visible) .glint {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .glint {
+    display: none;
+  }
+}
+@media (hover: hover) {
+  .glass:hover {
+    border-color: #ffffff;
+    background: #ffffff;
+    color: #4c6855;
+  }
+}
+.glass:focus-visible {
+  border-color: #ffffff;
+  outline: none;
+  background: #ffffff;
+  color: #4c6855;
+}
 .nav a,
 .tl-small {
   transition: opacity 0.4s ease;
 }
-.tl-links a:hover,
 .tl-small:hover {
   opacity: 0.6;
 }

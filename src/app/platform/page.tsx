@@ -16,7 +16,7 @@ export default function PlatformPage() {
           clip={{ src: "/plates/mri-stage.png", narrow: { src: "/plates/mri-stage-up.png", frames: 50, cols: 320, rows: 500 }, frames: 50, cols: 640, rows: 400, fps: 12, gap: false, label: "A whole human brain seen from above, slice by slice from the crown down, dithered" }}
           title="Universal calibration for brain–computer interfaces."
         >
-          <p>
+          <p className="wide-only">
             Three things, one API. The same calls work whether the signal comes from an earbud, an EEG cap or a
             thousand-electrode grid.
           </p>
