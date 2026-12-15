@@ -12,3 +12,14 @@ Sources of the artwork in `public/plates/`, kept here rather than on the site.
   Wikimedia Commons, CC0.
 - Engravings from Sobotta's atlas (1908), Cajal's drawings, the 1859 phonautograph and Berger's EEG of 1929:
   public domain, Wikimedia Commons.
+- **Tiny clips behind the landing's two statements** (`clips/*.webp`), cut from videos on Wikimedia Commons, all CC0 or
+  public domain:
+  - `candle`: "White candle video.webm", Jahobr, CC0
+  - `sea`: "Sunny waves at Cattle Point (40789227201).webm", BLM Oregon & Washington, public domain
+  - `cat`: "Black Cat walking.webm", Dzkouslavia, CC0
+  - `puddle`: "Black and white cat drinks from a puddle.ogv", Mattes, public domain
+  - `fish`: "Boxfish at Artis.ogv", Uusijani, CC0
+  - `window`: "Scottish plains and forests - train from Edinburgh to Inverness.webm", Rose Abrams, CC0
+  - `tram`: "Tokyo - Kawagoe train passing by platform.webm", franck injapan, CC0
+  - `latte`: "Latte art flower - 01.ogv", Anna Frodesiak, CC0
+  - `bee`: "Abeille repos.ogv", Wisi eu, CC0

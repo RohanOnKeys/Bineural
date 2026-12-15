@@ -30,76 +30,25 @@ export const CAPABILITIES = [
 /** How it works: four parts. */
 export const PARTS = [
   {
-    title: "A backbone shared across brains",
-    text: "One model, pretrained on recordings from many people across EEG, MEG, ECoG and fMRI, has already learned what brains have in common. A new user only adds what is theirs.",
+    title: "Start from many brains",
+    text: "Our model has learned from recordings of many people what their brains have in common. You start from there, not from zero.",
   },
   {
-    title: "Any device in",
-    text: "Every channel becomes a token tagged with where it sits and what kind of sensor it is. Any channel count, any layout, any sampling rate goes through the same pipeline.",
+    title: "Use the device you have",
+    text: "We describe each channel by where it sits and what it records. Earbuds, caps and implants all go through the same model.",
   },
   {
-    title: "Targets aligned to a language model",
-    text: "The decoder maps brain activity onto the internal states of a large language model, region by region. The target space is rich, fixed and shared, so a new user aligns to a map that already exists instead of learning one from scratch.",
+    title: "Read meaning, not just signal",
+    text: "Brain activity is matched to the map of meaning inside a large language model. That map already exists, so a new person only has to be placed on it.",
   },
   {
-    title: "A calibration loop measured in minutes",
-    text: "Only a small per-user adapter is trained, in seconds to minutes. The encoder picks the clips that say the most about each person, and at decode time it scores every candidate, so decoding holds even for words never seen in calibration.",
+    title: "Fit the rest in minutes",
+    text: "Only a small part is trained for each person, in seconds to minutes. We choose the clips that teach it the most about them.",
   },
-];
-
-export const DELIVERABLES = [
-  { title: "Python SDK", text: "Calibrate and decode from your own code, against your own hardware." },
-  { title: "Hosted calibration API", text: "Send a calibration session, get back a decoder tuned to that user." },
-  { title: "Open benchmark", text: "Accuracy against minutes of calibration, per device type, for every release." },
 ];
 
 export const AUDIENCES = [
   { title: "Research labs", text: "Run decoding studies without retraining a model for every participant." },
   { title: "Wearable EEG and earbuds", text: "Ship brain-aware features that work for each customer out of the box." },
   { title: "Implant teams", text: "Shorter setup for every patient and quick recalibration as signals drift." },
-];
-
-/** Example listings. The names illustrate the shape of the SDK. */
-export const EXAMPLES = [
-  {
-    label: "Calibrate",
-    src: `import bineural
-
-client = bineural.Client()
-
-# Any device: describe its channels once
-device = client.device("eeg-cap", channels=layout, rate=512)
-
-# A few minutes of guided listening
-session = device.record(task="listening")
-
-# Train the small adapter for this person
-decoder = client.calibrate(session, user="participant-07")`,
-  },
-  {
-    label: "Decode",
-    src: `import bineural
-
-client = bineural.Client()
-device = client.device("eeg-cap", channels=layout, rate=512)
-decoder = client.decoder("participant-07")
-
-# Brain signal in, meaning out
-for window in device.stream():
-    result = decoder.decode(window)
-
-    print(result.heard)    # what the person heard
-    print(result.speaker)  # who they are attending to`,
-  },
-  {
-    label: "Encode",
-    src: `# Predict how this person's brain responds to a clip
-response = decoder.encode("clip-12.wav")
-
-# Check a decode against what was recorded
-score = decoder.score(result, window)
-
-# Choose the clips that say the most about this person
-clips = decoder.suggest(library, count=5)`,
-  },
 ];

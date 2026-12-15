@@ -46,7 +46,7 @@ const WORKS_WITH = [
 export default function Home() {
   return (
     <div className="root root--tl">
-      <SiteHeader float landing />
+      <SiteHeader float />
       <Transitions />
       <main>
         {/* one sage frame holds the opening and the two statements */}
@@ -59,13 +59,12 @@ export default function Home() {
                 <a href="#more">
                   learn more
                 </a>
-                <a href="#contact">
-                  request access
-                </a>
+                <Link href="/contact">request access</Link>
               </p>
             </div>
             <div className="tl-foot">
               <p className="tl-label">Universal calibration for brain–computer interfaces.</p>
+              <LogoStrip />
             </div>
           </section>
 
@@ -136,8 +135,6 @@ export default function Home() {
             </div>
           </div>
         </section>
-
-        <LogoStrip label="Researchers from" band />
       </main>
     </div>
   );

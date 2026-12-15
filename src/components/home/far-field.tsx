@@ -3,19 +3,21 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Behind the two statements: what goes through a mind, floating far off in the sage. Tiny windows with
- * a little moving scene in them (the sea, birds, a candle, a fish), small wishes and to-dos, a rule
- * written as code, a word being made out, brain signals running by. They sit at different depths,
- * most of them very far and faint, and come slowly nearer as you scroll. They appear as soon as the
- * opening has faded; they fade wherever the statements' words are, so those stay clear. Two canvases
- * held still behind both statements: pictures, put through the site's fine dither (WebGL, blue
- * noise), and their small words, see-through. Paused off screen; a still field for reduced motion.
+ * Behind the two statements: what goes through a mind, scattered far off in the sage. Short clips of
+ * real things (a candle, the sea, a cat, a fish; public domain or CC0, see CREDITS.md), wishes,
+ * to-dos and passing words in changing typefaces, rules written as code, a wave rippling in its
+ * place, a song playing. They sit at different depths, most of them very far and faint, and come
+ * slowly nearer as you scroll; each time one comes round again it is something new. They appear as
+ * soon as the opening has faded; they fade wherever the statements' words are, so those stay clear.
+ * Two canvases held still behind both statements: pictures, put through the site's fine dither
+ * (WebGL, blue noise), and words and lines, see-through. Paused off screen; a still field for
+ * reduced motion.
  */
 
 type Ctx = CanvasRenderingContext2D;
 /** draws in a box w by h, white, at time t; n tells one of a kind from another; pictures go to c
- * (dithered), words to k (not) */
-type Draw = (c: Ctx, k: Ctx, w: number, h: number, t: number, n: number) => void;
+ * (dithered), words and lines to k (not); m counts through its list, so no two alike show at once */
+type Draw = (c: Ctx, k: Ctx, w: number, h: number, t: number, n: number, m: number) => void;
 
 const rand = (n: number) => {
   const v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -33,7 +35,6 @@ const alpha = (c: Ctx, a: number, f: () => void) => {
   c.globalAlpha = was;
 };
 
-// rules a mind might set, written as code
 const RULES = [
   ["if tired:", "  dim the lights"],
   ["if lost in thought:", "  hold my calls"],
@@ -43,14 +44,17 @@ const RULES = [
   ["if song == 'that one':", "  play(again)"],
 ];
 const ACTIONS = ["Water the plants", "Text mum back", "Find my keys", "Order the usual", "Skip this song", "Take a photo", "Let the cat in", "Book the train"];
-const INTENTS = ["feel rested", "want coffee", "slow down", "almost home", "look closer", "say yes", "go outside"];
-const HEARD = ["the river was warm", "good morning", "left at the bridge", "a door closing", "she said tomorrow", "rain on the roof"];
+const WISHES = ["feel rested", "slow down", "almost home", "look closer", "say yes", "go outside", "remember this", "stay a while"];
+const WORDS = ["the smell of rain", "where did I park", "that song again", "she said tomorrow", "left at the bridge", "what was her name", "a door closing", "half past six"];
+const NOTES = ["milk, bread, stamps", "call the dentist", "ask about Friday", "window seat!", "don't forget", "happy birthday Sam"];
+// the clips: frames stacked in one tall picture (scratchpad clips.py), looping as a GIF does
+const CLIP = { w: 112, h: 72, frames: 30, fps: 10 };
+const CLIPS = ["candle", "sea", "cat", "latte", "fish", "tram", "bee", "puddle", "window"];
 
-/** how many letters are out by now: typed, held, then cleared */
-const typed = (t: number, n: number, len: number, speed = 12) => {
-  const span = len / speed + 4.5;
-  return Math.min(len, Math.floor(((t + rand(n) * span) % span) * speed));
-};
+type Faces = { sans: string; mono: string; serif: string; hand: string };
+let faces: Faces = { sans: "sans-serif", mono: "monospace", serif: "serif", hand: "cursive" };
+const clips = new Map<string, HTMLCanvasElement>();
+
 /** white, as strong as v */
 const tone = (v: number) => `rgba(255,255,255,${clamp(v).toFixed(3)})`;
 const fill = (c: Ctx, v: number, f: () => void) => {
@@ -60,94 +64,80 @@ const fill = (c: Ctx, v: number, f: () => void) => {
   c.fillStyle = was;
 };
 
-const rule: Draw = (c, k, w, h, t, n) => {
-  const src = RULES[n % RULES.length];
-  let left = typed(t, n, src.join("").length), y = 22, x = 12;
+/** a loose word: it stays a while, then gives way to another, in another face */
+const words = (list: string[], looks: ((f: Faces) => string)[], span: number): Draw => (c, k, w, h, t, n, m) => {
+  const at = t / span + rand(n), i = Math.floor(at), p = at - i;
+  k.font = looks[Math.floor(rand(n * 3.3 + i) * looks.length)](faces);
+  k.textAlign = "center";
+  alpha(k, smooth(0, 0.1, p) * (1 - smooth(0.9, 1, p)), () => k.fillText(list[(m * 3 + i) % list.length], w / 2, h / 2 + 6));
+  k.textAlign = "left";
+};
+const wish = words(WISHES, [(f) => `italic 24px ${f.serif}`, (f) => `italic 24px ${f.serif}`, (f) => `22px ${f.hand}`], 8);
+const word = words(WORDS, [(f) => `19px ${f.serif}`, (f) => `15px ${f.sans}`, (f) => `italic 20px ${f.serif}`, (f) => `13px ${f.mono}`], 7);
+const note = words(NOTES, [(f) => `21px ${f.hand}`, (f) => `16px ${f.sans}`], 9);
+
+/** a rule, typed out as code */
+const rule: Draw = (c, k, w, h, t, n, m) => {
+  const src = RULES[m % RULES.length], len = src.join("").length, span = len / 12 + 5;
+  let left = Math.min(len, Math.floor(((t + rand(n) * span) % span) * 12)), y = 14, x = 2;
+  k.font = `13px ${faces.mono}`;
   for (const l of src) {
     const s = l.slice(0, left);
-    k.fillText(s, 12, y);
-    x = 12 + k.measureText(s).width;
+    k.fillText(s, 2, y);
+    x = 2 + k.measureText(s).width;
     left -= l.length;
     if (left <= 0) break;
-    y += 18;
+    y += 19;
   }
-  if (t % 1 < 0.55) k.fillRect(x + 2, Math.min(y, 40) - 9, 5, 11);
+  if (t % 1 < 0.55) k.fillRect(x + 2, Math.min(y, 33) - 11, 6, 13);
 };
 
-/** a to-do in a pill, its ring filling until it is done */
-const action: Draw = (c, k, w, h, t, n) => {
+/** a to-do in a pill, filling until it is done */
+const action: Draw = (c, k, w, h, t, n, m) => {
   const p = ((t * 0.16 + rand(n)) % 1) * 1.35;
   c.beginPath();
   c.roundRect(0, 0, w, h, h / 2);
-  fill(c, 0.1, () => c.fill());
-  alpha(c, 0.6, () => c.stroke());
+  fill(c, 0.07, () => c.fill());
+  alpha(c, 0.7, () => c.stroke());
   c.save();
   c.clip();
-  fill(c, 0.17, () => c.fillRect(0, 0, w * clamp(p), h));
+  fill(c, 0.2, () => c.fillRect(0, 0, w * clamp(p), h));
   c.restore();
+  k.font = `15px ${faces.sans}`;
+  k.textAlign = "center";
+  k.fillText(ACTIONS[m % ACTIONS.length], w / 2, h / 2 + 5);
+  k.textAlign = "left";
+};
+
+/** a wave that ripples in its own place: its peaks rise and fall where they stand, its ends at rest */
+const wave: Draw = (c, k, w, h, t, n) => {
+  const part = k.createLinearGradient(0, 0, w, 0);
+  for (const [at, v] of [[0, 0], [0.16, 1], [0.84, 1], [1, 0]]) part.addColorStop(at, tone(v));
+  k.strokeStyle = part;
   k.beginPath();
-  k.arc(15, h / 2, 4.5, 0, 7);
-  alpha(k, 0.7, () => k.stroke());
-  if (p >= 1) {
-    k.beginPath();
-    k.arc(15, h / 2, 2.6, 0, 7);
-    k.fill();
-  }
-  k.fillText(ACTIONS[n % ACTIONS.length], 27, h / 2 + 4);
-};
-
-/** a wish: a quiet word with rings going out from it */
-const intent: Draw = (c, k, w, h, t, n) => {
-  for (let i = 0; i < 3; i++) {
-    const p = (t * 0.22 + i / 3 + rand(n)) % 1;
-    c.beginPath();
-    c.arc(16, h / 2, 2 + p * 14, 0, 7);
-    alpha(c, (1 - p) * 0.9, () => c.stroke());
-  }
-  k.beginPath();
-  k.arc(16, h / 2, 2, 0, 7);
-  k.fill();
-  k.fillText(INTENTS[n % INTENTS.length], 38, h / 2 + 4);
-};
-
-/** a word being made out of the signal: letters settle one after another */
-const heard: Draw = (c, k, w, h, t, n) => {
-  const span = 6, at = t + rand(n) * span;
-  const word = HEARD[Math.floor(at / span + n) % HEARD.length];
-  const out = (at % span) * 9;
-  let s = "";
-  for (let i = 0; i < word.length; i++) {
-    if (word[i] === " " || i < out - 6) s += word[i];
-    else if (i < out) s += "abcdefghijklmnopqrstuvwxyz"[Math.floor(rand(i * 7 + Math.floor(t * 14)) * 26)];
-  }
-  k.fillText(s, 12, 24);
-  for (let i = 0; i < 24; i++) {
-    const l = 2 + 15 * Math.abs(Math.sin(i * 0.9 + t * 3 + n)) * rand(i * 3 + n);
-    c.fillRect(12 + i * 6.4, h - 18 - l / 2, 2.4, l);
-  }
-};
-
-const sound: Draw = (c, k, w, h, t, n) => {
-  const m = 28, dx = (w - 24) / m;
-  for (let i = 0; i < m; i++) {
-    const s = Math.abs(Math.sin(i * 0.7 + t * 2.3 + n) * Math.sin(i * 0.23 - t * 1.1)) * (0.35 + 0.65 * rand(i + n));
-    const l = 3 + s * (h - 20);
-    c.fillRect(12 + i * dx, (h - l) / 2, 2.6, l);
-  }
-};
-
-const eeg: Draw = (c, k, w, h, t, n) => {
-  c.beginPath();
-  for (let r = 0; r < 5; r++) {
-    const y0 = (h * (r + 0.7)) / 5.4;
-    for (let i = 0; i <= 60; i++) {
-      const u = i / 60, s = u * 9 + t * 1.5 + r * 7.3 + n;
-      const burst = Math.max(0, Math.sin(s * 0.45 + r)) ** 3;
-      const v = Math.sin(s * 2.1) * 2.2 + Math.sin(s * 5.3 + r) * 1.6 + Math.sin(s * 11) * 4.6 * burst;
-      c[i ? "lineTo" : "moveTo"](10 + u * (w - 20), y0 + v);
+  for (let i = 0; i <= 120; i++) {
+    const u = i / 120;
+    let v = 0;
+    for (let j = 0; j < 9; j++) {
+      const at = 0.13 + j * 0.093, beat = Math.sin(t * (2.1 + rand(j + n) * 2.6) + rand(j * 3 + n) * 6.3);
+      v += beat * (0.35 + 0.65 * rand(j * 5 + n)) * Math.exp(-(((u - at) / 0.03) ** 2));
     }
+    k[i ? "lineTo" : "moveTo"](u * w, h / 2 - clamp(0.5 + v * 0.36) * h + h / 2);
   }
-  c.stroke();
+  k.stroke();
+  k.strokeStyle = "#ffffff";
+};
+
+/** a song playing: bars beating in their places, the played ones brighter */
+const song: Draw = (c, k, w, h, t, n) => {
+  const m = 24, dx = w / m, played = (t * 0.05 + rand(n)) % 1;
+  for (let i = 0; i < m; i++) {
+    const beat = Math.abs(Math.sin(t * (2.4 + rand(i + n) * 3.2) + rand(i * 7 + n) * 6));
+    const l = 3 + (h - 4) * beat * (0.25 + 0.75 * rand(i * 3 + n)) * (0.45 + 0.55 * Math.sin((i / (m - 1)) * Math.PI));
+    k.beginPath();
+    k.roundRect(i * dx, (h - l) / 2, dx * 0.42, l, 2);
+    alpha(k, i / m < played ? 1 : 0.5, () => k.fill());
+  }
 };
 
 // the standard scalp positions, seen from above
@@ -156,190 +146,43 @@ const SCALP = [
   [0.65, -0.47], [-0.33, 0.42], [0.33, 0.42], [-0.65, 0.47], [0.65, 0.47], [-0.25, -0.77], [0.25, -0.77], [-0.25, 0.77], [0.25, 0.77],
 ];
 const scalp: Draw = (c, k, w, h, t, n) => {
-  const R = h * 0.42, x0 = w / 2, y0 = h / 2 + 2, a = t * 0.6 + n;
-  c.beginPath();
-  c.arc(x0, y0, R, 0, 7);
-  c.moveTo(x0 - 6, y0 - R + 1);
-  c.lineTo(x0, y0 - R - 6);
-  c.lineTo(x0 + 6, y0 - R + 1);
-  c.stroke();
+  const R = h * 0.45, x0 = w / 2, y0 = h / 2 + 3, a = t * 0.6 + n;
+  k.beginPath();
+  k.arc(x0, y0, R, 0, 7);
+  k.moveTo(x0 - 6, y0 - R + 1);
+  k.lineTo(x0, y0 - R - 6);
+  k.lineTo(x0 + 6, y0 - R + 1);
+  alpha(k, 0.6, () => k.stroke());
   SCALP.forEach(([x, y]) => {
     const on = Math.exp(-((x - Math.cos(a) * 0.6) ** 2 + (y - Math.sin(a * 1.3) * 0.6) ** 2) * 4);
-    c.beginPath();
-    c.arc(x0 + x * R, y0 + y * R, 1.8 + on * 4.5, 0, 7);
-    alpha(c, 0.5 + on * 0.5, () => c.fill());
+    k.beginPath();
+    k.arc(x0 + x * R, y0 + y * R, 1.4 + on * 3.6, 0, 7);
+    alpha(k, 0.45 + on * 0.55, () => k.fill());
   });
 };
 
-/* the little scenes: light and shade only, for the dither to draw */
-const sky = (c: Ctx, w: number, h: number, up: number, down: number) => {
-  const g = c.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, tone(up));
-  g.addColorStop(1, tone(down));
-  const was = c.fillStyle;
-  c.fillStyle = g;
-  c.fillRect(0, 0, w, h);
-  c.fillStyle = was;
-};
-const ball = (c: Ctx, x: number, y: number, r: number, v: number) => {
-  const g = c.createRadialGradient(x, y, 0, x, y, r);
-  g.addColorStop(0, tone(v));
-  g.addColorStop(1, tone(0));
-  const was = c.fillStyle;
-  c.fillStyle = g;
-  c.fillRect(x - r, y - r, r * 2, r * 2);
-  c.fillStyle = was;
-};
-/** takes light away: for things darker than what is behind them */
-const cut = (c: Ctx, v: number, f: () => void) => {
-  c.globalCompositeOperation = "destination-out";
-  const a = c.globalAlpha;
-  c.globalAlpha = v;
-  f();
-  c.globalAlpha = a;
-  c.globalCompositeOperation = "source-over";
-};
-
-const sea: Draw = (c, k, w, h, t, n) => {
-  const line = h * 0.56, sx = w * 0.62;
-  sky(c, w, line, 0.08, 0.42);
-  ball(c, sx, line, h * 0.55, 0.5);
+/** one of the clips, in a rounded frame */
+const clip: Draw = (c, k, w, h, t, n, m) => {
+  const pic = clips.get(CLIPS[m % CLIPS.length]);
   c.beginPath();
-  c.arc(sx, line, h * 0.2, Math.PI, 0);
-  c.fill();
-  for (let r = 0; r < 9; r++) {
-    const y = line + 3 + r * r * 0.5 + r * 2.2;
-    for (let i = 0; i < 12; i++) {
-      const x = ((rand(i * 7 + r * 13 + n) * w * 1.3 + t * (3 + r * 1.3) * (r % 2 ? 1 : -1)) % (w * 1.3) + w * 1.3) % (w * 1.3) - w * 0.15;
-      const shine = Math.exp(-(((x - sx) / (12 + r * 5)) ** 2));
-      fill(c, 0.22 + shine * 0.78, () => c.fillRect(x, y, 6 + r * 2.4, 1.1 + r * 0.16));
-    }
+  c.roundRect(0, 0, w, h, 9);
+  fill(c, 0.12, () => c.fill());
+  if (pic) {
+    c.save();
+    c.clip();
+    c.globalAlpha = Math.min(1, c.globalAlpha * 1.35); // the footage a little stronger than the rest
+    const f = Math.floor(t * CLIP.fps + rand(n) * CLIP.frames) % CLIP.frames;
+    c.drawImage(pic, 0, f * CLIP.h, CLIP.w, CLIP.h, 0, 0, w, h);
+    c.restore();
   }
+  alpha(c, 0.6, () => c.stroke());
 };
 
-const birds: Draw = (c, k, w, h, t, n) => {
-  sky(c, w, h, 0.36, 0.05);
-  for (let l = 0; l < 2; l++) {
-    c.beginPath();
-    c.moveTo(0, h);
-    for (let x = 0; x <= w; x += 6) c.lineTo(x, h * (0.78 + l * 0.1) - Math.sin(x * 0.035 + l * 2 + n + t * 0.05) * 8 - Math.sin(x * 0.09 + l) * 3);
-    c.lineTo(w, h);
-    fill(c, 0.35 + l * 0.35, () => c.fill());
-  }
-  c.beginPath();
-  for (let i = 0; i < 7; i++) {
-    const row = Math.ceil(i / 2) * (i % 2 ? 1 : -1);
-    const x = ((t * 9 + n * 20) % (w + 80)) - 30 - Math.abs(row) * 11, y = h * 0.36 + row * 6 + Math.sin(t * 0.8) * 4;
-    const f = Math.sin(t * 7 + i) * 3.2;
-    c.moveTo(x - 6, y - f);
-    c.quadraticCurveTo(x - 2.5, y - 2, x, y);
-    c.quadraticCurveTo(x + 2.5, y - 2, x + 6, y - f);
-  }
-  c.stroke();
-};
-
-const candle: Draw = (c, k, w, h, t, n) => {
-  const x = w / 2, y = h * 0.56, f = Math.sin(t * 5 + n) * 0.5 + Math.sin(t * 11.3) * 0.3;
-  ball(c, x, y - 12, h * (0.72 + f * 0.04), 0.55);
-  fill(c, 0.55, () => c.fillRect(x - 8, y + 6, 16, h));
-  c.beginPath();
-  c.moveTo(x + f * 4, y - 30 - f * 2);
-  c.bezierCurveTo(x + 10, y - 12, x + 8, y + 3, x, y + 3);
-  c.bezierCurveTo(x - 8, y + 3, x - 10, y - 12, x + f * 4, y - 30 - f * 2);
-  c.fill();
-};
-
-const fish: Draw = (c, k, w, h, t, n) => {
-  sky(c, w, h, 0.34, 0.06);
-  const p = t * 0.35 + n, x = w / 2 + Math.cos(p) * w * 0.28, y = h * 0.5 + Math.sin(p * 2) * h * 0.14, d = -Math.sin(p) >= 0 ? 1 : -1;
-  const tail = Math.sin(t * 6) * 4;
-  c.save();
-  c.translate(x, y);
-  c.scale(d, 1);
-  c.beginPath();
-  c.ellipse(0, 0, 17, 9, 0, 0, 7);
-  c.moveTo(-14, 0);
-  c.quadraticCurveTo(-24, -4, -31, -11 + tail);
-  c.quadraticCurveTo(-25, 0, -31, 11 + tail);
-  c.quadraticCurveTo(-24, 4, -14, 0);
-  c.moveTo(4, -8);
-  c.quadraticCurveTo(-4, -18, -11, -15);
-  c.lineTo(-7, -6);
-  c.fill();
-  cut(c, 1, () => {
-    c.beginPath();
-    c.arc(10, -2, 1.7, 0, 7);
-    c.fill();
-  });
-  c.restore();
-  for (let i = 0; i < 5; i++) {
-    const b = (t * 0.25 + i / 5) % 1;
-    c.beginPath();
-    c.arc(w * (0.2 + rand(i + n) * 0.6) + Math.sin(t * 2 + i) * 2, h * (1 - b), 1 + rand(i) * 1.6, 0, 7);
-    alpha(c, 1 - b, () => c.stroke());
-  }
-};
-
-const cup: Draw = (c, k, w, h, t, n) => {
-  sky(c, w, h, 0.05, 0.3);
-  const x = w / 2 - 4, y = h * 0.6;
-  c.beginPath();
-  for (let i = 0; i < 3; i++)
-    for (let s = 0; s <= 12; s++) {
-      const u = s / 12;
-      c[s ? "lineTo" : "moveTo"](x - 11 + i * 11 + Math.sin(u * 5 - t * 1.8 + i * 1.7 + n) * 4 * u, y - 5 - u * h * 0.42);
-    }
-  alpha(c, 0.75, () => c.stroke());
-  c.beginPath();
-  c.moveTo(x - 21, y);
-  c.lineTo(x + 21, y);
-  c.quadraticCurveTo(x + 19, y + 27, x + 8, y + 28);
-  c.lineTo(x - 8, y + 28);
-  c.quadraticCurveTo(x - 19, y + 27, x - 21, y);
-  c.fill();
-  c.beginPath();
-  c.arc(x + 23, y + 10, 6.5, -1.6, 1.9);
-  c.stroke();
-};
-
-const rain: Draw = (c, k, w, h, t, n) => {
-  sky(c, w, h, 0.3, 0.12);
-  ball(c, w * 0.28, h * 0.3, h * 0.5, 0.4);
-  c.beginPath();
-  for (let i = 0; i < 34; i++) {
-    const v = 46 + rand(i) * 40, y = ((rand(i * 3 + n) * h + t * v) % (h + 16)) - 10, x = rand(i * 11 + n) * (w + 12) - y * 0.12;
-    c.moveTo(x, y);
-    c.lineTo(x - 1.2, y + 8);
-  }
-  c.stroke();
-};
-
-type Kind = { w: number; h: number; name?: string; draw: Draw };
-const win = (draw: Draw, name: string, w: number, h: number): Kind => ({ draw, name, w, h });
-const act: Kind = { draw: action, w: 150, h: 28 }, wish: Kind = { draw: intent, w: 124, h: 34 };
-const KINDS: Kind[] = [
-  win(sea, "video", 170, 104),
-  act,
-  win(rule, "code", 172, 52),
-  wish,
-  win(heard, "text", 178, 64),
-  win(fish, "video", 160, 100),
-  act,
-  win(eeg, "signal", 170, 92),
-  wish,
-  win(rule, "code", 172, 52),
-  win(candle, "image", 96, 112),
-  act,
-  win(sound, "sound", 160, 46),
-  win(birds, "video", 176, 100),
-  wish,
-  win(scalp, "cap", 112, 106),
-  win(rule, "code", 172, 52),
-  act,
-  win(cup, "image", 108, 104),
-  win(rain, "video", 160, 96),
-];
-const BAR = 18; // the little title strip
+type Kind = { w: number; h: number; draw: Draw };
+const of = (draw: Draw, w: number, h: number): Kind => ({ draw, w, h });
+const video = of(clip, 196, 126), KWish = of(wish, 130, 30), KWord = of(word, 160, 26), KNote = of(note, 150, 28);
+const KRule = of(rule, 180, 40), KAct = of(action, 156, 32), KWave = of(wave, 170, 44), KSong = of(song, 104, 26), KCap = of(scalp, 92, 96);
+const KINDS: Kind[] = [video, KWish, KWave, KRule, video, KAct, KWord, KSong, video, KNote, KRule, KWish, video, KCap, KWord, KAct, video, KWave, KWish, KSong];
 
 // the fine dither: each tone rounded to nothing, a faint dot or a clearer one, all see-through
 const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
@@ -354,9 +197,9 @@ void main(){
   gl_FragColor = vec4(a);
 }`;
 
-const FAR = 0.2, NEAR = 0.92; // sizes at the far and near ends
+const FAR = 0.2, NEAR = 0.84; // sizes at the far and near ends
 
-type Item = { kind: Kind; x: number; y: number; d: number; n: number };
+type Item = { kind: Kind; x: number; y: number; d: number; n: number; m: number };
 
 export function FarField({ children }: { children: React.ReactNode }) {
   const wrap = useRef<HTMLDivElement>(null);
@@ -364,10 +207,10 @@ export function FarField({ children }: { children: React.ReactNode }) {
   const wordsRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const el = wrap.current, canvas = ref.current, words = wordsRef.current, k = words?.getContext("2d");
+    const el = wrap.current, canvas = ref.current, front = wordsRef.current, k = front?.getContext("2d");
     const source = document.createElement("canvas"), c = source.getContext("2d");
     const gl = canvas?.getContext("webgl", { antialias: false, premultipliedAlpha: true });
-    if (!el || !canvas || !words || !k || !c || !gl) return; // the plain sage
+    if (!el || !canvas || !front || !k || !c || !gl) return; // the plain sage
 
     const prog = gl.createProgram()!;
     for (const [type, src] of [
@@ -425,14 +268,50 @@ export function FarField({ children }: { children: React.ReactNode }) {
     const opening = document.querySelector<HTMLElement>(".tl-open");
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const texts = [...el.querySelectorAll<HTMLElement>(".reveal p > span")];
-    const mono = getComputedStyle(document.body).getPropertyValue("--font-plex-mono").trim() || "Consolas";
+    const face = (v: string, or: string) => `${getComputedStyle(document.body).getPropertyValue(v).trim() || or}, ${or}`;
+    faces = {
+      sans: face("--font-didact", "sans-serif"),
+      mono: face("--font-plex-mono", "monospace"),
+      serif: face("--font-thought", "serif"),
+      hand: face("--font-hand", "cursive"),
+    };
+    // the typefaces and the clips are fetched as the section comes near, not with the page
+    let fetched = false;
+    const fetchAll = () => {
+      if (fetched) return;
+      fetched = true;
+      for (const f of [`italic 24px ${faces.serif}`, `19px ${faces.serif}`, `22px ${faces.hand}`, `13px ${faces.mono}`, `15px ${faces.sans}`]) document.fonts.load(f).catch(() => {});
+      for (const name of CLIPS) {
+        if (clips.has(name)) continue;
+        const img = new Image();
+        img.onload = () => {
+          // light becomes strength, so dark parts let the sage through
+          const pic = document.createElement("canvas");
+          pic.width = img.width;
+          pic.height = img.height;
+          const x = pic.getContext("2d", { willReadFrequently: true });
+          if (!x) return;
+          x.drawImage(img, 0, 0);
+          const d = x.getImageData(0, 0, pic.width, pic.height);
+          for (let i = 0; i < d.data.length; i += 4) {
+            const v = d.data[i] / 235;
+            d.data[i + 3] = 255 * Math.min(1, v * v * (3 - 2 * v) * 1.1);
+            d.data[i] = d.data[i + 1] = d.data[i + 2] = 255;
+          }
+          x.putImageData(d, 0, 0);
+          clips.set(name, pic);
+          if (still) draw(performance.now());
+        };
+        img.src = `/plates/clips/${name}.webp`;
+      }
+    };
     let W = 0, H = 0, dpr = 1, raf = 0, visible = false, last = 0, depth = 0, items: Item[] = [];
 
     const size = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = canvas.clientWidth, h = canvas.clientHeight;
-      source.width = words.width = canvas.width = Math.round(w * dpr);
-      source.height = words.height = canvas.height = Math.round(h * dpr);
+      source.width = front.width = canvas.width = Math.round(w * dpr);
+      source.height = front.height = canvas.height = Math.round(h * dpr);
       if (Math.abs(w - W) < 2 && items.length) {
         H = h;
         return;
@@ -443,18 +322,20 @@ export function FarField({ children }: { children: React.ReactNode }) {
       const count = W < 768 ? 16 : Math.round(Math.min(40, Math.max(24, (W * H) / 40000)));
       items = [];
       for (let i = 0; i < count; i++) {
+        const kind = KINDS[(i * 7) % KINDS.length]; // mixed, so like does not sit by like
         let best = [0, 0], room = -1;
         for (let k = 0; k < 24; k++) {
           const x = rand(i * 31 + k * 7.7) * 1.12 - 0.56, y = rand(i * 17 + k * 3.3 + 50) * 1.06 - 0.53;
           let near = 9;
-          for (const o of items) near = Math.min(near, Math.hypot((x - o.x) * W, (y - o.y) * H * 1.25) / W);
+          for (const o of items) near = Math.min(near, (Math.hypot((x - o.x) * W, (y - o.y) * H * 1.25) / W) * (o.kind === kind ? 0.5 : 1));
           if (near > room) {
             room = near;
             best = [x, y];
           }
         }
         items.push({
-          kind: KINDS[i % KINDS.length],
+          kind,
+          m: items.filter((o) => o.kind === kind).length,
           x: best[0],
           y: best[1],
           d: (i * 0.618034) % 1, // depths spread evenly
@@ -473,14 +354,17 @@ export function FarField({ children }: { children: React.ReactNode }) {
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.clearRect(0, 0, canvas.width, canvas.height);
       k.setTransform(1, 0, 0, 1, 0, 0);
-      k.clearRect(0, 0, words.width, words.height);
+      k.clearRect(0, 0, front.width, front.height);
       // how far the opening has faded (as --out in transitions.tsx): they come as it goes
       const since = opening ? window.scrollY / (opening.offsetHeight * 0.85) - 0.86 : 1;
       c.fillStyle = c.strokeStyle = k.fillStyle = k.strokeStyle = "#ffffff";
       c.lineJoin = "round";
-      for (const o of items.map((i) => ({ ...i, z: (i.d + depth + (still ? 0 : t * 0.0045)) % 1 })).sort((p, q) => p.z - q.z)) {
+      for (const o of items.map((i) => {
+        const far = i.d + depth + (still ? 0 : t * 0.0045), turn = Math.floor(far);
+        return { ...i, z: far - turn, n: i.n + turn * 37, m: i.m + turn * items.filter((o) => o.kind === i.kind).length }; // come round again, it is something new
+      }).sort((p, q) => p.z - q.z)) {
         const s = FAR * (NEAR / FAR) ** o.z; // even steps of scroll, even steps of distance
-        const bar = o.kind.name ? BAR : 0, w = o.kind.w, h = o.kind.h + bar;
+        const { w, h } = o.kind;
         const spread = 0.8 + 0.32 * o.z;
         const x = W / 2 + o.x * W * spread + Math.sin(t * 0.17 + o.n) * 5 * s;
         const y = H / 2 + o.y * H * spread + Math.cos(t * 0.21 + o.n * 2) * 5 * s;
@@ -498,34 +382,12 @@ export function FarField({ children }: { children: React.ReactNode }) {
         if (a < 0.01) continue;
         for (const q of [c, k]) {
           q.setTransform(dpr * s, 0, 0, dpr * s, dpr * l, dpr * u);
-          q.font = `11px ${mono}, monospace`;
-          q.lineWidth = Math.max(1.2, 0.8 / s);
+          q.lineWidth = Math.max(1.5, 0.85 / s);
+          q.lineCap = "round";
         }
         c.globalAlpha = a;
-        k.globalAlpha = a * 0.92; // the words, see-through too
-        if (bar) {
-          c.beginPath();
-          c.roundRect(0, 0, w, h, 7);
-          // the pane: light pooling toward one corner
-          const pane = c.createLinearGradient(w * 0.1, 0, w, h);
-          pane.addColorStop(0, tone(0.05));
-          pane.addColorStop(1, tone(o.kind.draw === rule || o.kind.draw === heard ? 0.12 : 0.26)); // clearer under words
-          c.fillStyle = pane;
-          c.fill();
-          c.fillStyle = "#ffffff";
-          alpha(c, 0.7, () => c.stroke());
-          k.font = `9px ${mono}, monospace`;
-          alpha(k, 0.8, () => k.fillText(o.kind.name!, 10, 12.5));
-          k.font = `11px ${mono}, monospace`;
-          c.save();
-          c.beginPath();
-          c.roundRect(0, BAR, w, o.kind.h, [0, 0, 7, 7]);
-          c.clip();
-          c.translate(0, BAR);
-          k.translate(0, BAR);
-        }
-        o.kind.draw(c, k, w, o.kind.h, t, o.n);
-        if (bar) c.restore();
+        k.globalAlpha = a * 0.9; // the words, see-through too
+        o.kind.draw(c, k, w, h, t, o.n, o.m);
       }
       c.globalAlpha = 1;
       dither();
@@ -549,6 +411,8 @@ export function FarField({ children }: { children: React.ReactNode }) {
       if (visible && !raf) raf = requestAnimationFrame(loop);
     });
     io.observe(el);
+    const near = new IntersectionObserver(([e]) => e.isIntersecting && fetchAll(), { rootMargin: "60% 0px" });
+    near.observe(el);
     return () => {
       gone = true;
       cancelAnimationFrame(raf);
@@ -559,6 +423,7 @@ export function FarField({ children }: { children: React.ReactNode }) {
       visible = false;
       ro.disconnect();
       io.disconnect();
+      near.disconnect();
     };
   }, []);
 

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Didact_Gothic, IBM_Plex_Mono } from "next/font/google";
+import { Caveat, Didact_Gothic, IBM_Plex_Mono, Instrument_Serif } from "next/font/google";
 import { SiteFooter } from "@/components/site-chrome";
 import { THEME_SCRIPT } from "@/components/theme-toggle";
 import "./globals.css";
@@ -17,6 +17,22 @@ const mono = IBM_Plex_Mono({
   weight: ["400", "500"],
 });
 
+// Only for the thoughts drifting behind the landing's statements (far-field.tsx), fetched when needed.
+const italic = Instrument_Serif({
+  variable: "--font-thought",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  preload: false,
+});
+
+const hand = Caveat({
+  variable: "--font-hand",
+  subsets: ["latin"],
+  weight: "500",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   title: "Bineural",
   description: "Universal fast calibration for brain–computer interfaces: any device, any user, a working decoder in minutes.",
@@ -31,7 +47,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${serif.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${serif.variable} ${mono.variable} ${italic.variable} ${hand.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

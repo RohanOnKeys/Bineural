@@ -13,26 +13,19 @@ const NAV = [
 
 type Section = "platform" | "about" | "contact";
 
-function Nav({ current, landing }: { current?: Section; landing?: boolean }) {
+function Nav({ current }: { current?: Section }) {
   return (
     <nav className="nav" aria-label="Site">
-      {NAV.map((n) =>
-        // on the landing, contact is the form further down the page
-        landing && n.href === "/contact" ? (
-          <a key={n.href} href="#contact">
-            {n.label}
-          </a>
-        ) : (
-          <Link key={n.href} href={n.href} aria-current={current && n.href === `/${current}` ? "page" : undefined}>
-            {n.label}
-          </Link>
-        ),
-      )}
+      {NAV.map((n) => (
+        <Link key={n.href} href={n.href} aria-current={current && n.href === `/${current}` ? "page" : undefined}>
+          {n.label}
+        </Link>
+      ))}
     </nav>
   );
 }
 
-export function SiteHeader({ current, float, landing }: { current?: Section; float?: boolean; landing?: boolean }) {
+export function SiteHeader({ current, float }: { current?: Section; float?: boolean }) {
   return (
     <header className={float ? "bar bar--float" : "bar"}>
       {float && <BarTone />}
@@ -41,7 +34,7 @@ export function SiteHeader({ current, float, landing }: { current?: Section; flo
         <span>Bineural</span>
       </Link>
       <div className="bar-end">
-        <Nav current={current} landing={landing} />
+        <Nav current={current} />
       </div>
     </header>
   );

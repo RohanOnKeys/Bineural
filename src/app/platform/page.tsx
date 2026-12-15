@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Closing, CodeSection } from "@/components/home/sections";
+import { Closing, HowSection } from "@/components/home/sections";
 import { SiteHeader } from "@/components/site-chrome";
 import { Stage } from "@/components/stage";
-import { CAPABILITIES, DELIVERABLES } from "@/content/company";
+import { CAPABILITIES } from "@/content/company";
 
 export const metadata: Metadata = { title: "Platform · Bineural" };
 
@@ -37,19 +37,8 @@ export default function PlatformPage() {
           ))}
         </section>
 
-        <section className="run-sec">
-          <dl className="facts">
-            {DELIVERABLES.map((f) => (
-              <div key={f.title}>
-                <dt className="caps">{f.title}</dt>
-                <dd>{f.text}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
         <div className="home-body">
-          <CodeSection />
+          <HowSection />
         </div>
         <Closing />
       </main>

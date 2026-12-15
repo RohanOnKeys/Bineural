@@ -293,9 +293,10 @@ void main(){
   float around = 0.15 * spill + 0.1 * halo + 0.4 * clamp(F.g * 1.2, 0.0, 1.0);
   glow = mix(around, clamp(glow, 0.14, 1.0), inside);
   // a clearing behind the headline, so it reads
-  vec2 h = (px - uSize * vec2(0.5, 0.485)) / vec2(clamp(uSize.x * 0.24, 165.0, 250.0), 78.0);
+  vec2 h = (px - uSize * vec2(0.5, 0.485)) / (uSize.x < 768.0 ? vec2(205.0, 98.0) : vec2(clamp(uSize.x * 0.24, 165.0, 250.0), 78.0));
   glow *= 1.0 - 0.97 * exp(-pow(dot(h, h), 1.6));
-  glow *= 0.12 + 0.88 * smoothstep(58.0, 120.0, px.y);   // and under the header, white on white
+  glow *= 0.03 + 0.97 * smoothstep(58.0, 120.0, px.y);   // and under the header, white on white
+  glow *= 1.0 - 0.97 * smoothstep(uSize.y - 112.0, uSize.y - 66.0, px.y);   // and behind the line along the foot
 
   // the fine dither of the brain scans, turned round: the light rounded to sage, light green or
   // white against blue noise, so the grain is even and stays still while the liquid moves

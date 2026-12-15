@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/home/contact-form";
 import { SiteHeader } from "@/components/site-chrome";
+import { Stage } from "@/components/stage";
 import { CONTACT_EMAIL } from "@/content/company";
 
 export const metadata: Metadata = { title: "Contact · Bineural" };
 
 /**
- * A huge dithered picture with the words cut by its bottom edge, then a white block
+ * The same heading as the other pages over a dithered picture, then a white block
  * with the headline, a few mono lines, a word on what to send, and the form. The
  * footer comes after a long scroll.
  */
@@ -15,9 +16,7 @@ export default function ContactPage() {
     <div className="root">
       <SiteHeader float current="contact" />
       <main>
-        <section className="ct-hero" data-tone="dark">
-          <h1 className="ct-word">Contact us</h1>
-        </section>
+        <Stage plate="contact-hero" title="Contact us." />
 
         <section className="ct-body" data-tone="light" data-solid>
           <h2>Write to us.</h2>

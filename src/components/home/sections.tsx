@@ -1,24 +1,27 @@
 import Link from "next/link";
-import { Listings } from "@/components/home/choose";
-import { DELIVERABLES } from "@/content/company";
+import { PARTS } from "@/content/company";
 
 /* Laid out in two halves, straight on the page. Nothing sits in a box. */
 
-export function CodeSection() {
+/** How it works, in four plain points beside a line that sums them up. */
+export function HowSection() {
   return (
-    <section id="code" className="sec duo">
+    <section className="sec duo">
       <div className="say">
         <h2>
-          A few lines <br />
-          of Python.
+          Mostly shared. <br />
+          A little yours.
         </h2>
-        {DELIVERABLES.map((d) => (
-          <p key={d.title}>
-            <strong>{d.title}.</strong> {d.text}
-          </p>
-        ))}
+        <p>That is why a new person is ready in minutes: most of the work is done before they sit down.</p>
       </div>
-      <Listings />
+      <dl className="how">
+        {PARTS.map((p) => (
+          <div key={p.title}>
+            <dt>{p.title}</dt>
+            <dd>{p.text}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }
