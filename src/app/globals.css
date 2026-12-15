@@ -989,6 +989,28 @@ a {
   }
 }
 
+/* tiny, translucent windows far off behind the two statements (far-field.tsx), held still while they pass  */
+.far {
+  position: relative;
+}
+.far-field {
+  position: sticky;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100svh;
+  margin-bottom: -100svh;
+  pointer-events: none;
+}
+.far-field canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.far > .reveal {
+  position: relative;
+}
 /* the statements: each holds the screen while you scroll past, lighting up word by word */
 .reveal {
   height: 170svh;

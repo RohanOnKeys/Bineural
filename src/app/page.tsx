@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- drawings set in characters, already sized for their place */
 import Link from "next/link";
 import { ContactForm } from "@/components/home/contact-form";
+import { FarField } from "@/components/home/far-field";
 import { Morph } from "@/components/home/morph";
 import { Reveal } from "@/components/home/reveal";
 import { Transitions } from "@/components/home/transitions";
@@ -68,23 +69,25 @@ export default function Home() {
             </div>
           </section>
 
-          <Reveal
-            id="more"
-            align="center"
-            parts={["Every brain is different, so every decoder has had to start from scratch."]}
-          />
-          <Reveal
-            align="left"
-            parts={[
-              "Bineural builds decoders that already understand brains in general, so they only learn what is different about you, from ",
-              { text: "a few minutes of guided listening", href: "/platform" },
-              ", on ",
-              { text: "earbuds, EEG caps, MEG or ECoG", href: "/platform" },
-              ", through ",
-              { text: "one API", href: "/platform" },
-              ".",
-            ]}
-          />
+          <FarField>
+            <Reveal
+              id="more"
+              align="center"
+              parts={["Every brain is different, so every decoder has had to start from scratch."]}
+            />
+            <Reveal
+              align="left"
+              parts={[
+                "Bineural builds decoders that already understand brains in general, so they only learn what is different about you, from ",
+                { text: "a few minutes of guided listening", href: "/platform" },
+                ", on ",
+                { text: "earbuds, EEG caps, MEG or ECoG", href: "/platform" },
+                ", through ",
+                { text: "one API", href: "/platform" },
+                ".",
+              ]}
+            />
+          </FarField>
         </div>
 
         <section className="cards" data-tone="light">

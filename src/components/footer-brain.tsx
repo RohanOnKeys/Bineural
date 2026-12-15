@@ -38,7 +38,7 @@ export function FooterBrain() {
     type Burst = { cx: number; cy: number; r: number; t0: number };
     let bursts: Burst[] = [];
     let lit = new Set<number>();
-    const FIRE = [0xe4, 0xf2, 0xe6];
+    const FIRE = [0xff, 0xff, 0xff];
     let scale = 1, dpr = 1, raf = 0, visible = true, last = 0, dead = false;
     const font = () => {
       const plex = getComputedStyle(document.body).getPropertyValue("--font-plex-mono").trim();
@@ -72,11 +72,11 @@ export function FooterBrain() {
     };
 
     // a burst: rises in a quarter second, holds, fades over a second
-    const env = (dt: number) => (dt < 250 ? dt / 250 : dt < 400 ? 1 : Math.max(0, 1 - (dt - 400) / 1100));
+    const env = (dt: number) => (dt < 220 ? dt / 220 : dt < 650 ? 1 : Math.max(0, 1 - (dt - 650) / 1250) ** 1.3);
     const fire = (now: number) => {
       if (!grid) return;
-      bursts = bursts.filter((b) => now - b.t0 < 1500);
-      if (bursts.length < 6 && Math.random() < 0.3 && cells.length) {
+      bursts = bursts.filter((b) => now - b.t0 < 1900);
+      if (bursts.length < 11 && Math.random() < 0.5 && cells.length) {
         const prev = bursts[bursts.length - 1];
         let cx: number, cy: number;
         if (prev && Math.random() < 0.6) {
@@ -87,7 +87,7 @@ export function FooterBrain() {
           cx = c.x;
           cy = c.y;
         }
-        bursts.push({ cx, cy, r: 9 + Math.random() * 12, t0: now });
+        bursts.push({ cx, cy, r: 10 + Math.random() * 15, t0: now });
       }
       const next = new Set<number>();
       for (const b of bursts) {
@@ -98,7 +98,7 @@ export function FooterBrain() {
             const i = at[y * grid.cols + x];
             if (i < 0) continue;
             const dx = (x - b.cx) / b.r, dy = (y - b.cy) / ry;
-            const a = e * Math.exp(-(dx * dx + dy * dy));
+            const a = Math.min(1, e * 1.5 * Math.exp(-(dx * dx + dy * dy)));
             if (a < 0.02) continue;
             if (!next.has(i)) {
               next.add(i);
