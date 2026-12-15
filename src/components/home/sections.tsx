@@ -9,10 +9,10 @@ export function HowSection() {
     <section className="sec duo">
       <div className="say">
         <h2>
-          Mostly shared. <br />
-          A little yours.
+          Where the nerve ends, <br />
+          the machine begins.
         </h2>
-        <p>That is why a new person is ready in minutes: most of the work is done before they sit down.</p>
+        <p>A new person is connected in minutes, because most of the work is done before they sit down.</p>
       </div>
       <dl className="how">
         {PARTS.map((p) => (
