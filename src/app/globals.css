@@ -456,7 +456,7 @@ a {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  background: #6f8f79;
+  background: #f4f7f2;
 }
 @media (width < 700px) {
   .banner {
@@ -1043,7 +1043,7 @@ a {
   margin-bottom: 10px;
   border-radius: 3.7px;
   overflow: hidden;
-  background: #6f8f79; /* the cards: white and light-green dots on the sage, as the opening */
+  background: #f4f7f2; /* the cards: sage dots on a pale ground */
 }
 .card-thumb img {
   display: block;
