@@ -7,6 +7,8 @@ const EVERYWHERE = [
   "blue-noise.png",
   "platform.webp",
   "about.webp",
+  "sambhab.webp",
+  "rohan.webp",
   "banner-calibrate.webp",
   "banner-decode.webp",
   "banner-encode.webp",

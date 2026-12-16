@@ -52,3 +52,11 @@ export const AUDIENCES = [
   { title: "Wearable EEG and earbuds", text: "Ship brain-aware features that work for each customer out of the box." },
   { title: "Implant teams", text: "Shorter setup for every patient and quick recalibration as signals drift." },
 ];
+
+// About's founders: the first name is set very large; the line and the bios show once they are written.
+// Photos are square cut-outs in grey (scratchpad founders.py), drawn as scan lines by scan-portrait.tsx.
+export const TEAM_LINE = "";
+export const FOUNDERS: { first: string; name: string; role: string; bio?: string; photo: string }[] = [
+  { first: "Sambhab", name: "Sambhab Mishra", role: "Co-founder, CEO", bio: "", photo: "/plates/sambhab.webp" },
+  { first: "Rohan", name: "Rohan Pattanayak", role: "Co-founder, CTO", bio: "", photo: "/plates/rohan.webp" },
+];

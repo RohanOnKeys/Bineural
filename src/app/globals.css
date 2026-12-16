@@ -410,6 +410,89 @@ a {
   line-height: 1.4;
 }
 
+/* -------------------------------------------------------------- about: the founders  */
+/* one big sage panel, white type, like the landing's opening, in both themes  */
+.team {
+  --ink: #ffffff;
+  margin: 0 5px 5px;
+  padding: clamp(56px, 7vw, 104px) max(var(--pad), calc((100% - var(--in)) / 2));
+  border-radius: var(--frame-r);
+  background: #6f8f79;
+  color: #ffffff;
+}
+.team-head h2 {
+  padding-top: 16px;
+  border-top: 1px solid rgb(255 255 255 / 0.35);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+.team-head p {
+  margin-top: 22px;
+  max-width: 32em;
+  font-size: 17px;
+  line-height: 1.6;
+}
+.founder {
+  margin-top: clamp(48px, 5vw, 76px);
+}
+.founder h3 {
+  font-size: clamp(30px, 3.6vw, 46px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+}
+.founder-row {
+  display: grid;
+  gap: 24px;
+  margin-top: clamp(20px, 2.4vw, 32px);
+}
+.founder-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+}
+.founder-name {
+  font-size: 24px;
+  line-height: 1.25;
+}
+.founder-role {
+  margin-top: 4px;
+  font-size: 16px;
+  font-style: italic;
+  line-height: 1.4;
+}
+.founder-bio {
+  margin-top: 16px;
+  max-width: 24em;
+  font-size: 17px;
+  line-height: 1.6;
+}
+@media (width >= 768px) {
+  .founder-row {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 28px;
+    align-items: end;
+  }
+  .founder-photo {
+    grid-column: 1 / span 6;
+  }
+  .founder-words {
+    grid-column: 8 / span 5;
+  }
+  .founder:nth-of-type(even) h3 {
+    text-align: right;
+  }
+  .founder:nth-of-type(even) .founder-photo {
+    grid-column: 7 / span 6;
+    grid-row: 1;
+  }
+  .founder:nth-of-type(even) .founder-words {
+    grid-column: 1 / span 5;
+    grid-row: 1;
+  }
+}
+
 /* ------------------------------------------- platform: the three things as banners */
 .banners {
   display: grid;
@@ -1421,7 +1504,7 @@ a {
   }
 }
 
-/* on the way into the footer, the last light section and the form fade as the page darkens */
+/* on the way into the footer, the last light section and the form fade as the page darkens  */
 main > :last-child:not(.stage),
 .tl-contact {
   opacity: calc(1 - var(--dusk, 0) * 1.6);
