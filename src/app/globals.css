@@ -636,7 +636,8 @@ a {
   font-size: 18px;
 }
 
-/* the header floats over everything, transparent: sage on light, white on dark, fading between (bar-tone.tsx)  */
+/* the header floats over everything, transparent, its letters the opposite of what is right behind
+   them: inverted, greyed, then stretched to near black or white (site-chrome.tsx)  */
 .root > .bar--float {
   position: fixed;
   inset: 0 0 auto;
@@ -645,13 +646,28 @@ a {
   min-height: 0;
   align-items: center;
   padding: var(--pad);
-  color: var(--green); /* sage over the light page and panels */
-  text-shadow: none;
-  transition: color 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-/* white over the dark and coloured ones (the footer, Contact's picture), fading between the two */
-:root[data-bar="dark"] .bar--float {
   color: #ffffff;
+  mix-blend-mode: difference;
+}
+.root > .bar--grey,
+.root > .bar--lift,
+.root > .bar--deepen {
+  pointer-events: none;
+}
+.root > .bar--grey {
+  color: #808080;
+  mix-blend-mode: saturation;
+}
+.root > .bar--lift {
+  color: #8c8c8c;
+  mix-blend-mode: color-dodge;
+}
+.root > .bar--deepen {
+  color: #999999;
+  mix-blend-mode: color-burn;
+}
+.bar--float .nav a:hover {
+  opacity: 1;
 }
 /* the wordmark is one line , as tall as 1.2 × the lead size (24px on a wide screen) */
 .bar--float .brand {
@@ -1297,15 +1313,13 @@ a {
   opacity: 0.6;
 }
 .foot-small {
-  /* the small print sits in the bottom right corner, over the brain */
-  position: absolute;
-  right: var(--pad);
-  bottom: calc(var(--pad) * 0.75);
+  /* the small print sits right below the links, above the brain */
+  position: relative;
   z-index: 2;
+  margin-top: 40px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
   gap: 8px 28px;
   font-size: var(--t-caption);
   letter-spacing: 0.01em;
@@ -1326,28 +1340,29 @@ a {
   width: 14px;
   height: 14px;
 }
-/* the brain runs the footer's whole width, edge to edge, as the wordmark does on tacitlabs.co;
-   only its top shows: the footer's bottom edge cuts it */
+/* a whole brain turning, small and in the middle (the owner wants it easy on the eye, not huge) */
 .foot-art-box {
   position: relative;
-  height: clamp(96px, 26vw, 380px);
-  margin: clamp(56px, 7vw, 96px) calc(-1 * var(--pad)) 0;
-  overflow: hidden;
+  width: min(560px, 84%, 58svh);
+  aspect-ratio: 720 / 636;
+  margin: clamp(36px, 5vw, 72px) auto clamp(28px, 4vw, 56px);
   pointer-events: none;
 }
-.foot-art {
-  display: block;
-  width: 100%;
-  height: auto;
+/* on wide screens it is larger and rests on the footer's bottom edge, which cuts it right above the
+   cerebellum, 69% of the way down (the film fills the box from the top, film-dither.tsx)  */
+@media (width >= 768px) {
+  .foot-art-box {
+    width: min(1120px, 71vw, 110svh);
+    aspect-ratio: 720 / 439;
+    margin-bottom: 0;
+  }
 }
-/* the brain live (footer-brain.tsx): its characters keep turning over and parts of it fire; the still picture steps aside once it has drawn  */
+/* the brain itself: white dots with nothing behind them, so the footer's own colour shows (film-dither.tsx)  */
 .foot-live {
   position: absolute;
-  inset: 0 0 auto;
+  inset: 0;
   width: 100%;
-}
-.foot-art-box:has(.foot-live[data-on]) .foot-art {
-  visibility: hidden;
+  height: 100%;
 }
 
 /* ------------------------------------------------------------ responsive */

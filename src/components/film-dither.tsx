@@ -15,23 +15,24 @@ import { kept, useRevived, whenReady } from "@/lib/kept";
 
 const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
 const FRAG = `precision highp float;
-uniform sampler2D uFilm; uniform sampler2D uNoise; uniform vec2 uRes; uniform vec3 uFit; uniform float uCell; uniform vec4 uWords[2]; uniform float uTop; uniform float uHead; uniform float uTurn; uniform float uFine;
+uniform sampler2D uFilm; uniform sampler2D uNoise; uniform vec2 uRes; uniform vec4 uFit; uniform float uCell; uniform vec4 uWords[2]; uniform float uTop; uniform float uHead; uniform float uTurn; uniform float uFine; uniform float uBare;
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 void main(){
   vec3 ground = vec3(111.0, 143.0, 121.0) / 255.0, pale = vec3(180.0, 200.0, 185.0) / 255.0;
   vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y), cell = floor(px / uCell), at = (cell + 0.5) * uCell;
   // its place in the film, which may be turned a quarter: clockwise 1, the other way -1
-  vec2 f = (at / uRes - 0.5) * uFit.xy + vec2(uFit.z - 0.5, 0.0);
+  vec2 f = (at / uRes - 0.5) * uFit.xy + uFit.zw - 0.5;
   if (uTurn > 0.5) f = vec2(f.y, -f.x);
   else if (uTurn < -0.5) f = vec2(-f.y, f.x);
   float light = texture2D(uFilm, f + 0.5).g;
-  float tone = uFine > 0.5 ? clamp((light - 0.03) / 0.8, 0.0, 1.0) : smoothstep(0.085, 0.42, light);   // fine: every shade counts
+  float tone = uFine + uBare > 0.5 ? clamp((light - 0.03) / 0.8, 0.0, 1.0) : smoothstep(0.085, 0.42, light);   // fine: every shade counts
   // clear of the words (a soft-edged box) and of the header
-  for (int i = 0; i < 2; i++) tone *= smoothstep(0.0, 1.0, length(max(abs(at - uWords[i].xy) - uWords[i].zw, 0.0)) / (uTop * 2.2));
+  for (int i = 0; i < 2; i++) tone *= smoothstep(0.0, 1.0, length(max(abs(at - uWords[i].xy) - uWords[i].zw, 0.0)) / ((uBare > 0.5 ? uTop * 0.7 : uTop * 2.2)));
   if (uHead > 0.5) tone *= smoothstep(uTop * 0.8, uTop * 3.2, at.y);
   float grain = texture2D(uNoise, (cell + 0.5) / 64.0).r;
   bool over = mod(cell.x + cell.y, 2.0) < 1.0;
   float thread = over ? hash(vec2(cell.y, floor(cell.x / 7.0 + hash(vec2(cell.y, 3.0))))) : hash(vec2(floor(cell.y / 7.0 + hash(vec2(cell.x, 5.0))), cell.x + 91.0));
+  if (uBare > 0.5) { gl_FragColor = vec4(step(1.0, tone + mix(grain, thread, 0.4) * 0.98)); return; }   // white dots, nothing else
   float lv = min(2.0, floor(tone * 2.0 + mix(grain, thread, 0.4) * 0.98));
   gl_FragColor = vec4(lv < 0.5 ? ground : lv < 1.5 ? pale : vec3(1.0), 1.0);
 }`;
@@ -43,6 +44,8 @@ export function FilmDither({
   turn = 0,
   header = true,
   fine = false,
+  bare = false,
+  shape: filmShape = 16 / 9,
 }: {
   src: string;
   label: string;
@@ -54,6 +57,10 @@ export function FilmDither({
   header?: boolean;
   /** smaller dots and all the film's shades, for a detailed picture */
   fine?: boolean;
+  /** white dots only, over whatever is behind; laid from the top edge down, across the whole width */
+  bare?: boolean;
+  /** the film's width over its height, as it is shown */
+  shape?: number;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const film = useRef<HTMLVideoElement>(null);
@@ -61,7 +68,7 @@ export function FilmDither({
 
   useEffect(() => {
     const canvas = ref.current, video = film.current;
-    const gl = canvas?.getContext("webgl", { antialias: false, alpha: false });
+    const gl = canvas?.getContext("webgl", { antialias: false, alpha: bare });
     if (!canvas || !video || !gl) return; // the plain sage
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -122,11 +129,11 @@ export function FilmDither({
       canvas.height = Math.round(h * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
       const turned = w > h ? turn : 0; // a tall film stays upright in a tall place
-      const shape = w / h / (turn && !turned ? 9 / 16 : 16 / 9); // it covers the place, cropped at the sides or top and bottom
+      const shape = w / h / (turn && !turned ? 1 / filmShape : filmShape); // it covers the place, cropped at the sides or top and bottom
       const box = canvas.getBoundingClientRect(), clear = new Float32Array([-1e5, -1e5, 0, 0, -1e5, -1e5, 0, 0]);
-      [...(canvas.parentElement?.querySelectorAll(words) ?? [])].slice(0, 2).forEach((block, i) => {
+      [...((canvas.closest("footer") ?? canvas.parentElement)?.querySelectorAll(words) ?? [])].slice(0, 2).forEach((block, i) => {
         let [l, t, r, b] = [1e5, 1e5, -1e5, -1e5];
-        for (const el of block.querySelectorAll("h1, p, a, li")) {
+        for (const el of block.querySelectorAll("h1, p, a, li, span")) {
           const range = document.createRange();
           range.selectNodeContents(el);
           const q = range.getBoundingClientRect();
@@ -138,8 +145,10 @@ export function FilmDither({
       gl.uniform2f(u("uRes"), canvas.width, canvas.height);
       const across = Math.min(1, shape);
       // a narrow window looks to the right of the middle, where most of the neurons pass
-      gl.uniform3f(u("uFit"), across, Math.min(1, 1 / shape), Math.min(turn ? 0.5 : 0.66, 1 - across / 2));
-      gl.uniform1f(u("uCell"), Math.max(1, Math.round((fine ? 1.3 : w < 768 ? 1.5 : 2.4) * dpr)));
+      const down = Math.min(1, 1 / shape);
+      gl.uniform4f(u("uFit"), across, down, Math.min(turn || bare ? 0.5 : 0.66, 1 - across / 2), bare ? down / 2 : 0.5);
+      gl.uniform1f(u("uBare"), bare ? 1 : 0);
+      gl.uniform1f(u("uCell"), Math.max(1, Math.round((fine ? 1.3 : bare ? 1.8 : w < 768 ? 1.5 : 2.4) * dpr)));
       gl.uniform1f(u("uTop"), 62 * dpr);
       gl.uniform1f(u("uHead"), header ? 1 : 0);
       gl.uniform1f(u("uTurn"), turned);
@@ -178,12 +187,12 @@ export function FilmDither({
       gl.deleteBuffer(buf);
       gl.deleteProgram(prog);
     };
-  }, [src, words, turn, header, fine, revived]);
+  }, [src, words, turn, header, fine, bare, filmShape, revived]);
 
   return (
     <>
       <video ref={film} className="film-source" src={src} muted loop playsInline preload="auto" tabIndex={-1} aria-hidden />
-      <canvas ref={ref} className="stage-clip flow-dots" {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })} />
+      <canvas ref={ref} className={bare ? "foot-live" : "stage-clip flow-dots"} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })} />
     </>
   );
 }

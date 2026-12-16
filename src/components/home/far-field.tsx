@@ -321,13 +321,15 @@ export function FarField({ children }: { children: React.ReactNode }) {
       W = w;
       H = h;
       // spread over the window and a little past it, each new one where there is most room
-      const count = W < 768 ? 16 : Math.round(Math.min(40, Math.max(24, (W * H) / 40000)));
+      const count = W < 768 ? 18 : Math.round(Math.min(46, Math.max(28, (W * H) / 35000)));
       items = [];
       for (let i = 0; i < count; i++) {
         const kind = KINDS[(i * 7) % KINDS.length]; // mixed, so like does not sit by like
+        // in pairs, left then right, at about the same distance: both sides always hold as many
+        const like = items.filter((o) => (o.kind === video) === (kind === video)).length, side = like % 2 ? 1 : -1;
         let best = [0, 0], room = -1;
         for (let k = 0; k < 24; k++) {
-          const x = rand(i * 31 + k * 7.7) * 1.12 - 0.56, y = rand(i * 17 + k * 3.3 + 50) * 1.06 - 0.53;
+          const x = side * (0.05 + rand(i * 31 + k * 7.7) * 0.42), y = rand(i * 17 + k * 3.3 + 50) * 0.92 - 0.46;
           let near = 9;
           for (const o of items) near = Math.min(near, (Math.hypot((x - o.x) * W, (y - o.y) * H * 1.25) / W) * (o.kind === kind ? 0.5 : 1));
           if (near > room) {
@@ -340,7 +342,7 @@ export function FarField({ children }: { children: React.ReactNode }) {
           m: items.filter((o) => o.kind === kind).length,
           x: best[0],
           y: best[1],
-          d: (i * 0.618034) % 1, // depths spread evenly
+          d: (Math.floor(like / 2) * 0.618034 + (kind === video ? 0 : 0.31) + (side > 0 ? 0.05 : 0)) % 1, // depths spread evenly
           n: i,
         });
       }

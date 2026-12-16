@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FooterBrain } from "@/components/footer-brain";
+import { FilmDither } from "@/components/film-dither";
 import { BarTone } from "@/components/home/bar-tone";
 import { LogoMark } from "@/components/logo-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -13,34 +13,66 @@ const NAV = [
 
 type Section = "platform" | "about" | "contact";
 
-function Nav({ current }: { current?: Section }) {
+function Row({ current, ghost }: { current?: Section; ghost?: boolean }) {
+  const brand = (
+    <>
+      <LogoMark className="brand-mark" />
+      <span>Bineural</span>
+    </>
+  );
+  const on = (href: string) => (current && href === `/${current}` ? ("page" as const) : undefined);
   return (
-    <nav className="nav" aria-label="Site">
-      {NAV.map((n) => (
-        <Link key={n.href} href={n.href} aria-current={current && n.href === `/${current}` ? "page" : undefined}>
-          {n.label}
+    <>
+      {ghost ? (
+        <a className="brand">{brand}</a>
+      ) : (
+        <Link className="brand" href="/" aria-label="Bineural, home">
+          {brand}
         </Link>
-      ))}
-    </nav>
+      )}
+      <div className="bar-end">
+        <div className="nav" {...(ghost ? {} : { role: "navigation", "aria-label": "Site" })}>
+          {NAV.map((n) =>
+            ghost ? (
+              <a key={n.href} aria-current={on(n.href)}>
+                {n.label}
+              </a>
+            ) : (
+              <Link key={n.href} href={n.href} aria-current={on(n.href)}>
+                {n.label}
+              </Link>
+            ),
+          )}
+        </div>
+      </div>
+    </>
   );
 }
+
+// The floating header's letters are the opposite of whatever passes right behind them, dot by dot.
+// The real row inverts it; three copies laid exactly over it, never seen or read as such, take the
+// colour out and stretch the contrast, so it ends up white over the sage and the dark parts and
+// black over the light ones (blend modes in globals.css).
+const OPPOSITE = ["grey", "lift", "deepen"] as const;
 
 export function SiteHeader({ current, float }: { current?: Section; float?: boolean }) {
   return (
-    <header className={float ? "bar bar--float" : "bar"}>
-      {float && <BarTone />}
-      <Link className="brand" href="/" aria-label="Bineural, home">
-        <LogoMark className="brand-mark" />
-        <span>Bineural</span>
-      </Link>
-      <div className="bar-end">
-        <Nav current={current} />
-      </div>
-    </header>
+    <>
+      <header className={float ? "bar bar--float" : "bar"}>
+        {float && <BarTone />}
+        <Row current={current} />
+      </header>
+      {float &&
+        OPPOSITE.map((step) => (
+          <div key={step} className={`bar bar--float bar--${step}`} aria-hidden inert>
+            <Row current={current} ghost />
+          </div>
+        ))}
+    </>
   );
 }
 
-/** On every page: the root layout renders it. Two lists of links, a line of small print, and a brain set in characters in the corner. */
+/** On every page: the root layout renders it. Two lists of links, a line of small print, and a small brain turning at its foot, in white dots. */
 export function SiteFooter() {
   return (
     <footer className="site-footer" data-tone="dark">
@@ -84,9 +116,8 @@ export function SiteFooter() {
         </span>
       </div>
       <div className="foot-art-box" aria-hidden>
-        {/* eslint-disable-next-line @next/next/no-img-element -- one fixed-size picture */}
-        <img className="foot-art" src="/plates/footer-ascii.webp" alt="" width={2200} height={699} />
-        <FooterBrain />
+        {/* a whole brain turning: a clip supplied by the owner, dithered. See CREDITS.md. */}
+        <FilmDither src="/plates/footer.mp4" label="" header={false} bare shape={720 / 636} />
       </div>
     </footer>
   );

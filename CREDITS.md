@@ -10,6 +10,7 @@ Sources of the artwork in `public/plates/`, kept here rather than on the site.
 - **Platform heading** (`mri-stage.png`, `mri-stage-up.png`, `platform.webp`): re-sliced from
   "7 Tesla MRI of the ex vivo human brain at 100 micron resolution" (Edlow et al., Massachusetts General Hospital),
   Wikimedia Commons, CC0.
+- **Footer** (`footer.mp4`): a clip of a turning brain supplied by the owner (source and licence to be confirmed).
 - **Landing band** (`band.mp4`): a clip supplied by the owner (source and licence to be confirmed).
 - **About heading** (`neurons.mp4`): a clip supplied by the owner (source and licence to be confirmed).
 - Engravings from Sobotta's atlas (1908), Cajal's drawings, the 1859 phonautograph and Berger's EEG of 1929:

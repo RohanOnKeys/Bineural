@@ -27,18 +27,6 @@ export function whenReady(img: HTMLImageElement, then: () => void) {
   else img.addEventListener("load", then, { once: true });
 }
 
-const files = new Map<string, Promise<unknown>>();
-
-export function keptJson<T>(src: string): Promise<T> {
-  let file = files.get(src);
-  if (!file) {
-    file = fetch(src).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
-    file.catch(() => files.delete(src));
-    files.set(src, file);
-  }
-  return file as Promise<T>;
-}
-
 const clocks = new Map<string, number>();
 
 /** when an animation first began, the same every time it is asked */
