@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { began, kept, useRevived, whenReady } from "@/lib/kept";
 
 /**
  * The opening's animation: liquid light. Drops of it float over the frame, wobbling, merging and
@@ -308,6 +309,7 @@ type Drop = { hx: number; hy: number; r: number; p: number[]; soma: number };
 
 export function Morph() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const revived = useRevived(ref);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -390,8 +392,8 @@ export function Morph() {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([128]));
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-    const noise = new Image();
-    noise.onload = () => {
+    const noise = kept("/plates/blue-noise.png");
+    const onNoise = () => {
       if (gone) return;
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, grain);
@@ -401,7 +403,7 @@ export function Morph() {
       draw(performance.now());
       canvas.dataset.on = "1";
     };
-    noise.src = "/plates/blue-noise.png";
+    whenReady(noise, onNoise);
 
     let W = 0, H = 0, cell = 2, grained = false;
     let data = new Float32Array(0);
@@ -409,7 +411,7 @@ export function Morph() {
     let P: Pts | null = null, somata: Soma[] = [];
     let stride = 1, cycleNo = -1;
     let raf = 0, visible = true, gone = false;
-    const t0 = performance.now() - 1200;
+    const t0 = began("morph", 1200);
 
     /** where a drop floats at time t: its own slow wandering, kept off the headline */
     const floatAt = (d: Drop, t: number): [number, number] => {
@@ -638,7 +640,7 @@ export function Morph() {
       gl.deleteVertexArray(quad);
       gl.deleteVertexArray(pt);
     };
-  }, []);
+  }, [revived]);
 
   return <canvas ref={ref} className="morph" aria-hidden />;
 }

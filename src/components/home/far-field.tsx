@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { kept, useRevived, whenReady } from "@/lib/kept";
 
 /**
  * Behind the two statements: what goes through a mind, scattered far off in the sage. Short clips of
@@ -205,6 +206,7 @@ export function FarField({ children }: { children: React.ReactNode }) {
   const wrap = useRef<HTMLDivElement>(null);
   const ref = useRef<HTMLCanvasElement>(null);
   const wordsRef = useRef<HTMLCanvasElement>(null);
+  const revived = useRevived(ref);
 
   useEffect(() => {
     const el = wrap.current, canvas = ref.current, front = wordsRef.current, k = front?.getContext("2d");
@@ -244,8 +246,8 @@ export function FarField({ children }: { children: React.ReactNode }) {
     gl.uniform1i(u("uS"), 0);
     gl.uniform1i(u("uN"), 1);
     let gone = false, grained = false;
-    const noise = new Image();
-    noise.onload = () => {
+    const noise = kept("/plates/blue-noise.png");
+    const onNoise = () => {
       if (gone) return;
       gl.activeTexture(gl.TEXTURE1);
       gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
@@ -254,7 +256,7 @@ export function FarField({ children }: { children: React.ReactNode }) {
       grained = true;
       draw(performance.now());
     };
-    noise.src = "/plates/blue-noise.png";
+    whenReady(noise, onNoise);
     const dither = () => {
       if (!grained) return;
       gl.activeTexture(gl.TEXTURE0);
@@ -283,8 +285,8 @@ export function FarField({ children }: { children: React.ReactNode }) {
       for (const f of [`italic 24px ${faces.serif}`, `19px ${faces.serif}`, `22px ${faces.hand}`, `13px ${faces.mono}`, `15px ${faces.sans}`]) document.fonts.load(f).catch(() => {});
       for (const name of CLIPS) {
         if (clips.has(name)) continue;
-        const img = new Image();
-        img.onload = () => {
+        const img = kept(`/plates/clips/${name}.webp`, true);
+        const onClip = () => {
           // light becomes strength, so dark parts let the sage through
           const pic = document.createElement("canvas");
           pic.width = img.width;
@@ -302,7 +304,7 @@ export function FarField({ children }: { children: React.ReactNode }) {
           clips.set(name, pic);
           if (still) draw(performance.now());
         };
-        img.src = `/plates/clips/${name}.webp`;
+        whenReady(img, onClip);
       }
     };
     let W = 0, H = 0, dpr = 1, raf = 0, visible = false, last = 0, depth = 0, items: Item[] = [];
@@ -425,7 +427,7 @@ export function FarField({ children }: { children: React.ReactNode }) {
       io.disconnect();
       near.disconnect();
     };
-  }, []);
+  }, [revived]);
 
   return (
     <div ref={wrap} className="far">

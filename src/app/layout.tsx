@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Caveat, Didact_Gothic, IBM_Plex_Mono, Instrument_Serif } from "next/font/google";
+import { LoadAhead } from "@/components/load-ahead";
 import { SelectionRain } from "@/components/selection-rain";
 import { SiteFooter } from "@/components/site-chrome";
 import { THEME_SCRIPT } from "@/components/theme-toggle";
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <SiteFooter />
         <SelectionRain />
+        <LoadAhead />
       </body>
     </html>
   );

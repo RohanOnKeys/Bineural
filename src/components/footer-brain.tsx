@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { keptJson } from "@/lib/kept";
 
 /**
  * The footer's brain in ASCII, live: the same grid of characters and greens as the still picture
@@ -138,9 +139,8 @@ export function FooterBrain() {
       if (!raf && !still && grid) raf = requestAnimationFrame(loop);
     };
 
-    fetch("/plates/footer-brain.json")
-      .then((r) => r.json())
-      .then((g: Grid) => {
+    keptJson<Grid>("/plates/footer-brain.json")
+      .then((g) => {
         if (dead) return;
         grid = g;
         const now = performance.now();

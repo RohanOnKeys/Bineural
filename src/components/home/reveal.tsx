@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 
 type Part = string | { text: string; href: string };
@@ -74,9 +75,9 @@ export function Reveal({
             typeof p === "string" ? (
               words(p, String(i))
             ) : (
-              <a key={i} href={p.href}>
+              <Link key={i} href={p.href}>
                 {words(p.text, String(i))}
-              </a>
+              </Link>
             ),
           )}
         </span>

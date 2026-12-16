@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { kept, whenReady } from "@/lib/kept";
+
+// the frame each clip had reached, and which way it was going: back on the page, it plays on from there
+const reached = new Map<string, [number, number]>();
 
 /**
  * A dithered clip, very light: the frames come pre-dithered, one strip of two-colour pixels
@@ -45,8 +49,9 @@ export function FrameDither({
     const frames = n ? n.frames : framesWide, cols = n ? n.cols : colsWide, rows = n ? n.rows : rowsWide;
     canvas.width = cols * 3;
     canvas.height = rows * 3;
-    let raf = 0, visible = true, dead = false, last = 0, i = still ? Math.floor(frames / 2) : 0, dir = 1;
-    const sheet = new Image();
+    let raf = 0, visible = true, dead = false, last = 0;
+    const file = n ? n.src : src, sheet = kept(file);
+    let [i, dir] = still ? [Math.floor(frames / 2), 1] : (reached.get(file) ?? [0, 1]);
 
     const draw = () => {
       const W = canvas.width, H = canvas.height;
@@ -74,13 +79,13 @@ export function FrameDither({
     const start = () => {
       if (!raf && !still && sheet.complete && !dead) raf = requestAnimationFrame(loop);
     };
-    sheet.onload = () => {
+    const onSheet = () => {
       if (dead) return;
       draw();
       canvas.dataset.on = "1"; // from here it covers the still picture underneath, all of it
       start();
     };
-    sheet.src = n ? n.src : src;
+    whenReady(sheet, onSheet);
 
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
@@ -89,6 +94,7 @@ export function FrameDither({
     io.observe(canvas);
     return () => {
       dead = true;
+      reached.set(file, [i, dir]);
       cancelAnimationFrame(raf);
       io.disconnect();
     };

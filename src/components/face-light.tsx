@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { began, kept, useRevived, whenReady } from "@/lib/kept";
 
 /**
  * Contact's heading: a marble head that never moves, and one light that circles it (after a clip the
@@ -50,6 +51,7 @@ const ROUND = 2.8; // seconds for the light to go once round
 
 export function FaceLight() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const revived = useRevived(ref);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -81,7 +83,7 @@ export function FaceLight() {
     gl.uniform1i(u("uNoise"), 1);
 
     let left = 2, raf = 0, visible = true, dead = false;
-    const t0 = performance.now(), textures: (WebGLTexture | null)[] = [];
+    const t0 = began("face"), textures: (WebGLTexture | null)[] = [];
     const draw = (now: number) => {
       if (left) return;
       // it starts side-lit, lingers in front and hurries round the back, where the face is dark
@@ -114,8 +116,8 @@ export function FaceLight() {
     };
 
     ["face", "blue-noise"].forEach((name, i) => {
-      const img = new Image();
-      img.onload = () => {
+      const img = kept(`/plates/${name}.png`);
+      const onImage = () => {
         if (dead) return;
         textures[i] = gl.createTexture();
         gl.activeTexture(gl.TEXTURE0 + i);
@@ -130,7 +132,7 @@ export function FaceLight() {
         canvas.dataset.on = "1";
         start();
       };
-      img.src = `/plates/${name}.png`;
+      whenReady(img, onImage);
     });
 
     const ro = new ResizeObserver(size);
@@ -150,7 +152,7 @@ export function FaceLight() {
       gl.deleteBuffer(buf);
       gl.deleteProgram(prog);
     };
-  }, []);
+  }, [revived]);
 
   return <canvas ref={ref} className="stage-clip flow-dots" role="img" aria-label="A marble head, lit by a light circling it" />;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { began, kept, useRevived, whenReady } from "@/lib/kept";
 
 /**
  * About's folds, live, fold by fold: the same round dots as the still picture, but each fold of the
@@ -38,6 +39,7 @@ const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 
 
 export function FlowDots({ name }: { name: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const revived = useRevived(ref);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -73,7 +75,7 @@ export function FlowDots({ name }: { name: string }) {
     gl.uniform3fv(u("uGround"), rgb("#6f8f79"));
 
     let tex: WebGLTexture | null = null, ready = false, raf = 0, visible = true, dead = false;
-    const t0 = performance.now();
+    const t0 = began("folds");
     const draw = (now: number) => {
       if (!ready) return;
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -96,8 +98,8 @@ export function FlowDots({ name }: { name: string }) {
       draw(performance.now());
     };
 
-    const img = new Image();
-    img.onload = () => {
+    const img = kept(`/plates/${name}-dots.png`);
+    const onDots = () => {
       if (dead) return;
       tex = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -115,7 +117,7 @@ export function FlowDots({ name }: { name: string }) {
       canvas.dataset.on = "1";
       start();
     };
-    img.src = `/plates/${name}-dots.png`;
+    whenReady(img, onDots);
 
     const ro = new ResizeObserver(size);
     ro.observe(canvas);
@@ -133,7 +135,7 @@ export function FlowDots({ name }: { name: string }) {
       gl.deleteBuffer(buf);
       gl.deleteProgram(prog);
     };
-  }, [name]);
+  }, [name, revived]);
 
   return <canvas ref={ref} className="stage-clip flow-dots" aria-hidden />;
 }

@@ -1,0 +1,39 @@
+"use client";
+
+import { useEffect } from "react";
+import { kept } from "@/lib/kept";
+
+const EVERYWHERE = [
+  "blue-noise.png",
+  "face.png",
+  "platform.webp",
+  "about.webp",
+  "banner-calibrate.webp",
+  "banner-decode.webp",
+  "banner-encode.webp",
+  "card-fox.webp",
+  "card-porpoise.webp",
+  "card-cat.webp",
+  "band.webp",
+];
+const WIDE = ["mri-stage.png", "mri-head-wide.png"];
+const PHONE = ["mri-stage-up.png", "mri-head.png"];
+
+/** Once the page you arrived on is up, quietly fetches the other pages' pictures, so every page after it opens whole. */
+export function LoadAhead() {
+  useEffect(() => {
+    const link = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (link?.saveData) return;
+    const go = () => {
+      const phone = window.matchMedia("(width < 768px)").matches;
+      for (const name of [...(phone ? PHONE : WIDE), ...EVERYWHERE]) kept(`/plates/${name}`, true);
+    };
+    if (document.readyState === "complete") {
+      go();
+      return;
+    }
+    window.addEventListener("load", go, { once: true });
+    return () => window.removeEventListener("load", go);
+  }, []);
+  return null;
+}
