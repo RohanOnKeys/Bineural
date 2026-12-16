@@ -5,6 +5,7 @@ import { FarField } from "@/components/home/far-field";
 import { Morph } from "@/components/home/morph";
 import { Reveal } from "@/components/home/reveal";
 import { Transitions } from "@/components/home/transitions";
+import { FilmDither } from "@/components/film-dither";
 import { LogoStrip } from "@/components/logo-strip";
 import { SiteHeader } from "@/components/site-chrome";
 
@@ -113,6 +114,7 @@ export default function Home() {
         </section>
 
         <section className="tl-band" data-tone="dark">
+          <FilmDither src="/plates/band.mp4" label="" words=".tl-band-intro, .tl-band-list" turn={-1} header={false} fine />
           <div className="tl-band-grid">
             <div className="tl-band-intro" data-appear>
               <p>

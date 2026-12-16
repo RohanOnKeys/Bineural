@@ -1085,10 +1085,11 @@ a {
   margin: 0 5px;
   padding: 96px var(--pad);
   border-radius: var(--frame-r);
-  background: #6f8f79 url("/plates/band.webp") center / cover no-repeat; /* white dots on the sage, like Contact */
+  background: #6f8f79; /* the film over it: white dots on the sage (film-dither.tsx)  */
   color: #ffffff;
 }
 .tl-band-grid {
+  position: relative;
   opacity: calc(1 - var(--band-out, 0));
   display: grid;
   gap: 48px 10px;
