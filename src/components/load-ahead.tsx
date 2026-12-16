@@ -5,7 +5,6 @@ import { kept } from "@/lib/kept";
 
 const EVERYWHERE = [
   "blue-noise.png",
-  "face.png",
   "platform.webp",
   "about.webp",
   "banner-calibrate.webp",
@@ -26,6 +25,7 @@ export function LoadAhead() {
     if (link?.saveData) return;
     const go = () => {
       const phone = window.matchMedia("(width < 768px)").matches;
+      fetch("/plates/neurons.mp4", { priority: "low" }).then((r) => r.blob()).catch(() => {}); // into the browser's cache
       for (const name of [...(phone ? PHONE : WIDE), ...EVERYWHERE]) kept(`/plates/${name}`, true);
     };
     if (document.readyState === "complete") {

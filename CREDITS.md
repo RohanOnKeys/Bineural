@@ -2,7 +2,7 @@
 
 Sources of the artwork in `public/plates/`, kept here rather than on the site.
 
-- **About heading** (`mri-head.png`, `mri-head-wide.png`, `about.webp`): dithered from
+- **Contact heading** (`mri-head.png`, `mri-head-wide.png`, `about.webp`): dithered from
   "Parasagittal MRI of human head in patient with benign familial macrocephaly prior to brain injury (ANIMATED).gif"
   by Dwayne Reed, Wikimedia Commons, licensed CC BY-SA 3.0
   (https://creativecommons.org/licenses/by-sa/3.0/).
@@ -10,7 +10,7 @@ Sources of the artwork in `public/plates/`, kept here rather than on the site.
 - **Platform heading** (`mri-stage.png`, `mri-stage-up.png`, `platform.webp`): re-sliced from
   "7 Tesla MRI of the ex vivo human brain at 100 micron resolution" (Edlow et al., Massachusetts General Hospital),
   Wikimedia Commons, CC0.
-- **Contact heading** (`face.png`): the shape of "Marble Bust 01", Poly Haven, CC0.
+- **About heading** (`neurons.mp4`): a clip supplied by the owner (source and licence to be confirmed).
 - Engravings from Sobotta's atlas (1908), Cajal's drawings, the 1859 phonautograph and Berger's EEG of 1929:
   public domain, Wikimedia Commons.
 - **Tiny clips behind the landing's two statements** (`clips/*.webp`), cut from videos on Wikimedia Commons, all CC0 or

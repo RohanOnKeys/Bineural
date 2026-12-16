@@ -20,7 +20,7 @@ export function Stage({
   title: string;
   plate?: string;
   clip?: Clip;
-  /** something live drawn over the picture (Contact's head, the 404's folds) */
+  /** something live drawn over the picture (About's film, the 404's folds) */
   layer?: React.ReactNode;
   children?: React.ReactNode;
 }) {
