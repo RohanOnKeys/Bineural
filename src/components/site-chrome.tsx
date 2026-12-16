@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { FilmDither } from "@/components/film-dither";
 import { BarTone } from "@/components/home/bar-tone";
 import { LogoMark } from "@/components/logo-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -72,7 +71,7 @@ export function SiteHeader({ current, float }: { current?: Section; float?: bool
   );
 }
 
-/** On every page: the root layout renders it. Two lists of links, a line of small print, and a small brain turning at its foot, in white dots. */
+/** On every page: the root layout renders it. Two lists of links, a line of small print, and the name across its foot, in outline. */
 export function SiteFooter() {
   return (
     <footer className="site-footer" data-tone="dark">
@@ -115,9 +114,10 @@ export function SiteFooter() {
           <ThemeToggle />
         </span>
       </div>
-      <div className="foot-art-box" aria-hidden>
-        {/* a whole brain turning: a clip supplied by the owner, dithered. See CREDITS.md. */}
-        <FilmDither src="/plates/footer.mp4" label="" header={false} bare shape={720 / 636} />
+      <div className="foot-word" aria-hidden>
+        {[..."Bineural"].map((letter, i) => (
+          <span key={i}>{letter}</span>
+        ))}
       </div>
     </footer>
   );

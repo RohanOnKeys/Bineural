@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { FilmDither } from "@/components/film-dither";
-import { FoldsStill } from "@/components/folds-still";
 import { ScanPortrait } from "@/components/scan-portrait";
 import { SiteHeader } from "@/components/site-chrome";
 import { Stage } from "@/components/stage";
@@ -45,7 +44,8 @@ export default function AboutPage() {
 
         {/* each founder: the first name very large, then the portrait and a few words; every second one mirrored */}
         <section className="team" data-tone="dark" aria-labelledby="team-title">
-          <FoldsStill clear="h2, h3, p, .founder-photo" />
+          {/* Pexels video 14683946 (free licence), dithered; see CREDITS.md */}
+          <FilmDither src="/plates/founders.mp4" label="" words=".team-head, .founder h3, .founder-photo, .founder-words" header={false} behind={0.2} shape={4 / 3} />
           <div className="team-head">
             <h2 id="team-title">Founders</h2>
             {TEAM_LINE && <p>{TEAM_LINE}</p>}

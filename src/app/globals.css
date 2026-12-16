@@ -421,8 +421,8 @@ a {
   background: #6f8f79;
   color: #ffffff;
 }
-/* the folds of the 404, still and barely there, clear of words and portraits (folds-still.tsx)  */
-.folds-still {
+/* a film behind it all, faint, clear of words and portraits (film-dither.tsx)  */
+.film-behind {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -430,7 +430,7 @@ a {
   border-radius: inherit;
   pointer-events: none;
 }
-.team > :not(.folds-still) {
+.team > :not(.film-behind, .film-source) {
   position: relative;
 }
 .team-head h2 {
@@ -1454,29 +1454,20 @@ a {
   width: 14px;
   height: 14px;
 }
-/* a whole brain turning, small and in the middle (the owner wants it easy on the eye, not huge) */
-.foot-art-box {
-  position: relative;
-  width: min(560px, 84%, 58svh);
-  aspect-ratio: 720 / 636;
-  margin: clamp(36px, 5vw, 72px) auto clamp(28px, 4vw, 56px);
+/* the name across the footer's whole width, see-through white, the letters evenly spread; the footer's
+   bottom edge cuts it a touch below the bar of the e (0.22em above the baseline in Didact Gothic)  */
+.foot-word {
+  display: flex;
+  justify-content: space-between;
+  height: 0.71em;
+  margin-top: clamp(48px, 7vw, 110px);
+  overflow: hidden;
+  font-size: 17vw;
+  line-height: 1;
+  color: rgb(255 255 255 / 0.2);
   pointer-events: none;
-}
-/* on wide screens it is larger and rests on the footer's bottom edge, which cuts it right above the
-   cerebellum, 69% of the way down (the film fills the box from the top, film-dither.tsx)  */
-@media (width >= 768px) {
-  .foot-art-box {
-    width: min(1120px, 71vw, 110svh);
-    aspect-ratio: 720 / 439;
-    margin-bottom: 0;
-  }
-}
-/* the brain itself: white dots with nothing behind them, so the footer's own colour shows (film-dither.tsx)  */
-.foot-live {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 /* ------------------------------------------------------------ responsive */

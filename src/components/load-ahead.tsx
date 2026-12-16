@@ -9,7 +9,6 @@ const EVERYWHERE = [
   "about.webp",
   "sambhab.webp",
   "rohan.webp",
-  "folds-field.png",
   "banner-calibrate.webp",
   "banner-decode.webp",
   "banner-encode.webp",
@@ -27,7 +26,7 @@ export function LoadAhead() {
     if (link?.saveData) return;
     const go = () => {
       const phone = window.matchMedia("(width < 768px)").matches;
-      for (const film of ["neurons.mp4", "band.mp4"])
+      for (const film of ["neurons.mp4", "band.mp4", "founders.mp4"])
         fetch(`/plates/${film}`, { priority: "low" }).then((r) => r.blob()).catch(() => {}); // into the browser's cache
       for (const name of [...(phone ? PHONE : WIDE), ...EVERYWHERE]) kept(`/plates/${name}`, true);
     };

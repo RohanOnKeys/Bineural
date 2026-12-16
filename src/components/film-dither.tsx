@@ -15,7 +15,7 @@ import { kept, useRevived, whenReady } from "@/lib/kept";
 
 const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
 const FRAG = `precision highp float;
-uniform sampler2D uFilm; uniform sampler2D uNoise; uniform vec2 uRes; uniform vec4 uFit; uniform float uCell; uniform vec4 uWords[2]; uniform float uTop; uniform float uHead; uniform float uTurn; uniform float uFine; uniform float uBare;
+uniform sampler2D uFilm; uniform sampler2D uNoise; uniform vec2 uRes; uniform vec4 uFit; uniform float uCell; uniform vec4 uWords[8]; uniform float uTop; uniform float uHead; uniform float uTurn; uniform float uFine; uniform float uBare; uniform float uStrength;
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 void main(){
   vec3 ground = vec3(111.0, 143.0, 121.0) / 255.0, pale = vec3(180.0, 200.0, 185.0) / 255.0;
@@ -27,12 +27,12 @@ void main(){
   float light = texture2D(uFilm, f + 0.5).g;
   float tone = uFine + uBare > 0.5 ? clamp((light - 0.03) / 0.8, 0.0, 1.0) : smoothstep(0.085, 0.42, light);   // fine: every shade counts
   // clear of the words (a soft-edged box) and of the header
-  for (int i = 0; i < 2; i++) tone *= smoothstep(0.0, 1.0, length(max(abs(at - uWords[i].xy) - uWords[i].zw, 0.0)) / ((uBare > 0.5 ? uTop * 0.7 : uTop * 2.2)));
+  for (int i = 0; i < 8; i++) tone *= smoothstep(0.0, 1.0, length(max(abs(at - uWords[i].xy) - uWords[i].zw, 0.0)) / ((uTop * 2.2)));
   if (uHead > 0.5) tone *= smoothstep(uTop * 0.8, uTop * 3.2, at.y);
   float grain = texture2D(uNoise, (cell + 0.5) / 64.0).r;
   bool over = mod(cell.x + cell.y, 2.0) < 1.0;
   float thread = over ? hash(vec2(cell.y, floor(cell.x / 7.0 + hash(vec2(cell.y, 3.0))))) : hash(vec2(floor(cell.y / 7.0 + hash(vec2(cell.x, 5.0))), cell.x + 91.0));
-  if (uBare > 0.5) { gl_FragColor = vec4(step(1.0, tone + mix(grain, thread, 0.4) * 0.98)); return; }   // white dots, nothing else
+  if (uBare > 0.5) { gl_FragColor = vec4(step(1.0, tone + mix(grain, thread, 0.4) * 0.98) * uStrength); return; }   // white dots, nothing else
   float lv = min(2.0, floor(tone * 2.0 + mix(grain, thread, 0.4) * 0.98));
   gl_FragColor = vec4(lv < 0.5 ? ground : lv < 1.5 ? pale : vec3(1.0), 1.0);
 }`;
@@ -44,12 +44,12 @@ export function FilmDither({
   turn = 0,
   header = true,
   fine = false,
-  bare = false,
+  behind = 0,
   shape: filmShape = 16 / 9,
 }: {
   src: string;
   label: string;
-  /** what to keep clear of: up to two blocks of text beside the canvas */
+  /** what to keep clear of: up to eight blocks of text or pictures beside the canvas */
   words?: string;
   /** a tall film: 1 turns it a quarter clockwise in a wide place, -1 the other way; in a tall place it stays upright */
   turn?: 0 | 1 | -1;
@@ -57,8 +57,8 @@ export function FilmDither({
   header?: boolean;
   /** smaller dots and all the film's shades, for a detailed picture */
   fine?: boolean;
-  /** white dots only, over whatever is behind; laid from the top edge down, across the whole width */
-  bare?: boolean;
+  /** white dots this faint (0..1) covering the whole of its section, behind what stands in it */
+  behind?: number;
   /** the film's width over its height, as it is shown */
   shape?: number;
 }) {
@@ -68,7 +68,7 @@ export function FilmDither({
 
   useEffect(() => {
     const canvas = ref.current, video = film.current;
-    const gl = canvas?.getContext("webgl", { antialias: false, alpha: bare });
+    const gl = canvas?.getContext("webgl", { antialias: false, alpha: behind > 0 });
     if (!canvas || !video || !gl) return; // the plain sage
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -130,13 +130,14 @@ export function FilmDither({
       gl.viewport(0, 0, canvas.width, canvas.height);
       const turned = w > h ? turn : 0; // a tall film stays upright in a tall place
       const shape = w / h / (turn && !turned ? 1 / filmShape : filmShape); // it covers the place, cropped at the sides or top and bottom
-      const box = canvas.getBoundingClientRect(), clear = new Float32Array([-1e5, -1e5, 0, 0, -1e5, -1e5, 0, 0]);
-      [...((canvas.closest("footer") ?? canvas.parentElement)?.querySelectorAll(words) ?? [])].slice(0, 2).forEach((block, i) => {
+      const box = canvas.getBoundingClientRect(), clear = new Float32Array(32).map((_, i) => (i % 4 < 2 ? -1e5 : 0));
+      [...(canvas.parentElement?.querySelectorAll(words) ?? [])].slice(0, 8).forEach((block, i) => {
         let [l, t, r, b] = [1e5, 1e5, -1e5, -1e5];
-        for (const el of block.querySelectorAll("h1, p, a, li, span")) {
+        const inner = block.querySelectorAll("h1, p, a, li, span");
+        for (const el of inner.length ? inner : [block]) {
           const range = document.createRange();
           range.selectNodeContents(el);
-          const q = range.getBoundingClientRect();
+          const q = (el instanceof HTMLCanvasElement ? el : range).getBoundingClientRect();
           if (!q.width) continue;
           [l, t, r, b] = [Math.min(l, q.left - box.left), Math.min(t, q.top - box.top), Math.max(r, q.right - box.left), Math.max(b, q.bottom - box.top)];
         }
@@ -146,9 +147,10 @@ export function FilmDither({
       const across = Math.min(1, shape);
       // a narrow window looks to the right of the middle, where most of the neurons pass
       const down = Math.min(1, 1 / shape);
-      gl.uniform4f(u("uFit"), across, down, Math.min(turn || bare ? 0.5 : 0.66, 1 - across / 2), bare ? down / 2 : 0.5);
-      gl.uniform1f(u("uBare"), bare ? 1 : 0);
-      gl.uniform1f(u("uCell"), Math.max(1, Math.round((fine ? 1.3 : bare ? 1.8 : w < 768 ? 1.5 : 2.4) * dpr)));
+      gl.uniform4f(u("uFit"), across, down, Math.min(turn || behind ? 0.5 : 0.66, 1 - across / 2), 0.5);
+      gl.uniform1f(u("uBare"), behind ? 1 : 0);
+      gl.uniform1f(u("uStrength"), behind || 1);
+      gl.uniform1f(u("uCell"), Math.max(1, Math.round((fine ? 1.3 : behind ? 1.8 : w < 768 ? 1.5 : 2.4) * dpr)));
       gl.uniform1f(u("uTop"), 62 * dpr);
       gl.uniform1f(u("uHead"), header ? 1 : 0);
       gl.uniform1f(u("uTurn"), turned);
@@ -187,12 +189,12 @@ export function FilmDither({
       gl.deleteBuffer(buf);
       gl.deleteProgram(prog);
     };
-  }, [src, words, turn, header, fine, bare, filmShape, revived]);
+  }, [src, words, turn, header, fine, behind, filmShape, revived]);
 
   return (
     <>
       <video ref={film} className="film-source" src={src} muted loop playsInline preload="auto" tabIndex={-1} aria-hidden />
-      <canvas ref={ref} className={bare ? "foot-live" : "stage-clip flow-dots"} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })} />
+      <canvas ref={ref} className={behind ? "film-behind" : "stage-clip flow-dots"} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })} />
     </>
   );
 }
