@@ -56,7 +56,7 @@ export const AUDIENCES = [
 // About's founders: the first name is set very large; the line and the bios show once they are written.
 // Photos are square cut-outs in grey (scratchpad founders.py), drawn as scan lines by scan-portrait.tsx.
 export const TEAM_LINE = "";
-export const FOUNDERS: { first: string; name: string; role: string; bio?: string; photo: string }[] = [
-  { first: "Sambhab", name: "Sambhab Mishra", role: "Co-founder, CEO", bio: "", photo: "/plates/sambhab.webp" },
-  { first: "Rohan", name: "Rohan Pattanayak", role: "Co-founder, CTO", bio: "", photo: "/plates/rohan.webp" },
+export const FOUNDERS: { first: string; name: string; role: string; bio?: string; photo: string; linkedin: string; x: string }[] = [
+  { first: "Sambhab", name: "Sambhab Mishra", role: "Co-founder, CEO", bio: "Behind the neuroscience. Biology at UCL, former research intern at the Cleveland Clinic, and recipient of India's Pradhan Mantri Rashtriya Bal Puraskar.", photo: "/plates/sambhab.webp", linkedin: "https://www.linkedin.com/in/sambhab-mishra-4149431b5/", x: "https://x.com/Sambhab_Mishra" },
+  { first: "Rohan", name: "Rohan Pattanayak", role: "Co-founder, CTO", bio: "Behind the models and the systems that run them. Former researcher at Louisiana State University, building AI agents for high-performance computing.", photo: "/plates/rohan.webp", linkedin: "https://www.linkedin.com/in/rohan-pattanayak-a142a1284/", x: "https://x.com/RohanOnTweets" },
 ];

@@ -9,6 +9,7 @@ const EVERYWHERE = [
   "about.webp",
   "sambhab.webp",
   "rohan.webp",
+  "folds-field.png",
   "banner-calibrate.webp",
   "banner-decode.webp",
   "banner-encode.webp",

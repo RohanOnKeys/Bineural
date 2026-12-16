@@ -414,11 +414,24 @@ a {
 /* one big sage panel, white type, like the landing's opening, in both themes  */
 .team {
   --ink: #ffffff;
+  position: relative;
   margin: 0 5px 5px;
   padding: clamp(56px, 7vw, 104px) max(var(--pad), calc((100% - var(--in)) / 2));
   border-radius: var(--frame-r);
   background: #6f8f79;
   color: #ffffff;
+}
+/* the folds of the 404, still and barely there, clear of words and portraits (folds-still.tsx)  */
+.folds-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.team > :not(.folds-still) {
+  position: relative;
 }
 .team-head h2 {
   font-size: 22px;
@@ -433,6 +446,9 @@ a {
 }
 .founder {
   margin-top: clamp(48px, 5vw, 76px);
+}
+.founder + .founder {
+  margin-top: clamp(84px, 9vw, 140px);
 }
 .founder h3 {
   font-size: clamp(30px, 3.6vw, 46px);
@@ -465,6 +481,23 @@ a {
   max-width: 24em;
   font-size: 17px;
   line-height: 1.6;
+}
+/* very small icons, with room around them for a finger  */
+.founder-links {
+  display: flex;
+  margin: 4px 0 0 -10px;
+}
+.founder-links a {
+  padding: 10px;
+  transition: opacity 0.3s ease;
+}
+.founder-links a:hover {
+  opacity: 0.6;
+}
+.founder-links svg {
+  display: block;
+  width: 12px;
+  height: 12px;
 }
 @media (width >= 768px) {
   .founder-row {
