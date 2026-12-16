@@ -1405,9 +1405,9 @@ a {
   position: relative;
   z-index: 1;
   overflow: hidden;
-  margin: 0 5px 5px;
+  margin: 0 5px; /* down to the very edge of the window, so the cut letters touch it */
   padding: var(--pad) var(--pad) 0;
-  border-radius: var(--frame-r);
+  border-radius: var(--frame-r) var(--frame-r) 0 0;
   background: var(--frame);
   color: var(--frame-ink);
   font-size: var(--t-ui);
@@ -1461,12 +1461,12 @@ a {
   width: 14px;
   height: 14px;
 }
-/* the name across the footer's whole width, see-through white, the letters evenly spread and whole,
-   standing right on the footer's bottom edge (Didact Gothic's baseline is 0.89em down its line) */
+/* the name across the footer's whole width, see-through white, the letters evenly spread; the window's
+   bottom edge cuts it a touch below the bar of the e (0.22em above the baseline in Didact Gothic) */
 .foot-word {
   display: flex;
   justify-content: space-between;
-  height: 0.89em;
+  height: 0.71em;
   margin-top: clamp(48px, 7vw, 110px);
   overflow: hidden;
   font-size: 17vw;
