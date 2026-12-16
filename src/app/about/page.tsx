@@ -39,7 +39,7 @@ export default function AboutPage() {
         {/* each founder: the first name very large, then the portrait and a few words; every second one mirrored */}
         <section className="team" data-tone="dark" aria-labelledby="team-title">
           <div className="team-head">
-            <h2 id="team-title">Who we are</h2>
+            <h2 id="team-title">Founders</h2>
             {TEAM_LINE && <p>{TEAM_LINE}</p>}
           </div>
           {FOUNDERS.map((f) => (
