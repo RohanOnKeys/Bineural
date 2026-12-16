@@ -426,9 +426,19 @@ export function Morph() {
       return [x, y];
     };
 
+    const grow = (cycle: number) => neurons(W, H, 1 + cycle * 101, PATTERNS[patternFor(cycle)]);
+    let ahead: { cycle: number; set: ReturnType<typeof grow> } | null = null;
+
     /** the next neurons, and which drops gather into which of them */
     const place = (cycle: number) => {
-      const set = neurons(W, H, 1 + cycle * 101, PATTERNS[patternFor(cycle)]);
+      const set = ahead?.cycle === cycle ? ahead.set : grow(cycle);
+      ahead = null;
+      // the next pattern is grown while nothing else is going on, not at the moment it is needed
+      const then = () => {
+        if (!gone && cycleNo === cycle) ahead = { cycle: cycle + 1, set: grow(cycle + 1) };
+      };
+      if ("requestIdleCallback" in window) requestIdleCallback(then, { timeout: 4000 });
+      else setTimeout(then, 1500);
       P = set.P;
       somata = set.somata;
       stride = Math.max(1, P.x.length / 9500);
@@ -457,11 +467,14 @@ export function Morph() {
 
     const size = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const rect = canvas.getBoundingClientRect();
-      const w = Math.max(1, Math.round(rect.width)), h = Math.max(1, Math.round(rect.height));
+      const home = canvas.parentElement ?? canvas;
+      const w = Math.max(1, home.clientWidth), h = Math.max(1, home.clientHeight);
       cell = Math.max(1, Math.round(1.6 * dpr)); // a fine pixel: about 1.6 css px, always whole screen pixels
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
+      // one pixel of the canvas to a dot; the page scales it up by whole screen pixels
+      canvas.width = Math.ceil((w * dpr) / cell);
+      canvas.height = Math.ceil((h * dpr) / cell);
+      canvas.style.width = `${(canvas.width * cell) / dpr}px`;
+      canvas.style.height = `${(canvas.height * cell) / dpr}px`;
       if (w === W && h === H) return;
       W = w;
       H = h;
@@ -481,6 +494,7 @@ export function Morph() {
       }
       data = new Float32Array((9600 + drops.length * PER_DROP) * 5);
       cycleNo = -1;
+      ahead = null;
     };
 
     const fill = (t: number): number => {
@@ -597,7 +611,7 @@ export function Morph() {
       gl.activeTexture(gl.TEXTURE0);
       gl.uniform1i(light.u("uN"), 2);
       gl.uniform2f(light.u("uRes"), canvas.width, canvas.height);
-      gl.uniform1f(light.u("uCell"), cell);
+      gl.uniform1f(light.u("uCell"), 1);
       gl.uniform1i(light.u("uF"), 0);
       gl.uniform1i(light.u("uB"), 1);
       gl.uniform2f(light.u("uSize"), W, H);
@@ -605,8 +619,13 @@ export function Morph() {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
+    let last = 0;
     const loop = (now: number) => {
-      draw(now);
+      // sixty times a second at most, whatever the screen's rate
+      if (now - last > 12) {
+        last = now;
+        draw(now);
+      }
       raf = visible && !still && !gone ? requestAnimationFrame(loop) : 0;
     };
     const start = () => {
@@ -617,7 +636,7 @@ export function Morph() {
       size();
       draw(performance.now());
     });
-    ro.observe(canvas);
+    ro.observe(canvas.parentElement ?? canvas);
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       if (visible) start();

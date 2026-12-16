@@ -69,8 +69,12 @@ export function ScanPortrait({ src, name }: { src: string; name: string }) {
       gl.uniform1f(u("uT"), still ? 2 : ((now - t0) / 1000) % 600);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
+    let last = 0;
     const loop = (now: number) => {
-      draw(now);
+      if (now - last > 30) {
+        last = now;
+        draw(now);
+      }
       raf = visible && !dead ? requestAnimationFrame(loop) : 0;
     };
     const start = () => {

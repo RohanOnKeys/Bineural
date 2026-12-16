@@ -264,7 +264,7 @@ export function FarField({ children }: { children: React.ReactNode }) {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(u("uRes"), canvas.width, canvas.height);
-      gl.uniform1f(u("uCell"), Math.max(1, Math.round(dpr * 0.8))); // as fine as the screen allows
+      gl.uniform1f(u("uCell"), 1);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     const opening = document.querySelector<HTMLElement>(".tl-open");
@@ -307,13 +307,19 @@ export function FarField({ children }: { children: React.ReactNode }) {
         whenReady(img, onClip);
       }
     };
-    let W = 0, H = 0, dpr = 1, raf = 0, visible = false, last = 0, depth = 0, items: Item[] = [];
+    let W = 0, H = 0, dpr = 1, fineness = 1, raf = 0, visible = false, last = 0, depth = 0, items: Item[] = [];
 
     const size = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = canvas.clientWidth, h = canvas.clientHeight;
-      source.width = front.width = canvas.width = Math.round(w * dpr);
-      source.height = front.height = canvas.height = Math.round(h * dpr);
+      const w = el.clientWidth, h = canvas.parentElement?.clientHeight ?? el.clientHeight;
+      front.width = Math.round(w * dpr);
+      front.height = Math.round(h * dpr);
+      // the pictures: one pixel to a dot, as fine as the screen allows, scaled up by whole screen pixels
+      fineness = dpr / Math.max(1, Math.round(dpr * 0.8));
+      source.width = canvas.width = Math.ceil(w * fineness);
+      source.height = canvas.height = Math.ceil(h * fineness);
+      canvas.style.width = `${canvas.width / fineness}px`;
+      canvas.style.height = `${canvas.height / fineness}px`;
       if (Math.abs(w - W) < 2 && items.length) {
         H = h;
         return;
@@ -385,7 +391,8 @@ export function FarField({ children }: { children: React.ReactNode }) {
         a *= smooth(70, 130, u + top.top);
         if (a < 0.01) continue;
         for (const q of [c, k]) {
-          q.setTransform(dpr * s, 0, 0, dpr * s, dpr * l, dpr * u);
+          const z = q === c ? fineness : dpr;
+          q.setTransform(z * s, 0, 0, z * s, z * l, z * u);
           q.lineWidth = Math.max(1.5, 0.85 / s);
           q.lineCap = "round";
         }
@@ -409,7 +416,7 @@ export function FarField({ children }: { children: React.ReactNode }) {
       size();
       draw(performance.now());
     });
-    ro.observe(canvas);
+    ro.observe(canvas.parentElement ?? canvas);
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting && !still;
       if (visible && !raf) raf = requestAnimationFrame(loop);

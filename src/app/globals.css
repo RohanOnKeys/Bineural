@@ -319,7 +319,8 @@ a {
 .flow-dots {
   image-rendering: auto;
 }
-.flow-dots:not([data-on]) {
+.flow-dots:not([data-on]),
+.film-dots:not([data-on]) {
   visibility: hidden;
 }
 /* the film itself is never seen, only its dithered copy (film-dither.tsx) */
@@ -415,19 +416,21 @@ a {
 .team {
   --ink: #ffffff;
   position: relative;
+  overflow: clip;
   margin: 0 5px 5px;
   padding: clamp(56px, 7vw, 104px) max(var(--pad), calc((100% - var(--in)) / 2));
   border-radius: var(--frame-r);
   background: #6f8f79;
   color: #ffffff;
 }
-/* a film behind it all, faint, clear of words and portraits (film-dither.tsx)  */
+/* a film behind it all, faint, clear of words and portraits (film-dither.tsx) */
 .film-behind {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   border-radius: inherit;
+  image-rendering: pixelated;
   pointer-events: none;
 }
 .team > :not(.film-behind, .film-source) {
@@ -829,6 +832,7 @@ a {
 }
 /* the morph (morph.tsx): liquid light behind the opening's words  */
 .morph {
+  image-rendering: pixelated;
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1067,6 +1071,7 @@ a {
   position: relative;
 }
 .far-field {
+  overflow: clip;
   position: sticky;
   top: 0;
   display: block;
@@ -1076,6 +1081,7 @@ a {
   pointer-events: none;
 }
 .far-field canvas {
+  image-rendering: pixelated;
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1209,6 +1215,7 @@ a {
 /* the textured dark band: edge to edge, words on the left, a list on the right */
 .tl-band {
   position: relative;
+  overflow: clip;
   display: flex;
   align-items: center;
   min-height: 100svh;
@@ -1454,12 +1461,12 @@ a {
   width: 14px;
   height: 14px;
 }
-/* the name across the footer's whole width, see-through white, the letters evenly spread; the footer's
-   bottom edge cuts it a touch below the bar of the e (0.22em above the baseline in Didact Gothic)  */
+/* the name across the footer's whole width, see-through white, the letters evenly spread and whole,
+   standing right on the footer's bottom edge (Didact Gothic's baseline is 0.89em down its line) */
 .foot-word {
   display: flex;
   justify-content: space-between;
-  height: 0.71em;
+  height: 0.89em;
   margin-top: clamp(48px, 7vw, 110px);
   overflow: hidden;
   font-size: 17vw;

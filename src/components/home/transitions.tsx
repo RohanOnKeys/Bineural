@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { setVar } from "@/lib/kept";
 
 /**
  * Scroll transitions for the landing, after tacitlabs.co:
@@ -39,12 +40,15 @@ export function Transitions() {
       raf = requestAnimationFrame(() => {
         raf = 0;
         const vh = window.innerHeight;
-        if (open) open.style.setProperty("--out", clamp(window.scrollY / (open.offsetHeight * 0.85)).toFixed(3));
+        // everything is measured first and changed after, so the page is laid out once a frame
+        const out = open ? clamp(window.scrollY / (open.offsetHeight * 0.85)) : 0;
         // from the frame's bottom at the foot of the window to 35% down it
-        if (frame) frame.style.setProperty("--seam", clamp((vh - frame.getBoundingClientRect().bottom) / (vh * 0.65)).toFixed(3));
+        const seam = frame ? clamp((vh - frame.getBoundingClientRect().bottom) / (vh * 0.65)) : 0;
         // from the contact section's top at 95% of the window to halfway up it
-        if (band && contact)
-          band.style.setProperty("--band-out", clamp((vh * 0.95 - contact.getBoundingClientRect().top) / (vh * 0.45)).toFixed(3));
+        const bandOut = contact ? clamp((vh * 0.95 - contact.getBoundingClientRect().top) / (vh * 0.45)) : 0;
+        if (open) setVar(open, "--out", out.toFixed(3));
+        if (frame) setVar(frame, "--seam", seam.toFixed(3));
+        if (band) setVar(band, "--band-out", bandOut.toFixed(3));
       });
     };
     onScroll();

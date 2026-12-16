@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { setVar } from "@/lib/kept";
 
 /**
  * The way into the footer: as it rises from the bottom of the window to sit fully in view, --dusk
@@ -15,7 +16,7 @@ export function BarTone() {
       raf = 0;
       const foot = document.querySelector<HTMLElement>(".site-footer")?.getBoundingClientRect();
       const dusk = foot ? Math.min(1, Math.max(0, (window.innerHeight - foot.top) / Math.max(1, foot.height))) : 0;
-      root.style.setProperty("--dusk", dusk.toFixed(3));
+      setVar(root, "--dusk", dusk.toFixed(3));
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);

@@ -83,8 +83,12 @@ export function FlowDots({ name }: { name: string }) {
       gl.uniform1f(u("uT"), still ? 4 : (now - t0) / 1000);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
+    let last = 0;
     const loop = (now: number) => {
-      draw(now);
+      if (now - last > 30) {
+        last = now;
+        draw(now);
+      }
       raf = visible && !still && !dead ? requestAnimationFrame(loop) : 0;
     };
     const start = () => {

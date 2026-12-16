@@ -27,6 +27,24 @@ export function whenReady(img: HTMLImageElement, then: () => void) {
   else img.addEventListener("load", then, { once: true });
 }
 
+const cuts = new Map<string, Promise<ImageBitmap[]>>();
+
+/** a tall strip of frames cut into single pictures, once: drawing out of the whole strip each time is slow */
+export function keptFrames(img: HTMLImageElement, cols: number, rows: number, count: number): Promise<ImageBitmap[]> {
+  let frames = cuts.get(img.src);
+  if (!frames) {
+    frames = Promise.all(Array.from({ length: count }, (_, i) => createImageBitmap(img, 0, i * rows, cols, rows)));
+    frames.catch(() => cuts.delete(img.src));
+    cuts.set(img.src, frames);
+  }
+  return frames;
+}
+
+/** sets a style variable only when it changes: each change restyles everything under the element */
+export function setVar(el: HTMLElement, name: string, value: string) {
+  if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value);
+}
+
 const clocks = new Map<string, number>();
 
 /** when an animation first began, the same every time it is asked */

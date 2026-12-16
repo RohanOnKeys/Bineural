@@ -67,9 +67,9 @@ export function FilmDither({
   const revived = useRevived(ref);
 
   useEffect(() => {
-    const canvas = ref.current, video = film.current;
+    const canvas = ref.current, video = film.current, home = canvas?.parentElement;
     const gl = canvas?.getContext("webgl", { antialias: false, alpha: behind > 0 });
-    if (!canvas || !video || !gl) return; // the plain sage
+    if (!canvas || !video || !home || !gl) return; // the plain sage
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const prog = gl.createProgram()!;
@@ -103,7 +103,9 @@ export function FilmDither({
     };
     const textures = [texture(0, "uFilm", gl.LINEAR, gl.CLAMP_TO_EDGE), texture(1, "uNoise", gl.NEAREST, gl.REPEAT)];
 
-    let raf = 0, visible = true, dead = false, grained = false, shown = -1;
+    let raf = 0, visible = true, dead = false, grained = false, shown = -1, last = 0, asked = 0;
+    // drawn when the film has a new frame, not at every turn of the screen
+    const eachFrame = "requestVideoFrameCallback" in video;
     const draw = (again = false) => {
       if (!grained || video.readyState < 2) return;
       if (video.currentTime === shown && !again) return; // the same frame still
@@ -111,22 +113,38 @@ export function FilmDither({
       gl.activeTexture(gl.TEXTURE0);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      canvas.dataset.on = "1";
+      if (!canvas.dataset.on) canvas.dataset.on = "1";
     };
-    const loop = () => {
+    const onFrame = () => {
+      asked = 0;
+      if (dead) return;
       draw();
+      if (visible) asked = video.requestVideoFrameCallback(onFrame);
+    };
+    const loop = (now: number) => {
+      if (now - last > 38) {
+        last = now;
+        draw();
+      }
       raf = visible && !dead ? requestAnimationFrame(loop) : 0;
     };
     const start = () => {
       if (dead) return;
       if (!still) video.play().catch(() => {}); // a phone saving power may refuse: the first frame stays
-      if (!raf) raf = requestAnimationFrame(loop);
+      draw(true);
+      if (eachFrame) {
+        if (!asked) asked = video.requestVideoFrameCallback(onFrame);
+      } else if (!raf) raf = requestAnimationFrame(loop);
     };
     const size = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2), w = canvas.clientWidth, h = canvas.clientHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2), w = home.clientWidth, h = home.clientHeight;
       if (!w || !h) return;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
+      // one pixel of the canvas to a dot; the page scales it up by whole screen pixels
+      const cell = Math.max(1, Math.round((fine ? 1.3 : behind ? 1.8 : w < 768 ? 1.5 : 2.4) * dpr)), k = dpr / cell;
+      canvas.width = Math.ceil(w * k);
+      canvas.height = Math.ceil(h * k);
+      canvas.style.width = `${canvas.width / k}px`;
+      canvas.style.height = `${canvas.height / k}px`;
       gl.viewport(0, 0, canvas.width, canvas.height);
       const turned = w > h ? turn : 0; // a tall film stays upright in a tall place
       const shape = w / h / (turn && !turned ? 1 / filmShape : filmShape); // it covers the place, cropped at the sides or top and bottom
@@ -141,7 +159,7 @@ export function FilmDither({
           if (!q.width) continue;
           [l, t, r, b] = [Math.min(l, q.left - box.left), Math.min(t, q.top - box.top), Math.max(r, q.right - box.left), Math.max(b, q.bottom - box.top)];
         }
-        if (r > l) clear.set([((l + r) / 2) * dpr, ((t + b) / 2) * dpr, ((r - l) / 2 + 8) * dpr, ((b - t) / 2 + 8) * dpr], i * 4);
+        if (r > l) clear.set([((l + r) / 2) * k, ((t + b) / 2) * k, ((r - l) / 2 + 8) * k, ((b - t) / 2 + 8) * k], i * 4);
       });
       gl.uniform2f(u("uRes"), canvas.width, canvas.height);
       const across = Math.min(1, shape);
@@ -150,8 +168,8 @@ export function FilmDither({
       gl.uniform4f(u("uFit"), across, down, Math.min(turn || behind ? 0.5 : 0.66, 1 - across / 2), 0.5);
       gl.uniform1f(u("uBare"), behind ? 1 : 0);
       gl.uniform1f(u("uStrength"), behind || 1);
-      gl.uniform1f(u("uCell"), Math.max(1, Math.round((fine ? 1.3 : behind ? 1.8 : w < 768 ? 1.5 : 2.4) * dpr)));
-      gl.uniform1f(u("uTop"), 62 * dpr);
+      gl.uniform1f(u("uCell"), 1);
+      gl.uniform1f(u("uTop"), 62 * k);
       gl.uniform1f(u("uHead"), header ? 1 : 0);
       gl.uniform1f(u("uTurn"), turned);
       gl.uniform1f(u("uFine"), fine ? 1 : 0);
@@ -171,7 +189,7 @@ export function FilmDither({
     });
 
     const ro = new ResizeObserver(size);
-    ro.observe(canvas);
+    ro.observe(home);
     document.fonts.ready.then(() => !dead && size());
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
@@ -183,6 +201,7 @@ export function FilmDither({
       dead = true;
       video.pause();
       cancelAnimationFrame(raf);
+      if (asked) video.cancelVideoFrameCallback(asked);
       ro.disconnect();
       io.disconnect();
       textures.forEach((t) => gl.deleteTexture(t));
@@ -194,7 +213,7 @@ export function FilmDither({
   return (
     <>
       <video ref={film} className="film-source" src={src} muted loop playsInline preload="auto" tabIndex={-1} aria-hidden />
-      <canvas ref={ref} className={behind ? "film-behind" : "stage-clip flow-dots"} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })} />
+      <canvas ref={ref} className={behind ? "film-behind" : "stage-clip film-dots"} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })} />
     </>
   );
 }

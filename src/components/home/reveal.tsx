@@ -25,7 +25,7 @@ export function Reveal({
     if (!sec || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
       return;
     const words = [...sec.querySelectorAll<HTMLElement>(".rv-w")];
-    let raf = 0;
+    let raf = 0, was = -1;
     const update = () => {
       raf = 0;
       const b = sec.getBoundingClientRect();
@@ -34,7 +34,9 @@ export function Reveal({
         1,
         Math.max(0, (-b.top + window.innerHeight * 0.35) / run),
       );
-      const lit = p * words.length * 1.25;
+      const lit = Math.ceil(p * words.length * 1.25);
+      if (lit === was) return;
+      was = lit;
       words.forEach((w, i) => w.classList.toggle("is-dim", i >= lit));
     };
     const onScroll = () => {
