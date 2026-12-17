@@ -135,7 +135,7 @@ export function SiteFooter() {
           <LogoMark />
         </Link>
         <span className="foot-print">
-          <span>© 2026 Bineural</span>
+          <span>© Bineural 2026</span>
           <span className="foot-theme">
             <ThemeToggle />
           </span>
