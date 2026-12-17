@@ -71,45 +71,62 @@ export function SiteHeader({ current, float }: { current?: Section; float?: bool
   );
 }
 
+// the footer's columns, as on most company sites: a heading, then its links
+const FOOT = [
+  {
+    title: "Company",
+    links: [
+      { label: "Platform", href: "/platform" },
+      { label: "About", href: "/about" },
+      { label: "Contact", href: "/contact" },
+      { label: "Request access", href: "/contact" },
+    ],
+  },
+  {
+    title: "Social",
+    links: [
+      { label: "LinkedIn", href: "https://www.linkedin.com/company/bineural_org" },
+      { label: "X", href: "https://x.com/BineuralAI" },
+      { label: "Email", href: `mailto:${CONTACT_EMAIL}` },
+    ],
+  },
+  {
+    title: "Terms & Policies",
+    links: [
+      { label: "Terms of Service", href: "/terms" },
+      { label: "Privacy Policy", href: "/privacy" },
+    ],
+  },
+];
+
 /** On every page: the root layout renders it. Two lists of links, a line of small print, and the name across its foot, in outline. */
 export function SiteFooter() {
   return (
     <footer className="site-footer" data-tone="dark">
-      <div className="foot-grid">
-        <ul>
-          <li>
-            <Link href="/platform">platform</Link>
-          </li>
-          <li>
-            <Link href="/about">about</Link>
-          </li>
-          <li>
-            <Link href="/contact">contact</Link>
-          </li>
-          <li>
-            <a href={`mailto:${CONTACT_EMAIL}`}>request access</a>
-          </li>
-        </ul>
-        <ul>
-          <li>
-            <a href="https://x.com/BineuralAI" target="_blank" rel="noopener noreferrer">
-              x.com
-            </a>
-          </li>
-          <li>
-            <a href="https://www.linkedin.com/company/bineural_org" target="_blank" rel="noopener noreferrer">
-              linkedin.com
-            </a>
-          </li>
-          <li>
-            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-          </li>
-        </ul>
-      </div>
+      <nav className="foot-grid" aria-label="Footer">
+        {FOOT.map((col) => (
+          <div key={col.title}>
+            <p className="foot-head">{col.title}</p>
+            <ul>
+              {col.links.map((l) =>
+                l.href.startsWith("/") ? (
+                  <li key={l.label}>
+                    <Link href={l.href}>{l.label}</Link>
+                  </li>
+                ) : (
+                  <li key={l.label}>
+                    <a href={l.href} {...(l.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                      {l.label}
+                    </a>
+                  </li>
+                ),
+              )}
+            </ul>
+          </div>
+        ))}
+      </nav>
       <div className="foot-small">
-        <span>© Bineural 2026</span>
-        <span>privacy policy</span>
-        <span>terms of use</span>
+        <span>© 2026 Bineural. All rights reserved. Bineural and the Bineural logo are trademarks of Bineural.</span>
         <span className="foot-theme">
           <ThemeToggle />
         </span>
