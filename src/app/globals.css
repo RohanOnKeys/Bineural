@@ -1644,15 +1644,20 @@ html:has(.preload) {
 }
 html:has(.preload),
 html:has(.preload) body {
-  background: #6f8f79;
+  background: var(--paper);
 }
 /* the header's own mark waits until the travelling one has landed on it */
 html:has(.preload) .brand-mark {
   visibility: hidden;
 }
+/* the sage sits 5px in from the window with rounded corners, the page round it, like the landing's frame */
+.preload {
+  background: var(--paper);
+}
 .preload__ground {
   position: absolute;
-  inset: 0;
+  inset: 5px;
+  border-radius: var(--frame-r);
   background: #6f8f79;
 }
 .preload__rim {
@@ -1670,9 +1675,9 @@ html:has(.preload) .brand-mark {
   width: calc(var(--sun-w) * 1.2);
   height: calc(var(--sun-h) * 1.2);
   background: url(/plates/preload-marks.png) 0 0 / 100% 1800% no-repeat;
-  animation: preload-pics 4.18s linear infinite;
+  animation: preload-pics 2.66s linear infinite;
 }
-/* each round, 0.22s a beat: the real logo, then the mark drawn eighteen ways, as in the owner's reference */
+/* each round, 0.14s a beat: the real logo, then the mark drawn eighteen ways, as in the owner's reference */
 @keyframes preload-pics {
   0% { opacity: 0; background-position: 0 0%; animation-timing-function: steps(1, end); }
   5.263% { opacity: 1; background-position: 0 0%; animation-timing-function: steps(18, jump-none); }
@@ -1682,7 +1687,7 @@ html:has(.preload) .brand-mark {
   color: #ffffff;
   opacity: 0;
   transform-origin: 0 0;
-  animation: preload-logo 4.18s linear infinite;
+  animation: preload-logo 2.66s linear infinite;
 }
 @keyframes preload-logo {
   0% { opacity: 1; animation-timing-function: steps(1, end); }
@@ -1699,6 +1704,8 @@ html:has(.preload) .brand-mark {
 }
 .preload[data-phase="home"] {
   pointer-events: none;
+  background: transparent;
+  transition: background-color 0.9s ease;
 }
 .preload[data-phase="home"] .preload__ground {
   opacity: 0;

@@ -13,7 +13,7 @@ import { LogoMark } from "@/components/logo-mark";
  * moving between pages never shows it again.
  */
 
-const BEAT = 220; // one frame (globals.css, preload-pics and preload-logo)
+const BEAT = 140; // one frame (globals.css, preload-pics and preload-logo)
 const ROUND = BEAT * 19; // the real logo, then the eighteen drawn ones
 const HOLD = 450; // how long the closing logo shows before it leaves
 const AT_LEAST = ROUND; // one full round, then the logo again, then it goes home
@@ -84,7 +84,7 @@ export function Preloader() {
     if (!Ctx) return;
     const ctx = new Ctx();
     let snap: AudioBuffer | null = null;
-    fetch("/sounds/tick.wav")
+    fetch("/sounds/mouse.wav")
       .then((r) => r.arrayBuffer())
       .then((b) => ctx.decodeAudioData(b))
       .then((b) => (snap = b))
@@ -94,7 +94,7 @@ export function Preloader() {
       const src = ctx.createBufferSource();
       const gain = ctx.createGain();
       src.buffer = snap;
-      gain.gain.value = logo ? 0.7 : 0.45;
+      gain.gain.value = logo ? 0.8 : 0.6;
       src.connect(gain).connect(ctx.destination);
       src.start();
     };
