@@ -1576,7 +1576,7 @@ main > :last-child:not(.stage),
 /* a plain sage field, the mark small and a little above the middle */
 .preload {
   --sun-w: 86px;
-  --sun-h: 93px;
+  --sun-h: 98px;
   --sun-top: calc(40svh - var(--sun-h) / 2);
   position: fixed;
   inset: 0;
@@ -1616,17 +1616,31 @@ html:has(.preload) .brand-mark {
 }
 .preload__sun {
   background: url(/plates/preload-sun.png) 0 0 / 100% 600% no-repeat;
-  animation: preload-swap 2.4s steps(6) infinite;
+  opacity: 0;
+  animation: preload-pics 2.4s linear infinite;
 }
-@keyframes preload-swap {
-  to {
-    background-position: 0 calc(var(--sun-h) * -6);
-  }
+/* the pictures only: the mark itself is the real logo, not the pixel copy in the strip */
+@keyframes preload-pics {
+  0%, 16.6% { opacity: 0; }
+  16.7%, 33.3% { opacity: 1; background-position: 0 calc(var(--sun-h) * -1); }
+  33.4%, 50% { opacity: 0; }
+  50.1%, 66.6% { opacity: 1; background-position: 0 calc(var(--sun-h) * -3); }
+  66.7%, 83.3% { opacity: 0; }
+  83.4%, 100% { opacity: 1; background-position: 0 calc(var(--sun-h) * -5); }
 }
 .preload__rim {
   color: #ffffff;
-  opacity: 0;
+  opacity: 1;
   transform-origin: 0 0;
+  animation: preload-logo 2.4s linear infinite;
+}
+@keyframes preload-logo {
+  0%, 16.6% { opacity: 1; }
+  16.7%, 33.3% { opacity: 0; }
+  33.4%, 50% { opacity: 1; }
+  50.1%, 66.6% { opacity: 0; }
+  66.7%, 83.3% { opacity: 1; }
+  83.4%, 100% { opacity: 0; }
 }
 /* the green fades and the mark travels to the header */
 .preload[data-phase="home"] {
@@ -1634,19 +1648,25 @@ html:has(.preload) .brand-mark {
 }
 .preload[data-phase="home"] .preload__sun {
   visibility: hidden;
+  animation: none;
 }
 .preload[data-phase="home"] .preload__ground {
   opacity: 0;
   transition: opacity 0.9s ease;
 }
 .preload[data-phase="home"] .preload__rim {
+  animation: none;
   opacity: 1;
   transform: translate(var(--to-x), var(--to-y)) scale(var(--to-s));
   transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @media (prefers-reduced-motion: reduce) {
-  .preload__sun {
+  .preload__sun,
+  .preload__rim {
     animation: none;
+  }
+  .preload__sun {
+    opacity: 0;
   }
   .preload[data-phase="home"] {
     opacity: 0;
