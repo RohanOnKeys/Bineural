@@ -11,6 +11,11 @@ Sources of the artwork in `public/plates/`, kept here rather than on the site.
   "7 Tesla MRI of the ex vivo human brain at 100 micron resolution" (Edlow et al., Massachusetts General Hospital),
   Wikimedia Commons, CC0.
 - **Behind the founders on About** (`founders.mp4`): Pexels video 14683946, free Pexels licence.
+- **Preloader meadow** (`preload-scene.mp4`, `preload-scene.png`): a clip supplied by the owner (source and licence
+  to be confirmed), the planet in its sky taken out (`design/preloader/scene.py`).
+- **Preloader sun** (`preload-sun.png`, `design/preloader/sun.py`): the head scan and the orchid were supplied by the
+  owner (source and licence to be confirmed); the kidney bean is cut from "Red kidney beans 2024-11-27.jpg",
+  Wikimedia Commons, CC0.
 - **Landing band** (`band.mp4`): a clip supplied by the owner (source and licence to be confirmed).
 - **About heading** (`neurons.mp4`): a clip supplied by the owner (source and licence to be confirmed).
 - Engravings from Sobotta's atlas (1908), Cajal's drawings, the 1859 phonautograph and Berger's EEG of 1929:

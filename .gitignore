@@ -43,3 +43,6 @@ next-env.d.ts
 # local agent notes
 AGENTS.md
 CLAUDE.md
+
+# preloader sources and scratch (design/preloader/*.py read from here)
+/.preload-ref/

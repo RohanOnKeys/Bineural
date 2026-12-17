@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Caveat, Didact_Gothic, IBM_Plex_Mono, Instrument_Serif } from "next/font/google";
 import { LoadAhead } from "@/components/load-ahead";
+import { Preloader } from "@/components/preloader";
 import { SelectionDigits } from "@/components/selection-digits";
 import { SiteFooter } from "@/components/site-chrome";
 import { THEME_SCRIPT } from "@/components/theme-toggle";
@@ -54,6 +55,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>
+        <Preloader />
+        <noscript>
+          <style>{".preload{display:none}"}</style>
+        </noscript>
         {children}
         <SiteFooter />
         <SelectionDigits />
