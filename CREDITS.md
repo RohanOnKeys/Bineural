@@ -13,7 +13,7 @@ Sources of the artwork in `public/plates/`, kept here rather than on the site.
 - **Behind the founders on About** (`founders.mp4`): Pexels video 14683946, free Pexels licence.
 - **Preloader meadow** (`preload-scene.mp4`, `preload-scene.png`): a clip supplied by the owner (source and licence
   to be confirmed), the planet in its sky taken out (`design/preloader/scene.py`).
-- **Preloader sun** (`preload-sun.png`, `design/preloader/sun.py`): the false-colour picture of the brain from above, the brain
+- **Preloader sun** (`preload-pics.png`, `design/preloader/sun.py`): the false-colour picture of the brain from above, the brain
   drawn as a circuit (it carries a stock-photo watermark, so a licence is needed) and the leaf skeleton were supplied by the owner (source and licence to be confirmed).
 - **Landing band** (`band.mp4`): a clip supplied by the owner (source and licence to be confirmed).
 - **About heading** (`neurons.mp4`): a clip supplied by the owner (source and licence to be confirmed).

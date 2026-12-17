@@ -1,5 +1,5 @@
 """
-The preloader's sun: a tall strip of frames (public/plates/preload-sun.png, stacked top to bottom,
+The preloader's sun: a tall strip of frames (public/plates/preload-pics.png, stacked top to bottom,
 one pixel per dot): the three pictures played after the site's own mark, each cut out in its own
 shape, all three the owner's: a brain seen from above, a leaf skeleton stood upright and a brain
 drawn as a circuit. Atkinson-dithered in the site's three tones on the sage; around each shape it is
@@ -107,5 +107,5 @@ leaf_lv = atkinson(np.where(leaf_in, np.clip(veins * 1.15 + 0.12, 0, 1), 0))
 leaf_lv = np.where(leaf_in & ~nd.binary_erosion(leaf_in, iterations=1), 2, leaf_lv)
 
 frames = [frame(brain, brain_in), frame(leaf_lv, leaf_in), frame(circuit, circuit_in)]
-Image.fromarray(np.concatenate(frames, 0), "RGBA").save(f"{OUT}/preload-sun.png", optimize=True)
+Image.fromarray(np.concatenate(frames, 0), "RGBA").save(f"{OUT}/preload-pics.png", optimize=True)
 print("frames", len(frames), "size", W, H)

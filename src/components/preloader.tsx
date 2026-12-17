@@ -7,7 +7,7 @@ import { LogoMark } from "@/components/logo-mark";
 /**
  * The first thing a visitor sees, until the site has loaded: a plain sage field, with the mark
  * centred a little above the middle. Played by CSS before any script: the real mark, then a brain,
- * a leaf skeleton and a circuit brain (/plates/preload-sun.png, design/preloader/sun.py), round
+ * a leaf skeleton and a circuit brain (/plates/preload-pics.png, design/preloader/sun.py), round
  * again. Once everything is in, at the mark's next turn, the green fades, the mark moves up into the
  * header's place at the top left, and the site is there underneath. Only on a full load: moving
  * between pages never shows it again.
@@ -23,7 +23,7 @@ const HOME = 900; // the mark travelling to the header
 type Phase = "wait" | "home" | "gone";
 
 export function Preloader() {
-  preload("/plates/preload-sun.png", { as: "image", fetchPriority: "high" });
+  preload("/plates/preload-pics.png", { as: "image", fetchPriority: "high" });
 
   const [phase, setPhase] = useState<Phase>("wait");
   const root = useRef<HTMLDivElement>(null);
