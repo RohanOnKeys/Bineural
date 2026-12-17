@@ -126,7 +126,7 @@ export function SiteFooter() {
         ))}
       </nav>
       <div className="foot-small">
-        <span>© 2026 Bineural. All rights reserved. Bineural and the Bineural logo are trademarks of Bineural.</span>
+        <span>© 2026 Bineural</span>
         <span className="foot-theme">
           <ThemeToggle />
         </span>
