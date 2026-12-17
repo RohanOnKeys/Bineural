@@ -1573,33 +1573,16 @@ main > :last-child:not(.stage),
 }
 
 /* ---------------------------------------------------------------- preloader */
-/* the meadow with the mark as its sun (preloader.tsx); the sprite is drawn by whole pixels, so the
-   sun's size goes up in steps: 1, 1.5, 2 or 3 css px to a dot */
+/* a plain sage field, the mark small and a little above the middle */
 .preload {
-  --sun-s: 1;
-  --sun-w: calc(208px * var(--sun-s));
-  --sun-h: calc(224px * var(--sun-s));
-  --sun-top: max(76px, calc(38svh - var(--sun-h) / 2));
+  --sun-w: 86px;
+  --sun-h: 93px;
+  --sun-top: calc(40svh - var(--sun-h) / 2);
   position: fixed;
   inset: 0;
   z-index: 100;
   overflow: hidden;
   animation: preload-failsafe 0.4s 15s forwards; /* if the script never comes */
-}
-@media (min-height: 560px) and (min-width: 340px) {
-  .preload {
-    --sun-s: 1.5;
-  }
-}
-@media (min-height: 800px) and (min-width: 600px) {
-  .preload {
-    --sun-s: 2;
-  }
-}
-@media (min-height: 1250px) and (min-width: 1000px) {
-  .preload {
-    --sun-s: 3;
-  }
 }
 @keyframes preload-failsafe {
   to {
@@ -1618,25 +1601,10 @@ html:has(.preload) body {
 html:has(.preload) .brand-mark {
   visibility: hidden;
 }
-.preload__dive {
+.preload__ground {
   position: absolute;
   inset: 0;
-  transform-origin: 50% calc(var(--sun-top) + var(--sun-h) / 2);
-}
-.preload__scene {
-  position: absolute;
-  inset: 0;
-  background: #6f8f79 url(/plates/preload-scene.png) 50% 50% / cover no-repeat;
-  image-rendering: pixelated;
-}
-.preload__meadow {
-  position: absolute;
-  top: 0;
-  left: 0;
-  image-rendering: pixelated;
-}
-.preload__meadow:not([data-on]) {
-  visibility: hidden;
+  background: #6f8f79;
 }
 .preload__sun,
 .preload__rim {
@@ -1648,7 +1616,6 @@ html:has(.preload) .brand-mark {
 }
 .preload__sun {
   background: url(/plates/preload-sun.png) 0 0 / 100% 600% no-repeat;
-  image-rendering: pixelated;
   animation: preload-swap 2.4s steps(6) infinite;
 }
 @keyframes preload-swap {
@@ -1661,14 +1628,14 @@ html:has(.preload) .brand-mark {
   opacity: 0;
   transform-origin: 0 0;
 }
-/* the meadow fades and the mark travels to the header */
+/* the green fades and the mark travels to the header */
 .preload[data-phase="home"] {
   pointer-events: none;
 }
 .preload[data-phase="home"] .preload__sun {
   visibility: hidden;
 }
-.preload[data-phase="home"] .preload__scene {
+.preload[data-phase="home"] .preload__ground {
   opacity: 0;
   transition: opacity 0.9s ease;
 }
