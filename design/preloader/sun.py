@@ -1,14 +1,15 @@
 """
 The preloader's sun: a tall strip of frames (public/plates/preload-sun.png, stacked top to bottom,
 one pixel per dot). The whole Bineural mark, braces and star, alternates with three pictures on
-their own, each cut out in its own shape: a brain (the owner's scan), an orchid (the owner's) and a
-pair of kidney beans facing each other like two halves of a brain (one bean from "Red kidney beans
-2024-11-27", Wikimedia Commons, CC0, cut out and mirrored). Atkinson-dithered in the site's three
-tones on the sage; around each shape it is clear.
+their own, each cut out in its own shape, all three the owner's: a brain seen from above, a brain
+drawn as a circuit and a leaf skeleton, stood upright. Atkinson-dithered in the site's three tones on
+the sage; around each shape it is clear.
 
-  python sun.py <folder with brain.jpg, orchid.png, beans.jpg> <public/plates>
+  python sun.py <folder with brain-top.jpg, circuit.png, leaf.png> <public/plates>
 """
+import re
 import sys
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -16,61 +17,29 @@ from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
 SRC, OUT = sys.argv[1], sys.argv[2]
-W, H = 208, 224  # half the mark's viewBox (416 x 448)
-X0, Y0, K = 302, 272, 0.5
+W, H = 208, 237  # the mark's proportions (viewBox 0 0 568 647)
 SS = 4  # drawn this much larger, then reduced, for clean edges
 
 SAGE, PALE, WHITE = (111, 143, 121), (180, 200, 185), (255, 255, 255)
 
-
-def path(d):
-    return [[tuple(map(float, q.split())) for q in seg.split("L")] for seg in d.split("M")[1:]]
-
-
-LEFT = path("M435 306L434 318L427 330L395 342L386 354L384 366L384 390L377 402L349 414L338 426L335 438L335 558L338 570L347 582L376 594L383 606L384 630L387 642L397 654L427 666L432 678L433 686")[0]
-RIGHT = path("M584 306L585 318L592 330L624 342L633 354L635 366L635 390L642 402L670 414L681 426L684 438L684 558L681 570L672 582L643 594L636 606L635 630L632 642L622 654L592 666L587 678L586 686")[0]
-ARMS = path("M405 447L442 447L470 458M462 392L462 430L470 458M405 553L442 553L470 542M462 608L462 570L470 542"
-            "M615 447L578 447L550 458M558 392L558 430L550 458M615 553L578 553L550 542M558 608L558 570L550 542")
-SPOKES = path("M470 458L510 500L550 458M470 542L510 500L550 542")
-ENDS = [(435, 306), (433, 686), (584, 306), (586, 686)]
+# the mark itself, the same filled outline the site draws (src/components/logo-mark.tsx)
+_tsx = Path(__file__).resolve().parents[2] / "src/components/logo-mark.tsx"
+_d = re.search(r"const MARK = `([^`]+)`", _tsx.read_text(encoding="utf-8")).group(1)
+_vb = re.search(r'MARK_VIEWBOX = "([^"]+)"', _tsx.read_text(encoding="utf-8")).group(1).split()
+_vx, _vy, _vw, _vh = map(float, _vb)
 
 
-def to_px(p):
-    return ((p[0] - X0) * K * SS, (p[1] - Y0) * K * SS)
-
-
-def stroke(draw, line, width):
-    q = [to_px(p) for p in line]
-    w = width * K * SS
-    draw.line(q, fill=255, width=int(round(w)), joint="curve")
-    for x, y in (q[0], q[-1]):
-        draw.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=255)
-
-
-def mask(parts):
+def mark_mask():
     im = Image.new("L", (W * SS, H * SS), 0)
     d = ImageDraw.Draw(im)
-    if "fill" in parts:
-        d.polygon([to_px(p) for p in LEFT + RIGHT[::-1]], fill=255)
-    if "braces" in parts:
-        stroke(d, LEFT, 46)
-        stroke(d, RIGHT, 46)
-        for p in ENDS:
-            x, y = to_px(p)
-            r = 26 * K * SS
-            d.ellipse([x - r, y - r, x + r, y + r], fill=255)
-    if "star" in parts:
-        for a in ARMS:
-            stroke(d, a, 30)
-        for s in SPOKES:
-            stroke(d, s, 40)
+    sx, sy = W * SS / _vw, H * SS / _vh
+    for seg in _d.split("M")[1:]:
+        pts = [tuple(map(float, q.split())) for q in seg.rstrip("Z").split("L")]
+        d.polygon([((x - _vx) * sx, (y - _vy) * sy) for x, y in pts], fill=255)
     return np.asarray(im.resize((W, H), Image.BOX)) > 127
 
 
-SIL = mask({"fill", "braces", "star"})
-BRACES = mask({"braces"})
-STAR = mask({"star"})
-MARK = BRACES | STAR
+MARK = mark_mask()
 
 
 def atkinson(tone):
@@ -126,45 +95,40 @@ def frame(levels, solid):
     return np.dstack([rgb, np.where(solid, 255, 0).astype(np.uint8)])
 
 
-# the brain: the head scan on its dark ground; the orange vessels and the bone light, the grey tissue dim
-brain_rgb, brain_in = fit(cut_dark_ground("brain.jpg", 0.2), margin=4)
-vessels = np.clip(brain_rgb[..., 0] * 1.1 - brain_rgb[..., 2] * 0.55, 0, 1) + (brain_rgb.min(-1) > 0.8) * 0.6
-brain = atkinson(np.where(brain_in, np.clip((vessels - 0.05) / 0.65, 0, 1), 0))
+# the brain from above, in false colour on black: every fold light whatever its colour, the grooves dark
+brain_rgb, brain_in = fit(cut_dark_ground("brain-top.jpg", 0.12), margin=4)
+brain = atkinson(np.where(brain_in, tone(brain_rgb.max(-1, keepdims=True).repeat(3, -1), 0.38, 0.9, 1.25), 0))
+brain = np.where(brain_in & ~nd.binary_erosion(brain_in, iterations=1), 2, brain)
 
-# the orchid on black
-orchid_rgb, orchid_in = fit(cut_dark_ground("orchid.png", 0.12), margin=4)
-orchid = atkinson(np.where(orchid_in, tone(orchid_rgb, 0.12, 0.9), 0))
+# the brain drawn as a circuit, black lines on white: the lines turn white, a little thickened so they
+# hold together this small; the faint grey behind them drops out
+g = np.asarray(Image.open(f"{SRC}/circuit.png").convert("L"))
+lines = nd.binary_dilation(g < 128, iterations=1)
+ys, xs = np.nonzero(lines)
+lines = lines[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
+ink = np.repeat((lines * 255).astype(np.uint8)[..., None], 3, -1)
+circuit_rgb, circuit_box = fit(np.dstack([ink, np.full(lines.shape, 255, np.uint8)]), margin=6)
+circuit = atkinson(np.where(circuit_box, tone(circuit_rgb, 0.15, 0.7), 0))
+circuit_in = circuit > 0
 
-# one kidney bean, cut out of the pile, turned upright with its dent inward, and its mirror image
-img = cv2.imread(f"{SRC}/beans.jpg")
-x, y, w, h = 5, 225, 305, 205
-m = np.zeros(img.shape[:2], np.uint8)
-cv2.grabCut(img, m, (x, y, w, h), np.zeros((1, 65)), np.zeros((1, 65)), 8, cv2.GC_INIT_WITH_RECT)
-m = (m == 1) | (m == 3)
+# the leaf skeleton, cut off its grey checkered ground by colour, stood upright on its midrib
+img = np.asarray(Image.open(f"{SRC}/leaf.png").convert("RGB"))
+sat = cv2.cvtColor(img, cv2.COLOR_RGB2HSV)[..., 1]
+m = nd.binary_fill_holes(nd.binary_closing(sat > 40, iterations=2))
 lab, n = nd.label(m)
-m = nd.binary_opening(lab == 1 + np.argmax(nd.sum(m, lab, range(1, n + 1))), iterations=2)
-m = nd.gaussian_filter(m.astype(np.float32), 1.5) > 0.5
-bean = Image.fromarray(np.dstack([img[..., ::-1], m * 255]).astype(np.uint8)[y : y + h, x : x + w], "RGBA")
-# stood upright along its length
-ys, xs = np.nonzero(np.asarray(bean)[..., 3] > 127)
-evals, evecs = np.linalg.eigh(np.cov(np.stack([xs, ys])))
-ax, ay = evecs[:, np.argmax(evals)]
-bean = bean.rotate(np.degrees(np.arctan2(ay, ax)) - 90, expand=True, resample=Image.BICUBIC)
-bean = bean.crop(bean.getbbox())
-# its dent to the right, like the left half of a brain: the hollow side carries less of it
-ys, xs = np.nonzero(np.asarray(bean)[..., 3] > 127)
-if xs.mean() > bean.width / 2:
-    bean = bean.transpose(Image.FLIP_LEFT_RIGHT)
-pair = Image.new("RGBA", (bean.width * 2 + 6, bean.height), (0, 0, 0, 0))
-pair.alpha_composite(bean, (0, 0))
-pair.alpha_composite(bean.transpose(Image.FLIP_LEFT_RIGHT), (bean.width + 6, 0))
-beans_rgb, beans_in = fit(np.asarray(pair), margin=14)
-beans = atkinson(np.where(beans_in, tone(beans_rgb, 0.18, 0.62, 1.2), 0))
-# its rim in white, so the dark red reads on the sage
-beans = np.where(beans_in & ~nd.binary_erosion(beans_in, iterations=2), 2, beans)
+m = nd.binary_opening(lab == 1 + np.argmax(nd.sum(m, lab, range(1, n + 1))), iterations=1)
+leaf = Image.fromarray(np.dstack([img, m * 255]).astype(np.uint8), "RGBA")
+base, tip = (235, 515), (590, 112)  # where the stalk meets the blade, and the tip
+leaf = leaf.rotate(np.degrees(np.arctan2(tip[0] - base[0], base[1] - tip[1])), expand=True, resample=Image.BICUBIC)
+leaf = leaf.crop(leaf.getbbox())
+leaf_rgb, leaf_in = fit(np.asarray(leaf), margin=6)
+# the veins light, the thin skin between them a faint light green
+veins = 1 - tone(leaf_rgb, 0.25, 0.85)
+leaf_lv = atkinson(np.where(leaf_in, np.clip(veins * 1.15 + 0.12, 0, 1), 0))
+leaf_lv = np.where(leaf_in & ~nd.binary_erosion(leaf_in, iterations=1), 2, leaf_lv)
 
-# the whole mark, solid white, the meadow showing between its strokes
+# the whole mark, solid white, the sage showing between its strokes
 mark = frame(np.full((H, W), 2, np.uint8), MARK)
-frames = [mark, frame(brain, brain_in), mark, frame(orchid, orchid_in), mark, frame(beans, beans_in)]
+frames = [mark, frame(brain, brain_in), mark, frame(circuit, circuit_in), mark, frame(leaf_lv, leaf_in)]
 Image.fromarray(np.concatenate(frames, 0), "RGBA").save(f"{OUT}/preload-sun.png", optimize=True)
 print("frames", len(frames), "size", W, H)

@@ -7,7 +7,7 @@ import { LogoMark } from "@/components/logo-mark";
 /**
  * The first thing a visitor sees, until the site has loaded: a plain sage field, with the mark
  * centred a little above the middle. It swaps, played by CSS before any script, between the real
- * mark and a brain, an orchid and a pair of kidney beans (/plates/preload-sun.png,
+ * mark and a brain, a circuit brain and a leaf skeleton (/plates/preload-sun.png,
  * design/preloader/sun.py). Once everything is in, the green fades, the mark moves up into the
  * header's place at the top left, and the site is there underneath. Only on a full load: moving
  * between pages never shows it again.
