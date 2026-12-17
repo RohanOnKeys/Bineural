@@ -1573,11 +1573,11 @@ main > :last-child:not(.stage),
 }
 
 /* ---------------------------------------------------------------- preloader */
-/* a plain sage field, the mark small and a little above the middle */
+/* a plain sage field, the mark small in the very middle of the screen */
 .preload {
   --sun-w: 86px;
   --sun-h: 98px;
-  --sun-top: calc(40svh - var(--sun-h) / 2);
+  --sun-top: calc(50svh - var(--sun-h) / 2);
   position: fixed;
   inset: 0;
   z-index: 100;

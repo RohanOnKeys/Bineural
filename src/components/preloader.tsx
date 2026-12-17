@@ -6,7 +6,7 @@ import { LogoMark } from "@/components/logo-mark";
 
 /**
  * The first thing a visitor sees, until the site has loaded: a plain sage field, with the mark
- * centred a little above the middle. Played by CSS before any script: the real mark, then the mark
+ * in the very middle. Played by CSS before any script: the real mark, then the mark
  * drawn eighteen ways (/plates/preload-marks.png, design/preloader/marks.py), round again. Once
  * everything is in, at the mark's next turn, it holds a moment, the green fades, the mark moves up
  * into the header's place at the top left, and the site is there underneath. Only on a full load:
