@@ -84,7 +84,7 @@ export function Preloader() {
     if (!Ctx) return;
     const ctx = new Ctx();
     let snap: AudioBuffer | null = null;
-    fetch("/sounds/mouse.wav")
+    fetch("/sounds/press.wav")
       .then((r) => r.arrayBuffer())
       .then((b) => ctx.decodeAudioData(b))
       .then((b) => (snap = b))

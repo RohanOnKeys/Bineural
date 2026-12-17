@@ -15,7 +15,7 @@ Sources of the artwork in `public/plates/`, kept here rather than on the site.
   to be confirmed), the planet in its sky taken out (`design/preloader/scene.py`).
 - **Preloader sun** (`preload-pics.png`, `design/preloader/sun.py`): the false-colour picture of the brain from above, the brain
   drawn as a circuit (it carries a stock-photo watermark, so a licence is needed) and the leaf skeleton were supplied by the owner (source and licence to be confirmed).
-- **Preloader click** (`public/sounds/mouse.wav`): "Computer Mouse Click" by universfield (Pixabay, sound 352734),
+- **Preloader click** (`public/sounds/press.wav`): "Mouse Click" by universfield (Pixabay, sound 351398),
   supplied by the owner, trimmed to the press; Pixabay's licence asks for no credit.
 - **Footer brain** (`footer-spin.mp4`, `design/footer/film_footer.py`): a clip of a wireframe brain turning, supplied
   by the owner (source and licence to be confirmed), cut to one turn and to its light alone.
