@@ -84,26 +84,19 @@ export function Preloader() {
     if (!Ctx) return;
     const ctx = new Ctx();
     let snap: AudioBuffer | null = null;
-    fetch("/sounds/tap.wav")
+    fetch("/sounds/tick.wav")
       .then((r) => r.arrayBuffer())
       .then((b) => ctx.decodeAudioData(b))
       .then((b) => (snap = b))
       .catch(() => {});
-    const click = (deep: boolean) => {
+    const click = (logo: boolean) => {
       if (!snap || ctx.state !== "running") return;
       const src = ctx.createBufferSource();
-      const soft = ctx.createBiquadFilter();
       const gain = ctx.createGain();
       src.buffer = snap;
-      src.playbackRate.value = deep ? 0.85 : 1;
-      soft.type = "lowpass";
-      soft.frequency.value = 1600;
-      soft.Q.value = 0.5;
-      const at = ctx.currentTime;
-      gain.gain.setValueAtTime(0, at);
-      gain.gain.linearRampToValueAtTime(deep ? 0.4 : 0.28, at + 0.004);
-      src.connect(soft).connect(gain).connect(ctx.destination);
-      src.start(at);
+      gain.gain.value = logo ? 0.7 : 0.45;
+      src.connect(gain).connect(ctx.destination);
+      src.start();
     };
 
     let timer = 0;

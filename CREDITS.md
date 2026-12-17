@@ -15,8 +15,10 @@ Sources of the artwork in `public/plates/`, kept here rather than on the site.
   to be confirmed), the planet in its sky taken out (`design/preloader/scene.py`).
 - **Preloader sun** (`preload-pics.png`, `design/preloader/sun.py`): the false-colour picture of the brain from above, the brain
   drawn as a circuit (it carries a stock-photo watermark, so a licence is needed) and the leaf skeleton were supplied by the owner (source and licence to be confirmed).
-- **Preloader tap** (`public/sounds/tap.wav`): "Tap Notification" by lucadialessandro (Pixabay, sound 180637),
-  supplied by the owner, trimmed to the tap; Pixabay's licence asks for no credit.
+- **Preloader tick** (`public/sounds/tick.wav`): "Mouse Click" by matthewvakaliuk73627 (Pixabay, sound 290204),
+  supplied by the owner, trimmed to the press alone; Pixabay's licence asks for no credit.
+- **Footer brain** (`footer-spin.mp4`, `design/footer/film_footer.py`): a clip of a wireframe brain turning, supplied
+  by the owner (source and licence to be confirmed), cut to one turn and to its light alone.
 - **Landing band** (`band.mp4`): a clip supplied by the owner (source and licence to be confirmed).
 - **About heading** (`neurons.mp4`): a clip supplied by the owner (source and licence to be confirmed).
 - Engravings from Sobotta's atlas (1908), Cajal's drawings, the 1859 phonautograph and Berger's EEG of 1929:

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FilmDither } from "@/components/film-dither";
 import { BarTone } from "@/components/home/bar-tone";
 import { LogoMark } from "@/components/logo-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -99,7 +100,7 @@ const FOOT = [
   },
 ];
 
-/** On every page: the root layout renders it. Two lists of links, a line of small print. */
+/** On every page: the root layout renders it. Columns of links, a line of small print, and a brain turning at its foot, in white dots. */
 export function SiteFooter() {
   return (
     <footer className="site-footer" data-tone="dark">
@@ -125,10 +126,19 @@ export function SiteFooter() {
           </div>
         ))}
       </nav>
+      <div className="foot-art-box" aria-hidden>
+        {/* a whole brain turning: a clip supplied by the owner, dithered. See CREDITS.md. */}
+        <FilmDither src="/plates/footer-spin.mp4" label="" header={false} behind={0.22} shape={402 / 356} top />
+      </div>
       <div className="foot-small">
-        <span>© 2026 Bineural</span>
-        <span className="foot-theme">
-          <ThemeToggle />
+        <Link className="foot-mark" href="/" aria-label="Bineural, home">
+          <LogoMark />
+        </Link>
+        <span className="foot-print">
+          <span>© 2026 Bineural</span>
+          <span className="foot-theme">
+            <ThemeToggle />
+          </span>
         </span>
       </div>
     </footer>

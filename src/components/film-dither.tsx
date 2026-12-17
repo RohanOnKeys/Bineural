@@ -46,6 +46,7 @@ export function FilmDither({
   fine = false,
   behind = 0,
   shape: filmShape = 16 / 9,
+  top = false,
 }: {
   src: string;
   label: string;
@@ -61,6 +62,8 @@ export function FilmDither({
   behind?: number;
   /** the film's width over its height, as it is shown */
   shape?: number;
+  /** a place shorter than the film shows the film's top, not its middle */
+  top?: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const film = useRef<HTMLVideoElement>(null);
@@ -165,7 +168,7 @@ export function FilmDither({
       const across = Math.min(1, shape);
       // a narrow window looks to the right of the middle, where most of the neurons pass
       const down = Math.min(1, 1 / shape);
-      gl.uniform4f(u("uFit"), across, down, Math.min(turn || behind ? 0.5 : 0.66, 1 - across / 2), 0.5);
+      gl.uniform4f(u("uFit"), across, down, Math.min(turn || behind ? 0.5 : 0.66, 1 - across / 2), top ? down / 2 : 0.5);
       gl.uniform1f(u("uBare"), behind ? 1 : 0);
       gl.uniform1f(u("uStrength"), behind || 1);
       gl.uniform1f(u("uCell"), 1);
@@ -208,7 +211,7 @@ export function FilmDither({
       gl.deleteBuffer(buf);
       gl.deleteProgram(prog);
     };
-  }, [src, words, turn, header, fine, behind, filmShape, revived]);
+  }, [src, words, turn, header, fine, behind, filmShape, top, revived]);
 
   return (
     <>

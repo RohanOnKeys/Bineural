@@ -1400,7 +1400,7 @@ a {
 }
 
 /* ----------------------------------------------------------- footer, every page */
-/* A rounded dark panel: two lists of links, a line of small print, a brain set in characters in the corner. */
+/* A rounded dark panel: columns of links, a line of small print, a brain turning in white dots at its foot. */
 .site-footer {
   position: relative;
   z-index: 1;
@@ -1443,18 +1443,41 @@ a {
 .site-footer a:hover {
   opacity: 0.6;
 }
+/* the foot's last row, as on neuralink.com: the mark in the bottom left corner, the small print in the right */
 .foot-small {
-  /* the small print sits right below the links */
   position: relative;
   z-index: 2;
-  margin-top: clamp(48px, 6vw, 80px);
   display: flex;
-  flex-wrap: wrap;
+  justify-content: space-between;
   align-items: center;
   gap: 8px 28px;
+  padding-bottom: var(--pad);
   font-size: var(--t-caption);
   letter-spacing: 0.01em;
   color: color-mix(in srgb, var(--frame-ink) 70%, transparent);
+}
+.foot-mark {
+  display: inline-flex;
+  color: var(--frame-ink);
+}
+.foot-mark svg {
+  width: auto;
+  height: 28px;
+}
+.foot-print {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+}
+/* on wide screens the brain rests on the footer's bottom edge, so the row sits in the corners either side of it */
+@media (width >= 768px) {
+  .foot-small {
+    position: absolute;
+    left: var(--pad);
+    right: var(--pad);
+    bottom: var(--pad);
+    padding-bottom: 0;
+  }
 }
 .foot-theme {
   display: inline-flex;
@@ -1470,6 +1493,30 @@ a {
 .site-footer .theme-icon {
   width: 14px;
   height: 14px;
+}
+/* a whole brain turning, small and in the middle below the links */
+.site-footer:has(.foot-art-box) {
+  padding-bottom: 0;
+}
+/* the columns start below the floating header, which lies over the footer at the foot of the page */
+.site-footer {
+  padding-top: clamp(96px, 8vw, 120px);
+}
+.foot-art-box {
+  position: relative;
+  width: min(560px, 84%, 58svh);
+  aspect-ratio: 402 / 356;
+  margin: clamp(56px, 7vw, 104px) auto clamp(28px, 4vw, 56px);
+  pointer-events: none;
+}
+/* on wide screens it is larger and rests on the footer's bottom edge, which cuts it through the
+   middle, 43% of the way down: only the brain's crown shows (the box shows the film's top, film-dither.tsx) */
+@media (width >= 768px) {
+  .foot-art-box {
+    width: min(1120px, 71vw, 110svh);
+    aspect-ratio: 402 / 153;
+    margin-bottom: 0;
+  }
 }
 /* the legal pages: plain, one readable column  */
 .legal {
