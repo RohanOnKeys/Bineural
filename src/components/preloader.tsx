@@ -76,6 +76,61 @@ export function Preloader() {
     };
   }, []);
 
+  // a click on every frame, a deeper one on the real logo; browsers keep it silent until the
+  // visitor has clicked, tapped or pressed a key, so it starts from there if it has to
+  useEffect(() => {
+    if (phase !== "wait" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    let snap: AudioBuffer | null = null;
+    fetch("/sounds/tap.wav")
+      .then((r) => r.arrayBuffer())
+      .then((b) => ctx.decodeAudioData(b))
+      .then((b) => (snap = b))
+      .catch(() => {});
+    const click = (deep: boolean) => {
+      if (!snap || ctx.state !== "running") return;
+      const src = ctx.createBufferSource();
+      const soft = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      src.buffer = snap;
+      src.playbackRate.value = deep ? 0.85 : 1;
+      soft.type = "lowpass";
+      soft.frequency.value = 1600;
+      soft.Q.value = 0.5;
+      const at = ctx.currentTime;
+      gain.gain.setValueAtTime(0, at);
+      gain.gain.linearRampToValueAtTime(deep ? 0.4 : 0.28, at + 0.004);
+      src.connect(soft).connect(gain).connect(ctx.destination);
+      src.start(at);
+    };
+
+    let timer = 0;
+    const clock = () => root.current?.querySelector(".preload__rim")?.getAnimations()[0];
+    const next = () => {
+      const run = clock();
+      if (!run) return;
+      const t = Number(run.currentTime ?? 0);
+      timer = window.setTimeout(() => {
+        const now = Number(clock()?.currentTime ?? 0);
+        click(Math.floor(now / BEAT) % 19 === 0);
+        next();
+      }, BEAT - (t % BEAT) + 2);
+    };
+    next();
+
+    const wake = () => void ctx.resume().catch(() => {});
+    const gestures = ["pointerdown", "keydown", "touchstart"] as const;
+    gestures.forEach((g) => window.addEventListener(g, wake, { once: true, passive: true }));
+    wake();
+    return () => {
+      clearTimeout(timer);
+      gestures.forEach((g) => window.removeEventListener(g, wake));
+      void ctx.close().catch(() => {});
+    };
+  }, [phase]);
+
   if (phase === "gone") return null;
   return (
     <div ref={root} className="preload" data-phase={phase} aria-hidden>
