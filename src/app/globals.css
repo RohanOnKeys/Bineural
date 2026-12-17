@@ -1468,6 +1468,8 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 20px;
+  font-size: 0.875rem; /* neuralink.com's 14px */
+  letter-spacing: 0;
 }
 /* on wide screens the brain rests on the footer's bottom edge, so the row sits in the corners either side of it */
 @media (width >= 768px) {
@@ -1494,7 +1496,7 @@ a {
   width: 14px;
   height: 14px;
 }
-/* a whole brain turning, small and in the middle below the links */
+/* a whole brain turning, small and in the middle, below the links */
 .site-footer:has(.foot-art-box) {
   padding-bottom: 0;
 }
