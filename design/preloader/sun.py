@@ -1,45 +1,24 @@
 """
 The preloader's sun: a tall strip of frames (public/plates/preload-sun.png, stacked top to bottom,
-one pixel per dot). The whole Bineural mark, braces and star, alternates with three pictures on
-their own, each cut out in its own shape, all three the owner's: a brain seen from above, a brain
-drawn as a circuit and a leaf skeleton, stood upright. Atkinson-dithered in the site's three tones on
-the sage; around each shape it is clear.
+one pixel per dot): the three pictures played after the site's own mark, each cut out in its own
+shape, all three the owner's: a brain seen from above, a leaf skeleton stood upright and a brain
+drawn as a circuit. Atkinson-dithered in the site's three tones on the sage; around each shape it is
+clear.
 
   python sun.py <folder with brain-top.jpg, circuit.png, leaf.png> <public/plates>
 """
-import re
 import sys
-from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 from scipy import ndimage as nd
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 W, H = 208, 237  # the mark's proportions (viewBox 0 0 568 647)
-SS = 4  # drawn this much larger, then reduced, for clean edges
 
 SAGE, PALE, WHITE = (111, 143, 121), (180, 200, 185), (255, 255, 255)
 
-# the mark itself, the same filled outline the site draws (src/components/logo-mark.tsx)
-_tsx = Path(__file__).resolve().parents[2] / "src/components/logo-mark.tsx"
-_d = re.search(r"const MARK = `([^`]+)`", _tsx.read_text(encoding="utf-8")).group(1)
-_vb = re.search(r'MARK_VIEWBOX = "([^"]+)"', _tsx.read_text(encoding="utf-8")).group(1).split()
-_vx, _vy, _vw, _vh = map(float, _vb)
-
-
-def mark_mask():
-    im = Image.new("L", (W * SS, H * SS), 0)
-    d = ImageDraw.Draw(im)
-    sx, sy = W * SS / _vw, H * SS / _vh
-    for seg in _d.split("M")[1:]:
-        pts = [tuple(map(float, q.split())) for q in seg.rstrip("Z").split("L")]
-        d.polygon([((x - _vx) * sx, (y - _vy) * sy) for x, y in pts], fill=255)
-    return np.asarray(im.resize((W, H), Image.BOX)) > 127
-
-
-MARK = mark_mask()
 
 
 def atkinson(tone):
@@ -127,8 +106,6 @@ veins = 1 - tone(leaf_rgb, 0.25, 0.85)
 leaf_lv = atkinson(np.where(leaf_in, np.clip(veins * 1.15 + 0.12, 0, 1), 0))
 leaf_lv = np.where(leaf_in & ~nd.binary_erosion(leaf_in, iterations=1), 2, leaf_lv)
 
-# the whole mark, solid white, the sage showing between its strokes
-mark = frame(np.full((H, W), 2, np.uint8), MARK)
-frames = [mark, frame(brain, brain_in), mark, frame(circuit, circuit_in), mark, frame(leaf_lv, leaf_in)]
+frames = [frame(brain, brain_in), frame(leaf_lv, leaf_in), frame(circuit, circuit_in)]
 Image.fromarray(np.concatenate(frames, 0), "RGBA").save(f"{OUT}/preload-sun.png", optimize=True)
 print("frames", len(frames), "size", W, H)

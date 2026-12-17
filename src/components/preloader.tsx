@@ -6,14 +6,17 @@ import { LogoMark } from "@/components/logo-mark";
 
 /**
  * The first thing a visitor sees, until the site has loaded: a plain sage field, with the mark
- * centred a little above the middle. It swaps, played by CSS before any script, between the real
- * mark and a brain, a circuit brain and a leaf skeleton (/plates/preload-sun.png,
- * design/preloader/sun.py). Once everything is in, the green fades, the mark moves up into the
+ * centred a little above the middle. Played by CSS before any script: the real mark, then a brain,
+ * a leaf skeleton and a circuit brain (/plates/preload-sun.png, design/preloader/sun.py), round
+ * again. Once everything is in, at the mark's next turn, the green fades, the mark moves up into the
  * header's place at the top left, and the site is there underneath. Only on a full load: moving
  * between pages never shows it again.
  */
 
-const AT_LEAST = 2400; // one full round of the mark, then it goes home
+const ROUND = 2400; // logo, brain, leaf, circuit (globals.css, preload-pics and preload-logo)
+const BEAT = ROUND / 4;
+const HOLD = 450; // how long the closing logo shows before it leaves
+const AT_LEAST = ROUND; // one full round, then the logo again, then it goes home
 const AT_MOST = 12000; // a page that never finishes still opens
 const HOME = 900; // the mark travelling to the header
 
@@ -51,10 +54,17 @@ export function Preloader() {
       later(HOME, () => setPhase("gone"));
     };
 
-    const loaded = () => later(Math.min(Math.max(0, AT_LEAST - performance.now()), AT_MOST - performance.now()), open);
+    // the round opens on the logo: leave from there, once it has shown for a moment
+    const onLogo = () => {
+      const run = root.current?.querySelector(".preload__rim")?.getAnimations()[0];
+      if (still || !run) return open();
+      const t = Number(run.currentTime ?? 0) % ROUND;
+      later(t < BEAT - 100 ? HOLD - t : ROUND - t + HOLD, open);
+    };
+    const loaded = () => later(Math.min(Math.max(0, AT_LEAST - performance.now()), AT_MOST - performance.now()), onLogo);
     if (document.readyState === "complete") loaded();
     else window.addEventListener("load", loaded, { once: true });
-    later(AT_MOST - performance.now(), open);
+    later(AT_MOST - performance.now(), onLogo);
     return () => {
       dead = true;
       timers.forEach(clearTimeout);
