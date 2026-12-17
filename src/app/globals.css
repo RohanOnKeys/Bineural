@@ -1405,9 +1405,9 @@ a {
   position: relative;
   z-index: 1;
   overflow: hidden;
-  margin: 0 5px; /* down to the very edge of the window, so the cut letters touch it */
-  padding: var(--pad) var(--pad) 0;
-  border-radius: var(--frame-r) var(--frame-r) 0 0;
+  margin: 0 5px 5px;
+  padding: var(--pad);
+  border-radius: var(--frame-r);
   background: var(--frame);
   color: var(--frame-ink);
   font-size: var(--t-ui);
@@ -1444,7 +1444,7 @@ a {
   opacity: 0.6;
 }
 .foot-small {
-  /* the small print sits right below the links, above the name */
+  /* the small print sits right below the links */
   position: relative;
   z-index: 2;
   margin-top: clamp(48px, 6vw, 80px);
@@ -1471,22 +1471,6 @@ a {
   width: 14px;
   height: 14px;
 }
-/* the name across the footer's whole width, see-through white, the letters evenly spread; the window's
-   bottom edge cuts it a touch below the bar of the e (0.22em above the baseline in Didact Gothic) */
-.foot-word {
-  display: flex;
-  justify-content: space-between;
-  height: 0.71em;
-  margin-top: clamp(48px, 7vw, 110px);
-  overflow: hidden;
-  font-size: 17vw;
-  line-height: 1;
-  color: rgb(255 255 255 / 0.2);
-  pointer-events: none;
-  -webkit-user-select: none;
-  user-select: none;
-}
-
 /* the legal pages: plain, one readable column  */
 .legal {
   width: min(720px, 100% - 2 * var(--pad));

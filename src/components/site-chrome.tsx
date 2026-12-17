@@ -99,7 +99,7 @@ const FOOT = [
   },
 ];
 
-/** On every page: the root layout renders it. Two lists of links, a line of small print, and the name across its foot, in outline. */
+/** On every page: the root layout renders it. Two lists of links, a line of small print. */
 export function SiteFooter() {
   return (
     <footer className="site-footer" data-tone="dark">
@@ -130,11 +130,6 @@ export function SiteFooter() {
         <span className="foot-theme">
           <ThemeToggle />
         </span>
-      </div>
-      <div className="foot-word" aria-hidden>
-        {[..."Bineural"].map((letter, i) => (
-          <span key={i}>{letter}</span>
-        ))}
       </div>
     </footer>
   );
