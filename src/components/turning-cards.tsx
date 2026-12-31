@@ -6,7 +6,6 @@ import { Giant } from "@/components/giant";
 type Step = { title: string; text: string };
 // a photograph on each card, step by step
 const SHOTS = ["/photos/mri-slice.webp", "/photos/eeg-headset.webp", "/photos/bci-experiment.webp", "/photos/electrode-cap.webp"];
-const TONES = ["var(--brand)", "var(--slate)", "var(--rose)", "var(--orange)"];
 
 /**
  * Steps told by a card that turns over as you scroll (after follow.art, which the owner sent): the
@@ -52,7 +51,7 @@ export function TurningCards({ steps, heading, line }: { steps: Step[]; heading:
 
   const next = Math.min(at + 1, steps.length - 1);
   const face = (i: number, back?: boolean) => (
-    <div className={back ? "turn-face turn-face--back" : "turn-face"} style={{ background: TONES[i % TONES.length] }}>
+    <div className={back ? "turn-face turn-face--back" : "turn-face"}>
       {/* eslint-disable-next-line @next/next/no-img-element -- a fixed photograph */}
       <img className="turn-shot" src={SHOTS[i % SHOTS.length]} alt="" />
       <span className="turn-foot">

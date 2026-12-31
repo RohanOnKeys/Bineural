@@ -201,7 +201,8 @@ const FAR = 0.2, NEAR = 0.84; // sizes at the far and near ends
 
 type Item = { kind: Kind; x: number; y: number; d: number; n: number; m: number };
 
-export function FarField({ children }: { children: React.ReactNode }) {
+/** big: how much larger the windows are drawn than in the landing's field (a page heading wants them large) */
+export function FarField({ children, clear, big = 1 }: { children?: React.ReactNode; clear?: string; big?: number }) {
   const wrap = useRef<HTMLDivElement>(null);
   const ref = useRef<HTMLCanvasElement>(null);
   const wordsRef = useRef<HTMLCanvasElement>(null);
@@ -267,7 +268,8 @@ export function FarField({ children }: { children: React.ReactNode }) {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const texts = [...el.querySelectorAll<HTMLElement>(".reveal p > span")];
+    // what it keeps clear of: the blocks it is told to, in its own section, or the statements inside it
+    const texts = [...(clear ? (el.closest("section") ?? el).querySelectorAll<HTMLElement>(clear) : el.querySelectorAll<HTMLElement>(".reveal p > span"))];
     const face = (v: string, or: string) => `${getComputedStyle(document.body).getPropertyValue(v).trim() || or}, ${or}`;
     faces = {
       sans: face("--font-didact", "sans-serif"),
@@ -369,7 +371,7 @@ export function FarField({ children }: { children: React.ReactNode }) {
         const far = i.d + depth, turn = Math.floor(far);
         return { ...i, z: far - turn, n: i.n + turn * 37, m: i.m + turn * items.filter((o) => o.kind === i.kind).length }; // come round again, it is something new
       }).sort((p, q) => p.z - q.z)) {
-        const s = FAR * (NEAR / FAR) ** o.z; // even steps of scroll, even steps of distance
+        const s = FAR * (NEAR / FAR) ** o.z * big; // even steps of scroll, even steps of distance
         const { w, h } = o.kind;
         const spread = 0.8 + 0.32 * o.z;
         const x = W / 2 + o.x * W * spread + Math.sin(t * 0.17 + o.n) * 5 * s;
@@ -431,7 +433,7 @@ export function FarField({ children }: { children: React.ReactNode }) {
       io.disconnect();
       near.disconnect();
     };
-  }, [revived]);
+  }, [revived, clear, big]);
 
   return (
     <div ref={wrap} className="far">

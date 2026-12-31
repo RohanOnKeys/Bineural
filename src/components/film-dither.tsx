@@ -50,7 +50,7 @@ export function FilmDither({
 }: {
   src: string;
   label: string;
-  /** what to keep clear of: up to eight blocks of text or pictures beside the canvas */
+  /** what to keep clear of: up to eight blocks of text or pictures beside the canvas; empty, nothing (it plays under the words) */
   words?: string;
   /** a tall film: 1 turns it a quarter clockwise in a wide place, -1 the other way; in a tall place it stays upright */
   turn?: 0 | 1 | -1;
@@ -152,7 +152,7 @@ export function FilmDither({
       const turned = w > h ? turn : 0; // a tall film stays upright in a tall place
       const shape = w / h / (turn && !turned ? 1 / filmShape : filmShape); // it covers the place, cropped at the sides or top and bottom
       const box = canvas.getBoundingClientRect(), clear = new Float32Array(32).map((_, i) => (i % 4 < 2 ? -1e5 : 0));
-      [...(canvas.parentElement?.querySelectorAll(words) ?? [])].slice(0, 8).forEach((block, i) => {
+      [...((words && canvas.parentElement?.querySelectorAll(words)) || [])].slice(0, 8).forEach((block, i) => {
         let [l, t, r, b] = [1e5, 1e5, -1e5, -1e5];
         const inner = block.querySelectorAll("h1, p, a, li, span");
         for (const el of inner.length ? inner : [block]) {

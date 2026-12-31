@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Doodle } from "@/components/doodle";
 import { Giant } from "@/components/giant";
+import { FarField } from "@/components/home/far-field";
 import { Closing, HowSection } from "@/components/home/sections";
 import { SiteHeader } from "@/components/site-chrome";
 import { Stage } from "@/components/stage";
@@ -21,9 +22,8 @@ export default function PlatformPage() {
       <main>
         <Stage
           word="PLATFORM"
-          tone="orange"
-          plate="platform"
-          clip={{ src: "/plates/mri-stage.png", narrow: { src: "/plates/mri-stage-up.png", frames: 50, cols: 320, rows: 500 }, frames: 50, cols: 640, rows: 400, fps: 12, gap: false, label: "A whole human brain seen from above, slice by slice from the crown down, dithered" }}
+          tone="rose"
+          layer={<FarField big={2.2} />}
           title="Universal calibration for brain–computer interfaces."
         >
           <p className="wide-only">

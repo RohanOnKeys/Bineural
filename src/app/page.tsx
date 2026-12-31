@@ -1,11 +1,10 @@
 /* eslint-disable @next/next/no-img-element -- drawings set in characters, already sized for their place */
 import Link from "next/link";
 import { ContactForm } from "@/components/home/contact-form";
-import { FarField } from "@/components/home/far-field";
 import { Morph } from "@/components/home/morph";
 import { Transitions } from "@/components/home/transitions";
-import { FilmDither } from "@/components/film-dither";
 import { Doodle } from "@/components/doodle";
+import { FrameDither } from "@/components/frame-dither";
 import { Giant } from "@/components/giant";
 import { LogoStrip } from "@/components/logo-strip";
 import { Scatter } from "@/components/scatter";
@@ -78,9 +77,11 @@ export default function Home() {
         </div>
 
         {/* why: the giant words, three cards below them that turn as you pass, pencil marks */}
-        <section id="more" className="fa fa--rose deck" data-tone="dark">
-          {/* the small far-off windows of everyday thoughts play behind it (far-field.tsx) */}
-          <FarField>
+        <section id="more" className="fa fa--orange deck" data-tone="dark">
+          {/* a whole brain seen from above, slice by slice, held behind it as you pass (frame-dither.tsx) */}
+          <div className="deck-film" aria-hidden>
+            <FrameDither className="deck-clip" ground="#d0623a" src="/plates/mri-stage.png" narrow={{ src: "/plates/mri-stage-up.png", frames: 50, cols: 320, rows: 500 }} frames={50} cols={640} rows={400} fps={12} gap={false} label="A whole human brain seen from above, slice by slice from the crown down" />
+          </div>
             <Giant lines={["Any", "brains"]} className="fa-giant" />
             <ul className="deck-cards">
               {CARDS.map((c, i) => (
@@ -96,12 +97,16 @@ export default function Home() {
             </ul>
             <Doodle kind="star" className="deck-star" />
             <Doodle kind="loop" className="deck-loop" />
-          </FarField>
         </section>
 
         {/* what it works with: giant words, two columns with a hairline between, a scatter of photographs */}
-        <section className="fa fa--brand tl-band" data-tone="dark">
-          <FilmDither src="/plates/band.mp4" label="" words=".fa-cols" turn={-1} header={false} fine />
+        <section className="fa fa--slate tl-band" data-tone="dark">
+          {/* The MRI clip (mri-head.png, mri-head-wide.png) is from "Parasagittal MRI of human head in patient with
+              benign familial macrocephaly prior to brain injury (ANIMATED).gif" by Dwayne Reed, Wikimedia Commons,
+              CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). See CREDITS.md. */}
+          <div className="deck-film" aria-hidden>
+            <FrameDither className="deck-clip" ground="#4c74a3" src="/plates/mri-head-wide.png" narrow={{ src: "/plates/mri-head.png", frames: 40, cols: 320, rows: 500 }} frames={40} cols={640} rows={400} fps={12} gap={false} label="An MRI sweeping through a human head from the side, skull and brain" />
+          </div>
           <Giant lines={["Any", "device"]} className="fa-giant" />
           <Scatter
             className="band-scatter"
@@ -132,7 +137,7 @@ export default function Home() {
         </section>
 
         {/* the way in: giant words on the left, the form on the right */}
-        <section id="contact" className="fa fa--orange tl-contact" data-tone="dark">
+        <section id="contact" className="fa fa--rose tl-contact" data-tone="dark">
           <div className="fa-split">
             <div className="fa-split-word">
               <Giant lines={["Write", "to us"]} className="fa-giant" />
