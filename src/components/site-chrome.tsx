@@ -43,7 +43,6 @@ function Row({ current, ghost }: { current?: Section; ghost?: boolean }) {
             ),
           )}
         </div>
-        {ghost ? <a className="bar-cta">Request access</a> : <Link className="bar-cta" href="/contact">Request access</Link>}
       </div>
     </>
   );

@@ -1937,14 +1937,6 @@ html:has(.preload) .brand-mark {
 .bar--float .bar-end {
   gap: clamp(20px, 3vw, 48px);
 }
-.bar-cta {
-  font-size: var(--t-ui);
-}
-@media (width < 900px) {
-  .bar-cta {
-    display: none;
-  }
-}
 
 /* always in the corner */
 .cta-fixed {
@@ -2452,3 +2444,45 @@ html:has(.preload) .brand-mark {
   margin-top: 0.14em;
 }
 /* gap */
+
+/* the closing's words are white on the violet, never grey */
+.fa.closing p {
+  color: #ffffff;
+}
+.fa.closing .act--quiet {
+  border-color: #ffffff;
+  color: #ffffff;
+}
+.fa.closing .act--quiet:hover {
+  background: #ffffff;
+  color: var(--brand);
+}
+/* the closing's request access: white on the violet, so it never vanishes into it */
+.fa.closing .act:not(.act--quiet) {
+  background: #ffffff;
+  color: var(--brand);
+}
+.fa.closing .act:not(.act--quiet):hover {
+  background: color-mix(in srgb, #ffffff 86%, var(--brand));
+}
+
+/* every sheet covers most of the window, so only a sliver of the next shows below it */
+main > :is(.frame, .stage, .fa, .team, .home-body) {
+  min-height: 92svh;
+}
+/* the closing keeps its word at the top and its words at the foot, the colour between */
+.fa.closing {
+  display: flex;
+  flex-direction: column;
+}
+.fa.closing .fa-cols {
+  margin-top: auto;
+}
+.fa.closing .fa-giant {
+  margin-bottom: clamp(32px, 4vw, 56px);
+}
+/* sheets tall */
+/* those that already fill the window keep filling it */
+main > :is(.cap, .story) {
+  min-height: 100svh;
+}
