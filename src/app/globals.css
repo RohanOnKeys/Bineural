@@ -2440,3 +2440,15 @@ html:has(.preload) .brand-mark {
 /* violet */
 /* story */
 /* founders */
+
+/* every second giant word is black, the others white: white, black, white, black down each page */
+.giant.giant--black {
+  color: #0f1112;
+}
+/* black giants */
+
+/* stacked giant words (ANY / DEVICE) keep a gap between the two lines, never touching */
+.giant-row + .giant-row {
+  margin-top: 0.14em;
+}
+/* gap */

@@ -35,7 +35,7 @@ export default function PlatformPage() {
         {/* the three things, each its own coloured sheet: the word huge, a photograph tilted over it, the words in columns */}
         {CAPABILITIES.map((f, i) => (
           <section key={f.title} className={`fa fa--${["slate", "rose", "brand"][i]} cap`} data-tone="dark">
-            <Giant text={f.title} className="fa-giant" />
+            <Giant text={f.title} className={i % 2 ? "fa-giant" : "fa-giant giant--black"} />
             <figure className="cap-shot" style={{ "--r": `${[-4, 3, -2][i]}deg` } as React.CSSProperties}>
               {/* eslint-disable-next-line @next/next/no-img-element -- a fixed photograph */}
               <img src={SHOTS[i].src} alt={SHOTS[i].alt} />

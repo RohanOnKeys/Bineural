@@ -30,7 +30,7 @@ export default function AboutPage() {
         </Stage>
 
         <section className="fa fa--slate story" data-tone="dark">
-          <Giant lines={["Our", "story"]} className="fa-giant story-giant" />
+          <Giant lines={["Our", "story"]} className="fa-giant story-giant giant--black" />
           <Scatter
             className="story-scatter"
             shots={[
