@@ -81,7 +81,7 @@ export default function Home() {
         <section id="more" className="fa fa--rose deck" data-tone="dark">
           {/* the small far-off windows of everyday thoughts play behind it (far-field.tsx) */}
           <FarField>
-            <Giant lines={["Any", "brains"]} className="fa-giant giant--black" />
+            <Giant lines={["Any", "brains"]} className="fa-giant" />
             <ul className="deck-cards">
               {CARDS.map((c, i) => (
                 <li key={c.title} style={{ "--i": i } as React.CSSProperties}>
@@ -135,7 +135,7 @@ export default function Home() {
         <section id="contact" className="fa fa--orange tl-contact" data-tone="dark">
           <div className="fa-split">
             <div className="fa-split-word">
-              <Giant lines={["Write", "to us"]} className="fa-giant giant--black" />
+              <Giant lines={["Write", "to us"]} className="fa-giant" />
               <Doodle kind="loop" className="contact-loop" />
             </div>
             <div className="fa-split-side">

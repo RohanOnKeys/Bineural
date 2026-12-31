@@ -2071,7 +2071,7 @@ html:has(.preload) .brand-mark {
 }
 .fa-giant {
   position: relative;
-  z-index: 1;
+  --gz: 1;
 }
 .fa-cols {
   position: relative;
@@ -2138,7 +2138,7 @@ html:has(.preload) .brand-mark {
 }
 .hero-giant {
   position: relative;
-  z-index: 1;
+  --gz: 1;
   margin-top: clamp(72px, 8vw, 104px);
   color: #ffffff;
 }
@@ -2293,7 +2293,7 @@ html:has(.preload) .brand-mark {
   position: absolute;
   top: clamp(72px, 8vw, 104px);
   left: var(--pad);
-  z-index: 2;
+  --gz: 2;
   color: #ffffff;
 }
 .stage-text {
@@ -2346,7 +2346,7 @@ html:has(.preload) .brand-mark {
 /* the word stands above the card, in front of it, never hidden */
 .turn-giant {
   position: relative;
-  z-index: 2;
+  --gz: 2;
   align-self: stretch;
   font-size: min(calc(100cqi / var(--em)), 30svh);
   color: var(--ink);
@@ -2380,7 +2380,7 @@ html:has(.preload) .brand-mark {
 }
 .story-giant {
   position: relative;
-  z-index: 3; /* above the photographs, never hidden by them */
+  --gz: 3; /* above the photographs, never hidden by them */
   grid-column: 2;
   grid-row: 1;
   font-size: min(calc(46cqi / var(--em)), 40svh);
@@ -2433,10 +2433,6 @@ html:has(.preload) .brand-mark {
 /* story */
 /* founders */
 
-/* every second giant word is black, the others white: white, black, white, black down each page */
-.giant.giant--black {
-  color: #0f1112;
-}
 /* black giants */
 
 /* stacked giant words (ANY / DEVICE) keep a gap between the two lines, never touching */
@@ -2486,3 +2482,44 @@ main > :is(.frame, .stage, .fa, .team, .home-body) {
 main > :is(.cap, .story) {
   min-height: 100svh;
 }
+
+/* each giant word is the opposite of what is right behind it, black or white, as the header's letters
+   are (giant.tsx): the word starts no layer of its own (its z-index is --gz, handed to its copies), so
+   its four copies blend with the panel, the pictures and the light behind it */
+.giant {
+  display: grid;
+}
+.giant-copy {
+  position: relative;
+  z-index: var(--gz, 1);
+  grid-area: 1 / 1;
+  display: block;
+  color: #ffffff;
+  mix-blend-mode: difference;
+}
+.giant-copy--grey {
+  color: #808080;
+  mix-blend-mode: saturation;
+}
+.giant-copy--lift {
+  color: #8c8c8c;
+  mix-blend-mode: color-dodge;
+}
+.giant-copy--deepen {
+  color: #999999;
+  mix-blend-mode: color-burn;
+}
+/* the opening's word fades as you leave, copy by copy, so the word itself stays without a layer */
+.tl-open > .hero-giant {
+  opacity: 1;
+  transform: none;
+}
+.hero-giant > .giant-copy {
+  opacity: calc(1 - var(--out, 0) * 0.9);
+  transform: translateY(calc(var(--out, 0) * -36px)) scale(calc(1 - var(--out, 0) * 0.04));
+}
+/* the how-it-works hold is a layer of its own (it is pinned), so it carries the page's colour for HOW to turn against */
+.turning-hold {
+  background: var(--paper);
+}
+/* hold */

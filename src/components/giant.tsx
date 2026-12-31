@@ -9,14 +9,22 @@ export function giantWidth(text: string) {
   return [...text.toUpperCase()].reduce((w, ch) => w + (ADVANCE[ch] ?? 900), 0) / 2000;
 }
 
+// four copies, as the header's letters: inverted, greyed, then stretched to black or white, so every
+// part of the word is the opposite of what is right behind it (globals.css, .giant-copy)
+const COPIES = ["", "grey", "lift", "deepen"] as const;
+
 export function Giant({ text = "", className = "", lines }: { text?: string; className?: string; lines?: string[] }) {
   const rows = lines ?? [text];
   const em = Math.max(...rows.map(giantWidth));
   return (
     <span className={`giant ${className}`} style={{ "--em": em.toFixed(3) } as React.CSSProperties} aria-hidden>
-      {rows.map((r) => (
-        <span key={r} className="giant-row">
-          {r}
+      {COPIES.map((step) => (
+        <span key={step} className={step ? `giant-copy giant-copy--${step}` : "giant-copy"}>
+          {rows.map((r) => (
+            <span key={r} className="giant-row">
+              {r}
+            </span>
+          ))}
         </span>
       ))}
     </span>
