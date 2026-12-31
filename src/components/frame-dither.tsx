@@ -58,7 +58,10 @@ export function FrameDither({
     const draw = () => {
       const W = canvas.width, H = canvas.height;
       if (!cut) return;
-      ctx.imageSmoothingEnabled = false;
+      // the strips were made as dots: softened back into smooth tone (the owner wants no dither)
+      ctx.imageSmoothingEnabled = true;
+      ctx.filter = gap ? "none" : "blur(0.9px)";
+      ctx.clearRect(0, 0, W, H);
       ctx.drawImage(cut[i], 0, 0, W, H);
       if (!gap) return; // plain pixels
       // hairline gaps between the dots, in the ground colour

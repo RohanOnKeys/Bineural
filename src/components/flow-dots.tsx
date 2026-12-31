@@ -35,7 +35,6 @@ void main(){
   gl_FragColor = vec4(mix(uGround, ink, a), 1.0);
 }`;
 
-const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 
 export function FlowDots({ name }: { name: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -69,10 +68,16 @@ export function FlowDots({ name }: { name: string }) {
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     const u = (n: string) => gl.getUniformLocation(prog, n);
-    gl.uniform3fv(u("uPale"), rgb("#87a491"));
-    gl.uniform3fv(u("uMid"), rgb("#b4c8b9"));
-    gl.uniform3fv(u("uDark"), rgb("#ffffff"));
-    gl.uniform3fv(u("uGround"), rgb("#6f8f79"));
+    // its panel's colour, a tone a fifth of the way to white, one halfway, and white
+    const tone = () => {
+      const bg = (getComputedStyle(canvas.parentElement ?? canvas).backgroundColor.match(/[\d.]+/g) ?? ["18", "20", "24"]).slice(0, 3).map((v) => Number(v) / 255);
+      const toward = (k: number) => bg.map((v) => v * (1 - k) + k);
+      gl.uniform3fv(u("uPale"), toward(0.2));
+      gl.uniform3fv(u("uMid"), toward(0.52));
+      gl.uniform3fv(u("uDark"), [1, 1, 1]);
+      gl.uniform3fv(u("uGround"), bg);
+    };
+    tone();
 
     let tex: WebGLTexture | null = null, ready = false, raf = 0, visible = true, dead = false;
     const t0 = began("folds");
@@ -99,6 +104,7 @@ export function FlowDots({ name }: { name: string }) {
       const r = canvas.getBoundingClientRect();
       canvas.width = Math.max(1, Math.round(r.width * dpr));
       canvas.height = Math.max(1, Math.round(r.height * dpr));
+      tone();
       draw(performance.now());
     };
 
@@ -125,6 +131,7 @@ export function FlowDots({ name }: { name: string }) {
 
     const ro = new ResizeObserver(size);
     ro.observe(canvas);
+    window.addEventListener("brandchange", size);
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       if (visible) start();
@@ -134,6 +141,7 @@ export function FlowDots({ name }: { name: string }) {
       dead = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
+      window.removeEventListener("brandchange", size);
       io.disconnect();
       if (tex) gl.deleteTexture(tex);
       gl.deleteBuffer(buf);

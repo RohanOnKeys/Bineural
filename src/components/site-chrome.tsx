@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { FilmDither } from "@/components/film-dither";
 import { BarTone } from "@/components/home/bar-tone";
 import { LogoMark } from "@/components/logo-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -17,7 +16,7 @@ function Row({ current, ghost }: { current?: Section; ghost?: boolean }) {
   const brand = (
     <>
       <LogoMark className="brand-mark" />
-      <span>Bineural</span>
+      <span className="brand-name">Bineural</span>
     </>
   );
   const on = (href: string) => (current && href === `/${current}` ? ("page" as const) : undefined);
@@ -44,6 +43,7 @@ function Row({ current, ghost }: { current?: Section; ghost?: boolean }) {
             ),
           )}
         </div>
+        {ghost ? <a className="bar-cta">Request access</a> : <Link className="bar-cta" href="/contact">Request access</Link>}
       </div>
     </>
   );
@@ -100,7 +100,7 @@ const FOOT = [
   },
 ];
 
-/** On every page: the root layout renders it. Columns of links, a line of small print, and a brain turning at its foot, in white dots. */
+/** On every page: the root layout renders it. Columns of links and a line of small print; nothing more. */
 export function SiteFooter() {
   return (
     <footer className="site-footer" data-tone="dark">
@@ -126,10 +126,6 @@ export function SiteFooter() {
           </div>
         ))}
       </nav>
-      <div className="foot-art-box" aria-hidden>
-        {/* a whole brain turning: a clip supplied by the owner, dithered. See CREDITS.md. */}
-        <FilmDither src="/plates/footer-spin.mp4" label="" header={false} behind={0.22} shape={402 / 356} top />
-      </div>
       <div className="foot-small">
         <Link className="foot-mark" href="/" aria-label="Bineural, home">
           <LogoMark />

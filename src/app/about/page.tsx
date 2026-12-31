@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { FilmDither } from "@/components/film-dither";
+import { Giant } from "@/components/giant";
+import { Scatter } from "@/components/scatter";
 import { ScanPortrait } from "@/components/scan-portrait";
 import { SiteHeader } from "@/components/site-chrome";
 import { Stage } from "@/components/stage";
@@ -19,27 +21,38 @@ export default function AboutPage() {
       <SiteHeader float current="about" />
       <main>
         <Stage
+          word="ABOUT"
+          tone="green"
           layer={<FilmDither src="/plates/neurons.mp4" label="Neurons drifting past, dithered" />}
           title="The calibration layer for brain–computer interfaces."
         >
           <p className="wide-only">One pipeline for every device, and a few minutes of guided calibration for every person.</p>
         </Stage>
 
-        <section className="run-sec">
-          <div className="run">
-            <p>
-              The name is the junction we work at, between carbon and silicon: living neurons on one side, electronics
-              on the other.
-            </p>
-          </div>
-          <dl className="facts">
+        <section className="fa fa--slate story" data-tone="dark">
+          <Giant lines={["Our", "story"]} className="fa-giant story-giant" />
+          <Scatter
+            className="story-scatter"
+            shots={[
+              { src: "/photos/eeg-cap.webp", alt: "Electrodes of an EEG cap on a forehead", x: 56, y: 68, w: 19, r: -4, depth: 0.5, doodle: "loop" },
+              { src: "/photos/mri-scanner.webp", alt: "Two researchers preparing a person for an MRI scan", x: 77, y: 74, w: 19, r: 3, depth: 0.3, doodle: "spark" },
+            ]}
+          />
+          <div className="story-rows">
+            <div className="story-row">
+              <p className="fa-label">The name</p>
+              <p className="fa-text">
+                The name is the junction we work at, between carbon and silicon: living neurons on one side, electronics
+                on the other.
+              </p>
+            </div>
             {AUDIENCES.map((f) => (
-              <div key={f.title}>
-                <dt className="caps">{f.title}</dt>
-                <dd>{f.text}</dd>
+              <div key={f.title} className="story-row">
+                <p className="fa-label">{f.title}</p>
+                <p className="fa-text">{f.text}</p>
               </div>
             ))}
-          </dl>
+          </div>
         </section>
 
         {/* each founder: the first name very large, then the portrait and a few words; every second one mirrored */}

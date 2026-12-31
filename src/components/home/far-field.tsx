@@ -7,10 +7,10 @@ import { kept, useRevived, whenReady } from "@/lib/kept";
  * Behind the two statements: what goes through a mind, scattered far off in the sage. Short clips of
  * real things (a candle, the sea, a cat, a hummingbird; public domain or CC0, see CREDITS.md), and here and
  * there a wish, a to-do or a passing word in changing typefaces, a rule written as code, a wave
- * rippling in its place, a song playing. They sit at different depths, most of them very far and faint, and come
- * slowly nearer as you scroll; each time one comes round again it is something new. They appear as
- * soon as the opening has faded; they fade wherever the statements' words are, so those stay clear.
- * Two canvases held still behind both statements: pictures, put through the site's fine dither
+ * rippling in its place, a song playing. They sit at different depths, most of them very far and faint,
+ * and play on their own, whatever the scroll: each comes nearer and fades, then comes round again as
+ * something new. They fade wherever the words are, so those stay clear. Behind NO TWO BRAINS on the
+ * landing. Two canvases held still behind the words: pictures, in smooth tone
  * (WebGL, blue noise), and words and lines, see-through. Paused off screen; a still field for
  * reduced motion.
  */
@@ -193,8 +193,7 @@ void main(){
   vec2 cell = floor(gl_FragCoord.xy / uCell);
   float tone = texture2D(uS, (cell + 0.5) * uCell / uRes).a;
   float n = texture2D(uN, (cell + 0.5) / 64.0).r * 0.996;
-  float lv = min(2.0, floor(tone * 2.0 + n));
-  float a = lv < 0.5 ? 0.0 : lv < 1.5 ? 0.34 : 0.62;
+  float a = tone * 0.62 + n * 0.0;   // smooth, no dither
   gl_FragColor = vec4(a);
 }`;
 
@@ -267,7 +266,6 @@ export function FarField({ children }: { children: React.ReactNode }) {
       gl.uniform1f(u("uCell"), 1);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
-    const opening = document.querySelector<HTMLElement>(".tl-open");
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const texts = [...el.querySelectorAll<HTMLElement>(".reveal p > span")];
     const face = (v: string, or: string) => `${getComputedStyle(document.body).getPropertyValue(v).trim() || or}, ${or}`;
@@ -356,21 +354,19 @@ export function FarField({ children }: { children: React.ReactNode }) {
 
     const draw = (now: number) => {
       const t = still ? 2.4 : now / 1000;
-      const b = el.getBoundingClientRect(), top = canvas.getBoundingClientRect();
+      const top = canvas.getBoundingClientRect();
       // the scroll carries the field nearer; it follows a touch behind, so it glides
-      const to = clamp((window.innerHeight - b.top) / (b.height + window.innerHeight)) * 1.15;
-      depth = still || Math.abs(to - depth) > 0.5 ? to : depth + (to - depth) * 0.09;
+      // it plays on its own, whatever the scroll: the windows keep drifting nearer and going round again
+      depth = still ? 0.5 : t * 0.05; // each window comes and goes about every twenty seconds
       const boxes = texts.map((s) => s.getBoundingClientRect()).filter((r) => r.bottom > -80 && r.top < window.innerHeight + 80);
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.clearRect(0, 0, canvas.width, canvas.height);
       k.setTransform(1, 0, 0, 1, 0, 0);
       k.clearRect(0, 0, front.width, front.height);
-      // how far the opening has faded (as --out in transitions.tsx): they come as it goes
-      const since = opening ? window.scrollY / (opening.offsetHeight * 0.85) - 0.86 : 1;
       c.fillStyle = c.strokeStyle = k.fillStyle = k.strokeStyle = "#ffffff";
       c.lineJoin = "round";
       for (const o of items.map((i) => {
-        const far = i.d + depth + (still ? 0 : t * 0.0045), turn = Math.floor(far);
+        const far = i.d + depth, turn = Math.floor(far);
         return { ...i, z: far - turn, n: i.n + turn * 37, m: i.m + turn * items.filter((o) => o.kind === i.kind).length }; // come round again, it is something new
       }).sort((p, q) => p.z - q.z)) {
         const s = FAR * (NEAR / FAR) ** o.z; // even steps of scroll, even steps of distance
@@ -379,7 +375,6 @@ export function FarField({ children }: { children: React.ReactNode }) {
         const x = W / 2 + o.x * W * spread + Math.sin(t * 0.17 + o.n) * 5 * s;
         const y = H / 2 + o.y * H * spread + Math.cos(t * 0.21 + o.n * 2) * 5 * s;
         let a = smooth(0, 0.14, o.z) * (1 - smooth(0.84, 1, o.z)) * (0.42 + 0.5 * o.z);
-        a *= smooth(0, 0.16, since - rand(o.n * 3.7) * 0.12); // a moment apart
         const l = x - (w * s) / 2, r = l + w * s, u = y - (h * s) / 2, d = u + h * s;
         if (r < 0 || l > W || d < 0 || u > H || a < 0.01) continue;
         // clear of the words, and of the header

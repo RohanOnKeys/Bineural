@@ -3,10 +3,12 @@ import Link from "next/link";
 import { ContactForm } from "@/components/home/contact-form";
 import { FarField } from "@/components/home/far-field";
 import { Morph } from "@/components/home/morph";
-import { Reveal } from "@/components/home/reveal";
 import { Transitions } from "@/components/home/transitions";
 import { FilmDither } from "@/components/film-dither";
+import { Doodle } from "@/components/doodle";
+import { Giant } from "@/components/giant";
 import { LogoStrip } from "@/components/logo-strip";
+import { Scatter } from "@/components/scatter";
 import { SiteHeader } from "@/components/site-chrome";
 
 const CARDS = [
@@ -50,12 +52,12 @@ export default function Home() {
       <SiteHeader float />
       <Transitions />
       <main>
-        {/* one sage frame holds the opening and the two statements */}
         <div className="frame">
           <section className="tl-open" data-tone="dark">
             <Morph />
+            <Giant text="Bineural" className="hero-giant" />
             <div className="tl-hero">
-              <h1>Inference from brain, in minutes.</h1>
+              <h1 className="sr">Bineural</h1>
               <p className="tl-links">
                 <a className="glass" href="#more">
                   learn more
@@ -73,70 +75,71 @@ export default function Home() {
             </div>
           </section>
 
-          <FarField>
-            <Reveal
-              id="more"
-              align="center"
-              parts={["Every brain is different, so every decoder has had to start from scratch."]}
-            />
-            <Reveal
-              align="left"
-              parts={[
-                "Bineural builds decoders that already understand brains in general, so they only learn what is different about you, from ",
-                { text: "a few minutes of guided listening", href: "/platform" },
-                ", on ",
-                { text: "earbuds, EEG caps, MEG or ECoG", href: "/platform" },
-                ", through ",
-                { text: "one API", href: "/platform" },
-                ".",
-              ]}
-            />
-          </FarField>
         </div>
 
-        <section className="cards" data-tone="light">
-          <ul>
-            {CARDS.map((c, i) => (
-              <li key={c.title} data-appear style={{ "--delay": `${i * 90}ms` } as React.CSSProperties}>
-                <p className="card-eyebrow">{c.eyebrow}</p>
-                <Link className="card" href="/platform">
-                  <span className="card-thumb">
+        {/* why: the giant words, three cards below them that turn as you pass, pencil marks */}
+        <section id="more" className="fa fa--rose deck" data-tone="dark">
+          {/* the small far-off windows of everyday thoughts play behind it (far-field.tsx) */}
+          <FarField>
+            <Giant lines={["Any", "brains"]} className="fa-giant" />
+            <ul className="deck-cards">
+              {CARDS.map((c, i) => (
+                <li key={c.title} style={{ "--i": i } as React.CSSProperties}>
+                  <Link className="deck-card" href="/platform">
+                    <span className="deck-eyebrow">{c.eyebrow}</span>
                     <img src={c.img} alt={c.alt} width={1200} height={846} />
-                  </span>
-                  <h2>
-                    <span className="card-title">{c.title}</span>
-                  </h2>
-                  <p>{c.text}</p>
-                </Link>
-              </li>
-            ))}
-          </ul>
+                    <span className="deck-title">{c.title}</span>
+                    <span className="deck-text">{c.text}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Doodle kind="star" className="deck-star" />
+            <Doodle kind="loop" className="deck-loop" />
+          </FarField>
         </section>
 
-        <section className="tl-band" data-tone="dark">
-          <FilmDither src="/plates/band.mp4" label="" words=".tl-band-intro, .tl-band-list" turn={-1} header={false} fine />
-          <div className="tl-band-grid">
-            <div className="tl-band-intro" data-appear>
-              <p>
-                One pipeline takes every channel from every device, tags it with where it sits and what kind of sensor
-                it is, and decodes it the same way.
+        {/* what it works with: giant words, two columns with a hairline between, a scatter of photographs */}
+        <section className="fa fa--brand tl-band" data-tone="dark">
+          <FilmDither src="/plates/band.mp4" label="" words=".fa-cols" turn={-1} header={false} fine />
+          <Giant lines={["Any", "device"]} className="fa-giant" />
+          <Scatter
+            className="band-scatter"
+            shots={[
+              { src: "/photos/eeg-headset.webp", alt: "A consumer EEG headset on a display head", x: 56, y: 6, w: 17, r: -5, depth: 1.4, doodle: "spark" },
+              { src: "/photos/electrode-cap.webp", alt: "An EEG cap being fitted, its electrodes in rows", x: 74, y: 26, w: 22, r: 4, depth: 0.8, doodle: "loop" },
+              { src: "/photos/eeg-orbit.webp", alt: "An astronaut wearing an EEG cap on the International Space Station", x: 60, y: 50, w: 20, r: -3, depth: 1.1 },
+            ]}
+          />
+          <div className="fa-cols">
+            <div>
+              <p className="fa-label">One pipeline</p>
+              <p className="fa-text">
+                It takes every channel from every device, tags it with where it sits and what kind of sensor it is,
+                and decodes it the same way.
               </p>
-              <Link className="tl-small" href="/platform">
-                <span className="card-title">the platform</span>
+              <Link className="fa-link" href="/platform">
+                the platform
               </Link>
             </div>
-            <ul className="tl-band-list" aria-label="Works with" data-appear style={{ "--delay": "120ms" } as React.CSSProperties}>
+            <ul className="fa-list" aria-label="Works with">
               {WORKS_WITH.map((w) => (
                 <li key={w}>{w}</li>
               ))}
             </ul>
           </div>
+          <Doodle kind="wave" className="band-wave" />
         </section>
 
-        <section id="contact" className="tl-contact" data-tone="light">
-          <div className="tl-contact-in">
-            <h2 data-appear>Get in touch to calibrate your device, add brain features to a product, or talk with our team.</h2>
-            <div data-appear style={{ "--delay": "100ms" } as React.CSSProperties}>
+        {/* the way in: giant words on the left, the form on the right */}
+        <section id="contact" className="fa fa--orange tl-contact" data-tone="dark">
+          <div className="fa-split">
+            <div className="fa-split-word">
+              <Giant lines={["Write", "to us"]} className="fa-giant" />
+              <Doodle kind="loop" className="contact-loop" />
+            </div>
+            <div className="fa-split-side">
+              <p className="fa-text">Get in touch to calibrate your device, add brain features to a product, or talk with our team.</p>
               <ContactForm />
             </div>
           </div>

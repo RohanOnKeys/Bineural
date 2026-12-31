@@ -42,3 +42,13 @@ Sources of the artwork in `public/plates/`, kept here rather than on the site.
   - `monarch`: "Monarch butterfly 1.webm", Truem, CC0
   - `city`: "Raindrops against the window in the night city, Las Palmas.webm", slavikfi, CC0
   - `birds`: "Flock of birds at Rome.ogv", Nick Shilov, public domain
+
+- **Photographs** (`public/photos/`), from Wikimedia Commons:
+  - `bci-experiment`: "Brain-computer interface experiment.jpg", Laurens R. Krol, CC BY 4.0
+  - `eeg-experiment`: "EEG Experiment.jpg", Flexagoon, CC0
+  - `eeg-cap`: "EEG Recording Cap.jpg", Chris Hope, CC BY 2.0
+  - `electrode-cap`: "Unbonnetalectrodes.jpg", Simon Fraser University Communications & Marketing, CC BY 2.0
+  - `eeg-orbit`: "Iss030e116908.jpg", NASA, public domain
+  - `mri-scanner`: "Examinations in the magnetic resonance imaging scanner (DLR 8f872fc0).jpg", DLR, CC BY 3.0 DE
+  - `mri-slice`: "MRI Brain T2 Cor (9).jpg", 511KeV, CC BY-SA 4.0
+  - `eeg-headset`: "Neurosky Mindplay (7973437584).jpg", Digital Game Museum, CC BY 2.0

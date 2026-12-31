@@ -15,10 +15,10 @@ import { kept, useRevived, whenReady } from "@/lib/kept";
 
 const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
 const FRAG = `precision highp float;
-uniform sampler2D uFilm; uniform sampler2D uNoise; uniform vec2 uRes; uniform vec4 uFit; uniform float uCell; uniform vec4 uWords[8]; uniform float uTop; uniform float uHead; uniform float uTurn; uniform float uFine; uniform float uBare; uniform float uStrength;
+uniform sampler2D uFilm; uniform sampler2D uNoise; uniform vec2 uRes; uniform vec4 uFit; uniform float uCell; uniform vec4 uWords[8]; uniform float uTop; uniform float uHead; uniform float uTurn; uniform float uFine; uniform vec3 uGround; uniform vec3 uPale; uniform float uBare; uniform float uStrength;
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 void main(){
-  vec3 ground = vec3(111.0, 143.0, 121.0) / 255.0, pale = vec3(180.0, 200.0, 185.0) / 255.0;
+  vec3 ground = uGround, pale = uPale;
   vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y), cell = floor(px / uCell), at = (cell + 0.5) * uCell;
   // its place in the film, which may be turned a quarter: clockwise 1, the other way -1
   vec2 f = (at / uRes - 0.5) * uFit.xy + uFit.zw - 0.5;
@@ -32,9 +32,9 @@ void main(){
   float grain = texture2D(uNoise, (cell + 0.5) / 64.0).r;
   bool over = mod(cell.x + cell.y, 2.0) < 1.0;
   float thread = over ? hash(vec2(cell.y, floor(cell.x / 7.0 + hash(vec2(cell.y, 3.0))))) : hash(vec2(floor(cell.y / 7.0 + hash(vec2(cell.x, 5.0))), cell.x + 91.0));
-  if (uBare > 0.5) { gl_FragColor = vec4(step(1.0, tone + mix(grain, thread, 0.4) * 0.98) * uStrength); return; }   // white dots, nothing else
-  float lv = min(2.0, floor(tone * 2.0 + mix(grain, thread, 0.4) * 0.98));
-  gl_FragColor = vec4(lv < 0.5 ? ground : lv < 1.5 ? pale : vec3(1.0), 1.0);
+  if (uBare > 0.5) { gl_FragColor = vec4(tone * uStrength); return; }   // white light, nothing else
+  // smooth tone, no dither (the owner, 31 December 2026): the panel's colour, through its paler tint, to white
+  gl_FragColor = vec4(tone < 0.5 ? mix(ground, pale, tone * 2.0) : mix(pale, vec3(1.0), tone * 2.0 - 1.0), 1.0);
 }`;
 
 export function FilmDither({
@@ -176,6 +176,10 @@ export function FilmDither({
       gl.uniform1f(u("uHead"), header ? 1 : 0);
       gl.uniform1f(u("uTurn"), turned);
       gl.uniform1f(u("uFine"), fine ? 1 : 0);
+      // its ground is its panel's colour; the middle tone halfway to white
+      const g = (getComputedStyle(home).backgroundColor.match(/[\d.]+/g) ?? ["31", "138", "104"]).slice(0, 3).map((v) => Number(v) / 255);
+      gl.uniform3f(u("uGround"), g[0], g[1], g[2]);
+      gl.uniform3f(u("uPale"), g[0] * 0.48 + 0.52, g[1] * 0.48 + 0.52, g[2] * 0.48 + 0.52);
       gl.uniform4fv(u("uWords[0]"), clear);
       draw(true);
     };
@@ -193,6 +197,7 @@ export function FilmDither({
 
     const ro = new ResizeObserver(size);
     ro.observe(home);
+    window.addEventListener("brandchange", size);
     document.fonts.ready.then(() => !dead && size());
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
@@ -206,6 +211,7 @@ export function FilmDither({
       cancelAnimationFrame(raf);
       if (asked) video.cancelVideoFrameCallback(asked);
       ro.disconnect();
+      window.removeEventListener("brandchange", size);
       io.disconnect();
       textures.forEach((t) => gl.deleteTexture(t));
       gl.deleteBuffer(buf);

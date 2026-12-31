@@ -248,7 +248,7 @@ void main(){
 }`;
 const LIGHT_F = `#version 300 es
 precision highp float; out vec4 o;
-uniform sampler2D uF; uniform sampler2D uB; uniform sampler2D uN; uniform vec2 uSize; uniform float uT; uniform vec2 uRes; uniform float uCell;
+uniform sampler2D uF; uniform sampler2D uB; uniform sampler2D uN; uniform vec2 uSize; uniform float uT; uniform vec2 uRes; uniform float uCell; uniform vec3 uGround; uniform vec3 uMid;
 float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float noise(vec2 p){
   vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
@@ -301,8 +301,9 @@ void main(){
 
   // the fine dither of the brain scans, turned round: the light rounded to sage, light green or
   // white against blue noise, so the grain is even and stays still while the liquid moves
-  float lv = min(2.0, floor(max(0.0, glow - 0.03) * 2.06 + texelFetch(uN, ivec2(cell) % 64, 0).r * 0.996));
-  o = vec4(lv < 0.5 ? vec3(0.435, 0.561, 0.475) : lv < 1.5 ? vec3(0.706, 0.784, 0.725) : vec3(1.0), 1.0);
+  // smooth light, no dither: the panel's colour, through its paler tint, to white
+  float lv = clamp((glow - 0.03) * 1.06, 0.0, 1.0);
+  o = vec4(lv < 0.5 ? mix(uGround, uMid, lv * 2.0) : mix(uMid, vec3(1.0), lv * 2.0 - 1.0), 1.0);
 }`;
 
 type Drop = { hx: number; hy: number; r: number; p: number[]; soma: number };
@@ -465,7 +466,10 @@ export function Morph() {
       for (let i = 0; free.length > keep; i = (i + 1) % somata.length) drops[free.splice(near(somata[i]), 1)[0]].soma = i;
     };
 
+    let tone = [31 / 255, 138 / 255, 104 / 255];
     const size = () => {
+      const bg = getComputedStyle(canvas.parentElement ?? canvas).backgroundColor.match(/[\d.]+/g);
+      if (bg) tone = bg.slice(0, 3).map((v) => Number(v) / 255); // its panel's colour
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const home = canvas.parentElement ?? canvas;
       const w = Math.max(1, home.clientWidth), h = Math.max(1, home.clientHeight);
@@ -612,6 +616,8 @@ export function Morph() {
       gl.uniform1i(light.u("uN"), 2);
       gl.uniform2f(light.u("uRes"), canvas.width, canvas.height);
       gl.uniform1f(light.u("uCell"), 1);
+      gl.uniform3f(light.u("uGround"), tone[0], tone[1], tone[2]);
+      gl.uniform3f(light.u("uMid"), tone[0] * 0.48 + 0.52, tone[1] * 0.48 + 0.52, tone[2] * 0.48 + 0.52);
       gl.uniform1i(light.u("uF"), 0);
       gl.uniform1i(light.u("uB"), 1);
       gl.uniform2f(light.u("uSize"), W, H);
@@ -637,6 +643,11 @@ export function Morph() {
       draw(performance.now());
     });
     ro.observe(canvas.parentElement ?? canvas);
+    const recolour = () => {
+      size(); // reads its panel's colour again; the drops stay where they are
+      draw(performance.now());
+    };
+    window.addEventListener("brandchange", recolour);
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       if (visible) start();
@@ -647,6 +658,7 @@ export function Morph() {
       gone = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
+      window.removeEventListener("brandchange", recolour);
       io.disconnect();
       for (const x of [field, b1, b2]) {
         gl.deleteTexture(x.tex);

@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Caveat, Didact_Gothic, IBM_Plex_Mono, Instrument_Serif } from "next/font/google";
+import { Big_Shoulders, Caveat, Didact_Gothic, IBM_Plex_Mono, Instrument_Serif } from "next/font/google";
+import Link from "next/link";
 import { LoadAhead } from "@/components/load-ahead";
 import { Preloader } from "@/components/preloader";
+import { Sheets } from "@/components/sheets";
 import { SelectionDigits } from "@/components/selection-digits";
 import { SiteFooter } from "@/components/site-chrome";
 import { THEME_SCRIPT } from "@/components/theme-toggle";
@@ -21,6 +23,13 @@ const mono = IBM_Plex_Mono({
 });
 
 // Only for the thoughts drifting behind the landing's statements (far-field.tsx), fetched when needed.
+// the giant words across each section (giant.tsx): tall and narrow, set in capitals
+const display = Big_Shoulders({
+  variable: "--font-display",
+  subsets: ["latin"],
+  weight: "800",
+});
+
 const italic = Instrument_Serif({
   variable: "--font-thought",
   subsets: ["latin"],
@@ -50,7 +59,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${serif.variable} ${mono.variable} ${italic.variable} ${hand.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${serif.variable} ${mono.variable} ${display.variable} ${italic.variable} ${hand.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
@@ -61,6 +70,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </noscript>
         {children}
         <SiteFooter />
+        {/* always in the corner, as on follow.art: the way in */}
+        <Link className="cta-fixed" href="/contact">
+          Request access
+        </Link>
+        <Sheets />
         <SelectionDigits />
         <LoadAhead />
       </body>

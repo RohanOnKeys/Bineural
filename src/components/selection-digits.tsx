@@ -73,7 +73,7 @@ export function SelectionDigits() {
       const mono = getComputedStyle(document.body).getPropertyValue("--font-plex-mono").trim();
       ctx.font = `${SIZE}px ${mono ? `${mono}, ` : ""}monospace`;
       ctx.textBaseline = "middle";
-      ctx.fillStyle = light ? "rgb(255 255 255 / 0.6)" : "rgb(111 143 121 / 0.8)";
+      ctx.fillStyle = light ? "rgb(255 255 255 / 0.6)" : "rgb(85 70 194 / 0.75)";
       const step = ctx.measureText("0").width, sy = window.scrollY;
 
       // the rows belong to the page, so they stay put as it scrolls and run on from word to word
